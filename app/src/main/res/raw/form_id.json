@@ -1,0 +1,347 @@
+[
+  {
+    "name": "role",
+    "type": "spinner",
+    "label": "Role*",
+    "required": true,
+    "options": [
+      {
+        "id": 1,
+        "name": "Chef traditionnel"
+      },
+      {
+        "id": 2,
+        "name": "Notable"
+      },
+      {
+        "id": 3,
+        "name": "Géomètre"
+      },
+      {
+        "id": 3,
+        "name": "Limitrophe"
+      },
+      {
+        "id": 4,
+        "name": "Propietaite/mandataire"
+      }
+    ,
+      {
+        "id": 4,
+        "name": "Exploitant"
+      }
+    ]
+  },
+  {
+    "name": "lastname",
+    "type": "name",
+    "label": "Nom*",
+    "extras": [
+      "AUTO_UPPER"
+    ],
+    "required": true
+  },
+  {
+    "name": "firstname",
+    "type": "name",
+    "label": "Prénoms*",
+    "extras": [
+      "AUTO_UPPER"
+    ],
+    "required": true
+  },
+  {
+    "name": "gender",
+    "type": "radio",
+    "label": "Sexe*",
+    "dataType": "KEY",
+    "options": [
+      {
+        "id": 1,
+        "name": "Masculin",
+        "key": "Masculin"
+      },
+      {
+        "id": 2,
+        "name": "Féminin",
+        "key": "Feminin"
+      }
+    ]
+  },
+  {
+    "name": "maritalStatus",
+    "type": "spinner",
+    "label": "Situation matrimoniale*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Célibataire"
+      },
+      {
+        "id": 2,
+        "name": "Union libre"
+      },
+      {
+        "id": 3,
+        "name": "Marié"
+      },
+      {
+        "id": 4,
+        "name": "Divorcé"
+      },
+      {
+        "id": 5,
+        "name": "Veuf(ve)"
+      }
+    ]
+  },
+  {
+    "name": "birthDate",
+    "type": "date",
+    "label": "Date de naissance (jj/mm/aaaa)"
+  },
+  {
+    "name": "birthPlace",
+    "type": "text",
+    "label": "Lieu de naissance*"
+  },
+  {
+    "name": "nationality",
+    "type": "spinner",
+    "label": "Nationalité*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Togo"
+      },
+      {
+        "id": 2,
+        "name": "Bénin"
+      }
+    ,
+      {
+        "id": 3,
+        "name": "Niger"
+      }
+    ]
+  },
+  {
+    "name": "profession",
+    "type": "spinner",
+    "label": "Profession*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Agriculteur"
+      },
+      {
+        "id": 2,
+        "name": "Éleveur"
+      },
+      {
+        "id": 3,
+        "name": "Pêcheur"
+      },
+      {
+        "id": 4,
+        "name": "Commerçant"
+      },
+      {
+        "id": 5,
+        "name": "Artisan"
+      },
+      {
+        "id": 6,
+        "name": "Fonctionnaire"
+      },
+      {
+        "id": 7,
+        "name": "Autre (À préciser)"
+      }
+    ]
+  },
+  {
+    "name": "address",
+    "type": "text",
+    "label": "Adresse*"
+  },
+  {
+    "name": "phone1",
+    "type": "phone",
+    "label": "Téléphone 1 (WhatsApp)*"
+  },
+  {
+    "name": "phone2",
+    "type": "phone",
+    "label": "Téléphone 2"
+  },
+  {
+    "name": "email",
+    "type": "email",
+    "label": "Email"
+  },
+  {
+    "name": "disability",
+    "type": "radio",
+    "label": "Handicap*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Oui"
+      },
+      {
+        "id": 0,
+        "name": "Non"
+      }
+    ]
+  },
+  {
+    "name": "disabilityType",
+    "type": "spinner",
+    "label": "Type de handicap",
+    "visibilityCondition": {
+      "ref": "disability",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        1
+      ]
+    },
+    "options": [
+      {
+        "id": 1,
+        "name": "Moteur"
+      },
+      {
+        "id": 2,
+        "name": "Visuel"
+      },
+      {
+        "id": 3,
+        "name": "Auditif"
+      },
+      {
+        "id": 4,
+        "name": "Mental"
+      },
+      {
+        "id": 5,
+        "name": "Autre (À préciser)"
+      }
+    ]
+  },
+  {
+    "name": "socioCulturalGroup",
+    "type": "spinner",
+    "label": "Groupe socio-culturel*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Adja"
+      },
+      {
+        "id": 2,
+        "name": "Ewé"
+      },
+      {
+        "id": 3,
+        "name": "Fon"
+      },
+      {
+        "id": 4,
+        "name": "Kpessi"
+      },
+      {
+        "id": 5,
+        "name": "Autre (À préciser)"
+      }
+    ]
+  },
+  {
+    "name": "signature",
+    "type": "biometric",
+    "label": "Signature biométrique"
+  },
+  {
+    "name": "hasIdDocument",
+    "type": "radio",
+    "label": "Document d'identification*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Oui"
+      },
+      {
+        "id": 0,
+        "name": "Non"
+      }
+    ]
+  },
+  {
+    "name": "idDocumentType",
+    "type": "spinner",
+    "label": "Type de document d'identification",
+    "visibilityCondition": {
+      "ref": "hasIdDocument",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        1
+      ]
+    },
+    "options": [
+      {
+        "id": 1,
+        "name": "Certificat de naissance"
+      },
+      {
+        "id": 2,
+        "name": "Carte d'électeur"
+      },
+      {
+        "id": 3,
+        "name": "Carte d'identité nationale"
+      },
+      {
+        "id": 4,
+        "name": "Passeport togolais"
+      },
+      {
+        "id": 5,
+        "name": "Autre (À préciser)"
+      }
+    ]
+  },
+  {
+    "name": "idDocumentNumber",
+    "type": "text",
+    "label": "Numéro du document d'identification",
+    "visibilityCondition": {
+      "ref": "hasIdDocument",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "idDocumentPhoto",
+    "type": "file",
+    "extras": ["CAMERA"],
+    "label": "Photo du document d'identification",
+    "visibilityCondition": {
+      "ref": "hasIdDocument",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "witnessNiu",
+    "type": "text",
+    "label": "Numéro d'Identification Unique (NIU) du témoin"
+  }
+]

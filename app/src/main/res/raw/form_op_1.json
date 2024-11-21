@@ -1,0 +1,59 @@
+[
+  {
+    "name": "numeroParcellaireUnique",
+    "type": "text",
+    "label": "Numéro parcellaire unique (NUP)*",
+    "required": true,
+    "description": "Saisir manuellement le numéro parcellaire unique et le lire à haute voix pour confirmation par le topographe."
+  },
+  {
+    "name": "typePersonne",
+    "type": "spinner",
+    "label": "Type de personne",
+    "options": [
+      { "id": 1, "name": "Physique" },
+      { "id": 2, "name": "Personne morale de droit privé" },
+      { "id": 3, "name": "Groupe informel" }
+    ]
+  },
+  {
+    "name": "nomEntite",
+    "type": "text",
+    "label": "Nom de la personne morale ou du groupe informel",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [2, 3]
+    }
+  },
+  {
+    "name": "numeroIdentificationProprietaire",
+    "type": "numeric",
+    "label": "Numéro d'identification unique du propriétaire ou mandataire"
+  },
+  {
+    "name": "preuveMandat",
+    "type": "file",
+    "label": "Preuve du mandat",
+    "extras": ["CAMERA"],
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [2, 3]
+    },
+    "description": "Prendre une photo du mandat ou de la procuration si le type de personne est une personne morale de droit privé, un groupe informel, ou si ce n’est pas le propriétaire lui-même qui fait la déclaration."
+  },
+  {
+    "name": "conflit",
+    "type": "radio",
+    "label": "Conflit",
+    "required": true,
+    "options": [
+      { "id": 1, "name": "Oui" },
+      { "id": 0, "name": "Non" }
+    ],
+    "description": "Si conflit = Oui, remplir la fiche d’enregistrement des conflits."
+  }
+]

@@ -1,0 +1,192 @@
+[
+  {
+    "name": "head",
+    "type": "radio",
+    "label": "Etes-vous chef de ménage?*",
+    "required": true,
+    "dataType" : "BOOL",
+    "options": [
+      {
+        "id": 1,
+        "name": "Oui"
+      },
+      {
+        "id": 0,
+        "name": "Non"
+      }
+    ]
+  },
+  {
+    "name": "name",
+    "type": "name",
+    "extras":[
+      "AUTO_UPPER"
+    ],
+    "label": "Nom*",
+    "required": true
+  },
+  {
+    "name": "maidenName",
+    "type": "name",
+    "extras":[
+      "AUTO_UPPER"
+    ],
+    "label": "Nom de jeune fille, si mariée"
+  },
+  {
+    "name": "firstname",
+    "type": "name",
+    "extras":[
+      "AUTO_UPPER"
+    ],
+    "label": "Prénoms*"
+  },
+  {
+    "name": "birthDate",
+    "type": "date",
+    "label": "Date de naissance (jj/mm/aaaa)"
+  },
+  {
+    "name": "myfile",
+    "type": "file",
+    "extras": ["CAMERA"],
+    "label": "Piece d'identité"
+  },
+  {
+    "name": "myfile2",
+    "type": "file",
+    "mode": "CAMERA_ONLY",
+    "label": "Piece d'identité"
+  },
+  {
+    "name": "gender",
+    "type": "radio",
+    "label": "Sexe*",
+    "dataType" : "KEY",
+    "options": [
+      {
+        "id": 1,
+        "name": "Masculin",
+        "key" : "Masculin"
+      },
+      {
+        "id": 2,
+        "name": "Féminin",
+        "key" : "Feminin"
+      }
+    ]
+  },
+  {
+    "name": "proofOfNationality",
+    "type": "spinner",
+    "label": "Pièce justificative de la nationalité*",
+    "dataType" : "TEXT",
+    "options": [
+      {
+        "id": 1,
+        "name": "Aucune"
+      },
+      {
+        "id": 2,
+        "name": "Passeport"
+      },
+      {
+        "id": 3,
+        "name": "Carte d'identité militaire"
+      },
+      {
+        "id": 4,
+        "name": "Permis de conduire"
+      },
+      {
+        "id": 5,
+        "name": "Titre de séjour"
+      },
+      {
+        "id": 6,
+        "name": "Certificat de nationalité"
+      },
+      {
+        "id": 7,
+        "name": "Carte INAM"
+      },
+      {
+        "id": 8,
+        "name": "Carte d'élécteur"
+      },
+      {
+        "id": 9,
+        "name": "CNI"
+      },
+      {
+        "id": 10,
+        "name": "Autre"
+      }
+    ]
+  },
+  {
+    "name": "language",
+    "type": "spinner",
+    "label": "Ethnie*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Aucune"
+      },
+      {
+        "id": 2,
+        "name": "Passeport"
+      }
+    ]
+  },
+  {
+    "name": "occupation",
+    "type": "spinner",
+    "label": "Occupation*",
+    "options": [
+      {
+        "id": 1,
+        "name": "Aucune"
+      },
+      {
+        "id": 2,
+        "name": "Passeport"
+      }
+    ]
+  },
+  {
+    "name": "telephon",
+    "type": "phone",
+    "label": "Contact téléphonique*",
+    "required": false
+  },
+  {
+    "name": "moveWithFamilyMembers",
+    "type": "radio",
+    "label": "Etes-vous arrivé (e) avec des membres de votre famille ?*",
+    "dataType" : "BOOL",
+    "options": [
+      {
+        "id": 1,
+        "name": "Oui"
+      },
+      {
+        "id": 0,
+        "name": "Non"
+      }
+    ]
+  },
+  {
+    "name": "headTmpUin",
+    "type": "text",
+    "label": "NIU du chef de ménage (NIU temporaire ou définitif)*",
+    "visibilityCondition": {
+      "ref": "head",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        0
+      ]
+    }
+  }
+]

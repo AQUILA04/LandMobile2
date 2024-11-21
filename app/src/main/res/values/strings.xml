@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">registrationClient</string>
+    <string name="champ_requis">Champ requis</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="bcst">Commencer la constatation</string>
+    <string name="ccst">Continuer la constatation</string>
 </resources>
