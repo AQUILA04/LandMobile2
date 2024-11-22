@@ -406,9 +406,6 @@ public class FormView extends LinearLayout {
                     }
 
                     if(mySpinner.getSelectedItem() != null){
-//                        formData.put(f.getName()+"Id", mySpinner.getSelectedItem().getId());
-//                        formData.put(f.getName()+"_key", mySpinner.getSelectedItem().getKey());
-//                        formData.put(f.getName(), val);
                         formData.put(f.getName(), new FormValue(
                                 mySpinner.getSelectedItem().getId(),
                                 mySpinner.getSelectedItem().getName(),
@@ -488,28 +485,38 @@ public class FormView extends LinearLayout {
     }
 
     private BroadcastReceiver fileReceiver;
-    private void setupReceiver() {
+    public void setupReceiver() {
         fileReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                String receivedId = intent.getStringExtra("fieldId");
+                Log.d("UUUUUU", "00000");
 
-                MyFileField field = finMyFileField(receivedId);
+                    String receivedId = intent.getStringExtra("fieldId");
 
-                if (field != null) {
-                    String fileName = intent.getStringExtra("fileName");
-                    String filePath = intent.getStringExtra("filePath");
+                    MyFileField field = finMyFileField(receivedId);
 
-                    Log.d("UUUUU", fileName+"");
-                    Log.d("UUUUU", filePath+"");
-                    field.setText(fileName);
-                    field.setPath(filePath);
-                }
+                    if (field != null) {
+                        String fileName = intent.getStringExtra("fileName");
+                        String filePath = intent.getStringExtra("filePath");
+
+                        Log.d("UUUUU", fileName+"");
+                        Log.d("UUUUU", filePath+"");
+                        field.setText(fileName);
+                        field.setPath(filePath);
+                    }
+
             }
         };
 
         LocalBroadcastManager.getInstance(getContext())
                 .registerReceiver(fileReceiver, new IntentFilter("FILE_SELECTED"));
+    }
+
+    public void clearReceiver(){
+        if (fileReceiver != null) {
+            LocalBroadcastManager.getInstance(getContext()).unregisterReceiver(fileReceiver);
+            fileReceiver = null;
+        }
     }
 
     public void setVisibility(String tag, boolean visible){
@@ -939,9 +946,8 @@ public class FormView extends LinearLayout {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
-        if (fileReceiver != null) {
-            LocalBroadcastManager.getInstance(getContext()).unregisterReceiver(fileReceiver);
-        }
+        Log.e("UUUUUUUU", "55555555555");
+        clearReceiver();
     }
 
     public interface OnSelectOption {

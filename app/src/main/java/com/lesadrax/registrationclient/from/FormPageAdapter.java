@@ -79,7 +79,21 @@ public class FormPageAdapter extends FragmentStateAdapter {
         @Override
         public void onResume() {
             super.onResume();
+            Log.e("OOOOOO", "onResume");
+            if (formView != null){
+                formView.setupReceiver();
+            }
         }
+
+        @Override
+        public void onPause() {
+//            Log.e("OOOOOO", "onPause");
+//            if (formView != null){
+//                formView.clearReceiver();
+//            }
+            super.onPause();
+        }
+
 
         FormView formView;
         @Nullable
