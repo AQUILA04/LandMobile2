@@ -132,10 +132,10 @@
     ]
   },
   {
-    "name": "photoPreuveReglement",
+    "name": "photoPreuve",
     "type": "file",
-    "label": "Photo de la preuve du règlement",
-    "extras": ["semi-automatique"],
+    "label": "Photo de la preuve",
+    "extras": ["CAMERA"],
     "description": "Prendre une photo de la pièce ou de l’élément de preuve."
   },
   {

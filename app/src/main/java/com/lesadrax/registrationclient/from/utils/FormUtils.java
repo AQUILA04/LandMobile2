@@ -138,8 +138,9 @@ public class FormUtils {
     }
 
     public static void FilePickerResult(Context context, int requestCode, int resultCode, Intent data){
-
+        Log.d("UUUUUU", "1");
         if (resultCode == Activity.RESULT_OK) {
+            Log.d("UUUUUU", "2");
             if (requestCode == FormIntents.PICK_FILE_REQUEST) {
                 if (data != null && data.getData() != null) {
                     Uri uri = data.getData();
@@ -167,6 +168,7 @@ public class FormUtils {
 
                     LocalBroadcastManager.getInstance(context)
                             .sendBroadcast(broadcastIntent);
+                    Log.d("UUUUUUU", "3");
                 }
             } else if (requestCode == FormIntents.CAMERA_REQUEST) {
 
@@ -184,6 +186,7 @@ public class FormUtils {
 
                         LocalBroadcastManager.getInstance(context)
                                 .sendBroadcast(broadcastIntent);
+                        Log.d("UUUUUUU", "3");
                     } else {
                         Toast.makeText(context, R.string.unknown_error, Toast.LENGTH_SHORT).show();
                     }
