@@ -31,6 +31,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        dataBinding = true
     }
 }
 
@@ -47,10 +48,10 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson.converter)
 
-    implementation("com.github.bumptech.glide:glide:4.15.1")
-    annotationProcessor("com.github.bumptech.glide:compiler:4.15.1")
+    implementation(libs.glide)
+    annotationProcessor(libs.compiler)
 
-    implementation("androidx.room:room-runtime:2.6.1")
-    annotationProcessor("androidx.room:room-compiler:2.6.1") // For Java
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler) // For Java
 
 }
