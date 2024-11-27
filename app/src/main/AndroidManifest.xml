@@ -26,20 +26,14 @@
             android:name=".ui.OperationActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.TaskActivity"
-            android:exported="false" />
-        <activity
             android:name=".FormActivity"
-            android:exported="false" />
-        <activity
-            android:name=".MainActivity"
             android:exported="false" />
         <activity
             android:name=".from.ui.ImagePreviewActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".ui.TaskListActivity"
+            android:name=".ui.activity.MainActivity"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

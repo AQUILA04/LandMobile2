@@ -6,7 +6,7 @@
     android:padding="16dp"
     android:id="@+id/container"
     android:foreground="?attr/selectableItemBackground"
-    android:layout_marginVertical="3dp"
+    android:layout_marginTop="10dp"
     android:background="@drawable/gf_ver"
     android:gravity="start">
 

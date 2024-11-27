@@ -8,4 +8,10 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="bg">#E0E2E6</color>
+    <color name="colorAccentTr2">#801778F2</color>
+    <color name="text_light">#8c8c8c</color>
+
+    <color name="foreground">#FFFFFF</color>
+    <color name="foreground2">#D3D6DD</color>
+    <color name="foreground_hover">#ECEFF6</color>
 </resources>

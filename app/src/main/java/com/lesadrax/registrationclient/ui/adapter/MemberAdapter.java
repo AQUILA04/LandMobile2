@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Task;
-import com.lesadrax.registrationclient.ui.TaskActivity;
+import com.lesadrax.registrationclient.ui.AddActorActivity;
 
 import java.util.List;
 
@@ -44,7 +44,7 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.MyViewHold
         holder.header.setText(d.getName());
 
         holder.container.setOnClickListener(v -> {
-            Intent intent = new Intent(context, TaskActivity.class);
+            Intent intent = new Intent(context, AddActorActivity.class);
             intent.putExtra("DATA", d);
             context.startActivity(intent);
         });

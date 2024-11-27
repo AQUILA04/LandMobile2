@@ -4,4 +4,6 @@
     <string name="unknown_error">Unknown error</string>
     <string name="bcst">Commencer la constatation</string>
     <string name="ccst">Continuer la constatation</string>
+    <string name="consta">Constatations</string>
+    <string name="actors">Acteurs</string>
 </resources>
