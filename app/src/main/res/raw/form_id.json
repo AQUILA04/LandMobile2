@@ -1,5 +1,14 @@
 [
   {
+    "name": "nui",
+    "type": "text",
+    "label": "NIU de l'acteur",
+    "extras": [
+      "AUTO_UPPER",
+      "DISABLED"
+    ]
+  },
+  {
     "name": "role",
     "type": "spinner",
     "label": "Role*",
@@ -7,27 +16,31 @@
     "options": [
       {
         "id": 1,
-        "name": "Chef traditionnel"
+        "name": "Maire"
       },
       {
         "id": 2,
+        "name": "Chef traditionnel"
+      },
+      {
+        "id": 3,
         "name": "Notable"
       },
       {
-        "id": 3,
+        "id": 4,
         "name": "Géomètre"
       },
       {
-        "id": 3,
+        "id": 5,
         "name": "Limitrophe"
       },
       {
-        "id": 4,
+        "id": 6,
         "name": "Propietaite/mandataire"
       }
     ,
       {
-        "id": 4,
+        "id": 7,
         "name": "Exploitant"
       }
     ]
@@ -155,7 +168,7 @@
         "name": "Fonctionnaire"
       },
       {
-        "id": 7,
+        "id": -1,
         "name": "Autre (À préciser)"
       }
     ]
@@ -225,7 +238,7 @@
         "name": "Mental"
       },
       {
-        "id": 5,
+        "id": -1,
         "name": "Autre (À préciser)"
       }
     ]
@@ -252,7 +265,7 @@
         "name": "Kpessi"
       },
       {
-        "id": 5,
+        "id": -1,
         "name": "Autre (À préciser)"
       }
     ]
@@ -307,7 +320,7 @@
         "name": "Passeport togolais"
       },
       {
-        "id": 5,
+        "id": -1,
         "name": "Autre (À préciser)"
       }
     ]

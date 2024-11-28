@@ -28,6 +28,4 @@ public interface ActorDao {
     @Query("SELECT * FROM actors WHERE id = :id")
     Actor getActorById(long id);
 
-    @Query("SELECT * FROM actors WHERE task = :task")
-    List<Actor> getActorByTask(long task);
 }

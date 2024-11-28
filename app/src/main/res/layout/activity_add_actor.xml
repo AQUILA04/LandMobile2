@@ -51,21 +51,38 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/header"
         app:layout_constraintBottom_toBottomOf="parent">
-        <com.lesadrax.registrationclient.from.FormView
-            android:id="@+id/form"
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginBottom="80dp"/>
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.lesadrax.registrationclient.from.FormView
+                android:id="@+id/form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:id="@+id/btn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Valider"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginBottom="20dp"
+                style="@style/button_style_1" />
+
+        </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <TextView
-        android:id="@+id/btn"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Valider"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="20dp"
-        style="@style/button_style_1"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+<!--    <TextView-->
+<!--        android:id="@+id/btn"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:text="Valider"-->
+<!--        android:layout_marginHorizontal="20dp"-->
+<!--        android:layout_marginBottom="20dp"-->
+<!--        style="@style/button_style_1"-->
+<!--        app:layout_constraintBottom_toBottomOf="parent"/>-->
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Operation;
-import com.lesadrax.registrationclient.data.model.Task;
 import com.lesadrax.registrationclient.ui.OperationActivity;
 
 import java.util.List;
@@ -42,7 +41,7 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
 
         final Operation d = data.get(i);
 
-        holder.header.setText(d.getId()+"");
+        holder.header.setText(d.getTag());
 
         holder.container.setOnClickListener(v -> {
             Intent intent = new Intent(context, OperationActivity.class);

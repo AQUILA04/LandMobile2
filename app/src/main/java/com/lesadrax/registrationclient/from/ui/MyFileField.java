@@ -17,11 +17,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.textfield.TextInputLayout;
 import com.lesadrax.registrationclient.BuildConfig;
 import com.lesadrax.registrationclient.R;
@@ -33,8 +35,11 @@ import java.io.File;
 // Custom Spinner class
 public class MyFileField extends FrameLayout {
 
-    private EditText textView;
-    private TextInputLayout hintTv;
+    private View displayPan;
+    private View pickerPan;
+    private ImageView previewImage;
+    private TextView hintTv;
+    private TextView change;
     private View close;
 
     private String name;
@@ -90,31 +95,39 @@ public class MyFileField extends FrameLayout {
         View view = LayoutInflater.from(getContext()).inflate(R.layout.custom_file_picker, null,false);
         addView(view);
 
-        textView = view.findViewById(R.id.et);
+        pickerPan = view.findViewById(R.id.pick_pan);
+        displayPan = view.findViewById(R.id.display_pan);
+        previewImage = view.findViewById(R.id.display);
+        change = view.findViewById(R.id.change);
         hintTv = view.findViewById(R.id.hint);
-        close = view.findViewById(R.id.close_button);
+//        close = view.findViewById(R.id.close_button);
 
-        textView.setId(View.generateViewId());
+        pickerPan.setId(View.generateViewId());
+        displayPan.setId(View.generateViewId());
+        previewImage.setId(View.generateViewId());
+        change.setId(View.generateViewId());
         hintTv.setId(View.generateViewId());
 
-        textView.setOnFocusChangeListener((v, hasFocus) -> {
-            if (hasFocus){
-                openFilePicker();
-            }
+        pickerPan.setVisibility(VISIBLE);
+        displayPan.setVisibility(GONE);
+
+        previewImage.setOnClickListener(v -> {
+            Intent intent = new Intent(getActivity(), ImagePreviewActivity.class);
+            intent.putExtra("imagePath", path);
+            getActivity().startActivity(intent);
         });
-        textView.setOnClickListener(v -> {
+        change.setOnClickListener(v -> {
             openFilePicker();
         });
-        close.setOnClickListener(v -> {
-            clear();
+        pickerPan.setOnClickListener(v -> {
+            openFilePicker();
         });
+//        close.setOnClickListener(v -> {
+//            clear();
+//        });
 
 
-        hintTv.setHint(getHint());
-
-//        Typeface typeface = ResourcesCompat.getFont(getContext(), R.font.exo_semibold);
-//        textView.setTypeface(typeface);
-
+        hintTv.setText(getHint());
     }
 
     private AppCompatActivity getActivity() {
@@ -132,13 +145,7 @@ public class MyFileField extends FrameLayout {
     private void openFilePicker() {
         Activity activity = getActivity();
         if (activity == null) return;
-        if (path == null) {
-            FormUtils.openFilePicker(activity, extras, mime, name);
-        } else {
-            Intent intent = new Intent(activity, ImagePreviewActivity.class);
-            intent.putExtra("imagePath", path);
-            activity.startActivity(intent);
-        }
+        FormUtils.openFilePicker(activity, extras, mime, name);
     }
 
 
@@ -146,8 +153,9 @@ public class MyFileField extends FrameLayout {
     public void clear(){
         path = null;
         text = null;
-        textView.setText("");
-        close.setVisibility(GONE);
+        pickerPan.setVisibility(VISIBLE);
+        displayPan.setVisibility(GONE);
+//        close.setVisibility(GONE);
 //        textView.setText("Cliquez pour choisir");
     }
 
@@ -159,34 +167,35 @@ public class MyFileField extends FrameLayout {
         this.hint = hint;
     }
 
-    public TextView getTextView() {
-        return textView;
-    }
 
 
     public String getText() {
         return text;
     }
 
-    public void setText(String text) {
-        textView.setText(text);
-        this.text = text;
+    public void setFile(String text, String path) {
 
-        if (!TextUtils.isEmpty(text))
-            close.setVisibility(VISIBLE);
+        displayPan.setVisibility(VISIBLE);
+        pickerPan.setVisibility(GONE);
+
+        if (getActivity() != null && !getActivity().isDestroyed()) {
+            Glide.with(getContext())
+                    .load(path)
+                    .into(previewImage);
+        }
+
+        this.text = text;
+        this.path = path;
     }
 
     public String getPath() {
         return path;
     }
 
-    public void setPath(String path) {
-        this.path = path;
-    }
 
-    public TextInputLayout getHintTv() {
-        return hintTv;
-    }
+//    public TextInputLayout getHintTv() {
+//        return hintTv;
+//    }
 
     public void setOnSelectListener(OnSelectListener onSelectListener) {
         this.onSelectListener = onSelectListener;

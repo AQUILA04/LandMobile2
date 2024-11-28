@@ -26,7 +26,6 @@ import java.util.Map;
 
 public class OperationActivity extends AppCompatActivity {
 
-    private long task;
     private Operation op;
 
     List<FormPageAdapter.FormPageData> pageData = new ArrayList<>();
@@ -42,7 +41,6 @@ public class OperationActivity extends AppCompatActivity {
         b = ActivityOperationBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
-        task = getIntent().getLongExtra("TASK", 0);
         op = (Operation) getIntent().getSerializableExtra("DATA");
 
         Map<String, FormValue> d1 = null;
@@ -133,15 +131,14 @@ public class OperationActivity extends AppCompatActivity {
         saving = true;
         AsyncTask.execute(() -> {
             Operation a = new Operation();
-            a.setTask(task);
 //            if (data.get("lastname") != null && data.get("firstname") != null) {
 //                a.setName(data.get("lastname").getDisplay()
 //                        +" "+
 //                        data.get("firstname").getDisplay());
 //            }
-//            if (data.get("role") != null) {
-//                a.setRole(data.get("role").getDisplay());
-//            }
+            if (data.get("numeroParcellaireUnique") != null) {
+                a.setTag(data.get("numeroParcellaireUnique").getDisplay());
+            }
             a.setFormValues(data);
             if (op == null){
                 MyApp.getDatabase().operationDao().insertOperation(a);

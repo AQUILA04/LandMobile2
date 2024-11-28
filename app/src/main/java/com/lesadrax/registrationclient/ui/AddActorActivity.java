@@ -20,7 +20,6 @@ import java.util.Map;
 
 public class AddActorActivity extends AppCompatActivity {
 
-    private long task;
     private Actor actor;
 
     private ActivityAddActorBinding b;
@@ -32,7 +31,6 @@ public class AddActorActivity extends AppCompatActivity {
         b = ActivityAddActorBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
-        task = getIntent().getLongExtra("TASK", 0);
         actor = (Actor) getIntent().getSerializableExtra("ACTOR");
 
         b.form.setRes(R.raw.form_id);
@@ -61,7 +59,6 @@ public class AddActorActivity extends AppCompatActivity {
         saving = true;
         AsyncTask.execute(() -> {
             Actor a = new Actor();
-            a.setTask(task);
             if (data.get("lastname") != null && data.get("firstname") != null) {
                 a.setName(data.get("lastname").getDisplay()
                         +" "+

@@ -15,8 +15,6 @@ public class Actor implements Serializable {
 
     @PrimaryKey(autoGenerate = true)
     private long id;
-    private long task;
-
     private String role;
     private String name;
 
@@ -37,14 +35,6 @@ public class Actor implements Serializable {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public long getTask() {
-        return task;
-    }
-
-    public void setTask(long task) {
-        this.task = task;
     }
 
     public String getRole() {

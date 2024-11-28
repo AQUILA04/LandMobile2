@@ -87,7 +87,7 @@
       { "id": 11, "name": "Plan avec 2 tampons" },
       { "id": 12, "name": "Plan avec 3 tampons" },
       { "id": 13, "name": "Déclaration verbale" },
-      { "id": 14, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {
@@ -138,7 +138,7 @@
         "id": 7,
         "name": "Obligation de demander / obtenir une autorisation chez d’autres membres de la famille ou du lignage avant de vendre"
       },
-      { "id": 8, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {
@@ -151,7 +151,7 @@
       { "id": 2, "name": "Commercial" },
       { "id": 3, "name": "Agricole" },
       { "id": 4, "name": "Industriel" },
-      { "id": 5, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {
@@ -173,7 +173,7 @@
         "id": 11,
         "name": "Établissement de stockage, de transformation et de commercialisation des produits agricoles, de l’élevage, de la foresterie, de la pêche"
       },
-      { "id": 12, "name": "Autre activité à caractère rural (à préciser)" }
+      { "id": -1, "name": "Autre activité à caractère rural (à préciser)" }
     ]
   },
   {

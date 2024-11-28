@@ -28,6 +28,4 @@ public interface OperationDao {
     @Query("SELECT * FROM operations WHERE id = :id")
     Operation getOperationById(long id);
 
-    @Query("SELECT * FROM operations WHERE task = :task")
-    Operation getOperationByTask(long task);
 }

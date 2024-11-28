@@ -12,6 +12,7 @@ import android.graphics.Point;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -34,6 +35,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.from.model.FormField;
 import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.model.VisibilityCondition;
 import com.lesadrax.registrationclient.from.ui.MyDateField;
 import com.lesadrax.registrationclient.from.ui.MyEditText;
 import com.lesadrax.registrationclient.from.ui.MyFileField;
@@ -42,6 +44,7 @@ import com.lesadrax.registrationclient.from.ui.MySpinner;
 import com.lesadrax.registrationclient.from.utils.FormFieldParser;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,6 +94,23 @@ public class FormView extends LinearLayout {
 
     public void setRes(int res) {
         this.fields = FormFieldParser.parseFormFields(getContext(), res);
+        for (int i = 0; i < this.fields.size(); i++) {
+            FormField f = this.fields.get(i);
+            if (checkOther(f)) {
+                FormField field = new FormField();
+                field.setName(f.getName()+"#");
+                field.setLabel("Preciser");
+                field.setType("text");
+
+                FormField.VisibilityCondition vc = new FormField.VisibilityCondition();
+                vc.setRef(f.getName());
+                vc.setEvent("selected");
+                vc.setElements(new int[]{-1});
+                field.setVisibilityCondition(vc);
+                this.fields.add(i + 1, field); // Add the new field right after the current one
+                i++; // Increment index to skip the newly added field and avoid re-checking
+            }
+        }
     }
 
     /**
@@ -138,6 +158,7 @@ public class FormView extends LinearLayout {
 
         for (Map.Entry<String, FormValue> entry : values.entrySet()) {
 //            Log.w("*****UUUUU", entry.getValue()+"");
+
             if (entry.getValue() == null) {
                 continue;
             }
@@ -154,7 +175,13 @@ public class FormView extends LinearLayout {
                 continue;
             }
             if (view instanceof MySpinner){
-                Log.d("*****EntryValue", "=====> "+entry.getValue().getValue());
+                if (entry.getValue().isOtherValue()){
+                    MyEditText otherField = findViewWithTag(entry.getKey()+"#");
+                    if (otherField != null) {
+                        otherField.setVisibility(VISIBLE);
+                        otherField.setText(entry.getValue().getDisplay());
+                    }
+                }
                 ((MySpinner) view).setSelectedItem(FormUtils.getInt(entry.getValue().getValue()));
                 continue;
             }
@@ -167,8 +194,7 @@ public class FormView extends LinearLayout {
                 continue;
             }
             if (view instanceof MyFileField){
-                ((MyFileField)view).setText(entry.getValue().getDisplay());
-                ((MyFileField)view).setPath((String) entry.getValue().getValue());
+                ((MyFileField)view).setFile(entry.getValue().getDisplay(), (String) entry.getValue().getValue());
                 continue;
             }
 
@@ -216,6 +242,10 @@ public class FormView extends LinearLayout {
                 break;
             case "spinner":
                 view = createSpinnerField(field);
+                if (checkOther(field)){
+                    MyEditText otherField = (MyEditText) createTextField(field);
+                    otherField.setTag(field.getName());
+                }
                 break;
             case "phone":
                 view = createPhoneField(field);
@@ -261,6 +291,17 @@ public class FormView extends LinearLayout {
                         });
                     }
                 }
+                else if (s.equals("DISABLED")){
+                    if (view instanceof MyEditText){
+
+                        EditText editText = null;
+
+                        if (view instanceof MyEditText)
+                            editText = ((MyEditText) view).getEditText();
+
+                        editText.setEnabled(false);
+                    }
+                }
             }
         }
 
@@ -274,6 +315,21 @@ public class FormView extends LinearLayout {
         }
 
         return view;
+    }
+
+    private boolean checkOther(FormField field) {
+
+        if (field.getOptions() != null) {
+            for (FormField.FormOption o : field.getOptions()) {
+
+                if (o.getId() == -1) {
+                    return true;
+                }
+
+            }
+        }
+
+        return false;
     }
 
 
@@ -374,8 +430,28 @@ public class FormView extends LinearLayout {
                 case "spinner":
                     MySpinner mySpinner = (MySpinner) v;
 
+                    String valueText = null;
+                    long valueID = 0;
+                    boolean isOther = false;
+
+                    MyEditText otherField = findViewWithTag(f.getName()+"#");
+                    if (otherField != null){
+                        if(mySpinner.getSelectedItem() != null){
+                            if (mySpinner.getSelectedItem().getId() == -1){
+                                valueText = otherField.getText();
+                                isOther = true;
+                            }
+                        }
+                    }
+
+                    if (mySpinner.getSelectedItem() != null){
+                        valueID = mySpinner.getSelectedItem().getId();
+                        if (!isOther)
+                            valueText = mySpinner.getSelectedItem().getName();
+                    }
+
                     mySpinner.getTextInputLayout().setErrorEnabled(false);
-                    if (f.isRequired() && mySpinner.getSelectedItem() == null){
+                    if (f.isRequired() && TextUtils.isEmpty(valueText)){
                         scrollToView(v);
 
                         mySpinner.getTextInputLayout().setErrorEnabled(true);
@@ -395,23 +471,22 @@ public class FormView extends LinearLayout {
                         }
                     }
 
+//                    View linkView = findViewWithTag(f.getLinkName());
+//
+//                    if (linkView != null){
+//                        if (linkView.getVisibility() == VISIBLE) {
+//                            met = (MyEditText) linkView;
+//                            val = met.getEditText().getText().toString().trim();
+//                        }
+//                    }
 
-                    View linkView = findViewWithTag(f.getLinkName());
+                    formData.put(f.getName(), new FormValue(
+                            valueID,
+                            valueText,
+                            val,
+                            isOther
+                    ));
 
-                    if (linkView != null){
-                        if (linkView.getVisibility() == VISIBLE) {
-                            met = (MyEditText) linkView;
-                            val = met.getEditText().getText().toString().trim();
-                        }
-                    }
-
-                    if(mySpinner.getSelectedItem() != null){
-                        formData.put(f.getName(), new FormValue(
-                                mySpinner.getSelectedItem().getId(),
-                                mySpinner.getSelectedItem().getName(),
-                                val
-                        ));
-                    }
                     break;
 
                 case "radio":
@@ -468,11 +543,9 @@ public class FormView extends LinearLayout {
 
                     MyFileField myFileField = (MyFileField) v;
 
-                    myFileField.getHintTv().setErrorEnabled(false);
                     if (f.isRequired() && myFileField.getText() == null){
                         scrollToView(v);
-                        myFileField.getHintTv().setErrorEnabled(true);
-                        myFileField.getHintTv().setError(getContext().getString(R.string.champ_requis));
+                        Toast.makeText(getContext(), f.getLabel()+ " est requis", Toast.LENGTH_SHORT).show();
                         return null;
                     }
 
@@ -501,8 +574,7 @@ public class FormView extends LinearLayout {
 
                         Log.d("UUUUU", fileName+"");
                         Log.d("UUUUU", filePath+"");
-                        field.setText(fileName);
-                        field.setPath(filePath);
+                        field.setFile(fileName, filePath);
                     }
 
             }

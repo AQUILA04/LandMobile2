@@ -21,9 +21,11 @@
         android:name=".MyApp">
         <activity
             android:name=".ui.AddActorActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false" />
         <activity
             android:name=".ui.OperationActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false" />
         <activity
             android:name=".FormActivity"

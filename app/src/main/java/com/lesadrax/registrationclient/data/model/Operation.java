@@ -15,7 +15,7 @@ public class Operation implements Serializable {
 
     @PrimaryKey(autoGenerate = true)
     private long id;
-    private long task;
+    private String tag;
 
     @TypeConverters(Converters.class) // Link the TypeConverter
     private Map<String, FormValue> formValues;
@@ -28,14 +28,13 @@ public class Operation implements Serializable {
         this.id = id;
     }
 
-    public long getTask() {
-        return task;
+    public String getTag() {
+        return tag;
     }
 
-    public void setTask(long task) {
-        this.task = task;
+    public void setTag(String tag) {
+        this.tag = tag;
     }
-
 
     public Map<String, FormValue> getFormValues() {
         return formValues;
