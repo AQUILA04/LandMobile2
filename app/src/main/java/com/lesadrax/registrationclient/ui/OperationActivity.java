@@ -150,6 +150,7 @@ public class OperationActivity extends AppCompatActivity {
                 MyApp.getDatabase().operationDao().updateOperation(a);
             }
             runOnUiThread(() -> {
+                startActivity(new Intent(OperationActivity.this , SignatureActivity.class).putExtra("before", "after"));
                 finish();
             });
         });

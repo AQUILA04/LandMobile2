@@ -17,6 +17,7 @@ import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
 
 import java.util.Map;
+import java.util.Objects;
 
 public class AddActorActivity extends AppCompatActivity {
 
@@ -63,7 +64,7 @@ public class AddActorActivity extends AppCompatActivity {
             Actor a = new Actor();
             a.setTask(task);
             if (data.get("lastname") != null && data.get("firstname") != null) {
-                a.setName(data.get("lastname").getDisplay()
+                a.setName(Objects.requireNonNull(data.get("lastname")).getDisplay()
                         +" "+
                         data.get("firstname").getDisplay());
             }
@@ -78,6 +79,7 @@ public class AddActorActivity extends AppCompatActivity {
                 MyApp.getDatabase().actorDao().updateActor(a);
             }
             runOnUiThread(() -> {
+                startActivity(new Intent(AddActorActivity.this, FingerActivity.class));
                 finish();
             });
         });

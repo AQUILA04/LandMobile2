@@ -12,6 +12,7 @@ import androidx.databinding.DataBindingUtil;
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.ActivityLoginBinding;
+import com.lesadrax.registrationclient.ui.activity.MainActivity;
 
 public class LoginActivity extends AppCompatActivity {
     ActivityLoginBinding binding;
@@ -28,7 +29,7 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         binding.btn.setOnClickListener(v->{
-            startActivity(new Intent(this, TaskListActivity.class));
+            startActivity(new Intent(this, MainActivity.class));
         });
     }
 }

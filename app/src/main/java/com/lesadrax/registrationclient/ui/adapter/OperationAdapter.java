@@ -5,25 +5,25 @@ import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.data.model.Task;
-import com.lesadrax.registrationclient.ui.TaskActivity;
+import com.lesadrax.registrationclient.ui.OperationActivity;
 
 import java.util.List;
 
-public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.MyViewHolder> {
+public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyViewHolder> {
 
 
     private Context context;
-    private List<Task> data;
+    private List<Operation> data;
 
-    public TaskAdapter(Context context, List<Task> data) {
+    public OperationAdapter(Context context, List<Operation> data) {
         this.context = context;
         this.data = data;
     }
@@ -40,12 +40,12 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.MyViewHolder> 
     @Override
     public void onBindViewHolder(@NonNull MyViewHolder holder, int i) {
 
-        final Task d = data.get(i);
+        final Operation d = data.get(i);
 
-        holder.header.setText(d.getName());
+        holder.header.setText(d.getId()+"");
 
         holder.container.setOnClickListener(v -> {
-            Intent intent = new Intent(context, TaskActivity.class);
+            Intent intent = new Intent(context, OperationActivity.class);
             intent.putExtra("DATA", d);
             context.startActivity(intent);
         });
