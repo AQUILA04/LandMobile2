@@ -53,5 +53,7 @@ dependencies {
 
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler) // For Java
+    implementation(libs.xmlToPdf) // For Java
+    implementation(libs.dexter) // For Java
 
 }

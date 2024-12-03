@@ -47,7 +47,7 @@
     "options": [
       { "id": 1, "name": "Contestation des limites" },
       { "id": 2, "name": "Contestation de droits" },
-      { "id": 3, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {
@@ -64,7 +64,7 @@
       { "id": 6, "name": "Usufruit" },
       { "id": 7, "name": "Droit d’usage" },
       { "id": 8, "name": "Droit d’habitation" },
-      { "id": 9, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {
@@ -78,7 +78,7 @@
       { "id": 3, "name": "Donation" },
       { "id": 4, "name": "Location" },
       { "id": 5, "name": "Métayage" },
-      { "id": 6, "name": "Autres (à préciser)" }
+      { "id": -1, "name": "Autres (à préciser)" }
     ]
   },
   {
@@ -91,7 +91,7 @@
       { "id": 2, "name": "Comité ad hoc" },
       { "id": 3, "name": "Maison de justice" },
       { "id": 4, "name": "Instance judiciaire" },
-      { "id": 5, "name": "Autre" }
+      { "id": -1, "name": "Autre" }
     ]
   },
   {
@@ -105,7 +105,7 @@
       { "id": 3, "name": "Convocation" },
       { "id": 4, "name": "Procès-verbal de règlement à l’amiable" },
       { "id": 5, "name": "Requête" },
-      { "id": 6, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {
@@ -128,7 +128,7 @@
       { "id": 13, "name": "Acte de donation" },
       { "id": 14, "name": "Déclaration verbale" },
       { "id": 15, "name": "Présomption" },
-      { "id": 16, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {
@@ -179,7 +179,7 @@
       { "id": 4, "name": "Tribunal de première instance" },
       { "id": 5, "name": "Cour d’appel" },
       { "id": 6, "name": "Cour suprême" },
-      { "id": 7, "name": "Autre (à préciser)" }
+      { "id": -1, "name": "Autre (à préciser)" }
     ]
   },
   {

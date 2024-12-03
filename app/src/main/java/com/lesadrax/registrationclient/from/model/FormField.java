@@ -30,6 +30,7 @@ public class FormField {
     private List<FormOption> options;
     private List<FormField> childs;
 
+
     public String getName() {
         return name;
     }
@@ -139,6 +140,7 @@ public class FormField {
     public void setOptions(List<FormOption> options) {
         this.options = options;
     }
+
 
     public static List<FormField> deserializeFormData(Context context, int res){
 

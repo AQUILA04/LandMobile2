@@ -22,6 +22,8 @@ activity = { group = "androidx.activity", name = "activity", version.ref = "acti
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 
 retrofit = "com.squareup.retrofit2:retrofit:2.9.0"
+xmlToPdf = "com.github.Gkemon:Android-XML-to-PDF-Generator:2.6.8"
+dexter = "com.karumi:dexter:6.2.3"
 retrofit-gson-converter = "com.squareup.retrofit2:converter-gson:2.9.0"
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }

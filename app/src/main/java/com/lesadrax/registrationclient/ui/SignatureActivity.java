@@ -20,6 +20,7 @@ import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Objects;
 
 public class SignatureActivity extends AppCompatActivity {
@@ -27,7 +28,7 @@ public class SignatureActivity extends AppCompatActivity {
     ArrayList<String> roles;
     ArrayList<String> fingerNames;
     private FormCheckListBinding b;
-    ArrayList<Boolean> validated;
+    Boolean[] validated;
     int pos = -1;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,15 +71,14 @@ public class SignatureActivity extends AppCompatActivity {
         ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles);
         ArrayAdapter<String> fingerAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, fingerNames);
         b.roleList.setAdapter(roleAdapter);
-        validated = new ArrayList<>(10);
+        validated = new Boolean[10];
         b.handList.setAdapter(fingerAdapter);
-        for (int i = 0; i < validated.size(); i++) {
-            validated.add(i, false);
-        }
+        Arrays.fill(validated, false);
 
         b.roleList.setOnItemClickListener((parent, view, position, id) -> {
             pos = position;
             Log.d("******PoZI", pos+" "+position);
+            b.fingerImage.setImageResource(R.drawable.fg_icon);
         });
 
         validateCheckList();
@@ -88,14 +88,13 @@ public class SignatureActivity extends AppCompatActivity {
     private void validateCheckList(){
         //
         b.btn.setOnClickListener(v->{
-            /*
-             for(int i = 0; i<validated.size(); i++){
-                 if(!validated.get(i)){
+            Log.d("****validate", "====> "+validated[9]);
+             for(int i = 0; i<validated.length; i++) {
+                 if (!validated[i]) {
                      Toast.makeText(this, "Toutes les personnes doivent être validées.", Toast.LENGTH_SHORT).show();
                      return;
                  }
-
-             */
+             }
 
             if(getIntent().getStringExtra("before") != null && Objects.equals(getIntent().getStringExtra("before"), "before")){
                 startActivity(new Intent(this, OperationActivity.class).putExtra("before", "before"));
@@ -108,7 +107,7 @@ public class SignatureActivity extends AppCompatActivity {
         });
 
         b.scan.setOnClickListener(v->{
-            if(b.roleList.getText().toString().trim().isEmpty() || b.uin.getText().toString().trim().isEmpty()){
+            if(b.roleList.getText().toString().trim().isEmpty() || b.uin.getText().toString().trim().isEmpty() || b.handList.getText().toString().trim().isEmpty()){
                 Toast.makeText(this, "Le Rôle et le NIU sont obligatoires", Toast.LENGTH_SHORT);
             }
             else{
@@ -127,7 +126,7 @@ public class SignatureActivity extends AppCompatActivity {
             new Handler().postDelayed(() -> {
                 progressDialog.dismiss(); // Fermer le ProgressDialog
                 showPopup(); // Afficher le popup
-            }, 5000); // 10 sec
+            }, 3000); // 10 sec
         });
     }
 
@@ -166,9 +165,6 @@ public class SignatureActivity extends AppCompatActivity {
         // Action sur le bouton OK
         okButton.setOnClickListener(view -> dialog.dismiss());
 
-        Log.d("********Pos", "======> "+pos);
-        Log.d("********Pos1", "======> "+validated.size());
-
         dialog.show();
     }
 
@@ -178,43 +174,43 @@ public class SignatureActivity extends AppCompatActivity {
         switch (pos){
             case 0:
                 b.square1.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(0, true);
+                validated[0] = true;
                 break;
             case 1:
                 b.square2.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(1, true);
+                validated[1] = true;
                 break;
             case 2:
                 b.square3.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(2, true);
+                validated[2] = true;
                 break;
             case 3:
                 b.square4.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(3, true);
+                validated[3] = true;
                 break;
             case 4:
                 b.square5.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(4, true);
+                validated[4] = true;
                 break;
             case 5:
                 b.square6.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(5, true);
+                validated[5] = true;
                 break;
             case 6:
                 b.square7.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(6, true);
+                validated[6] = true;
                 break;
             case 7:
                 b.square8.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(7, true);
+                validated[7] = true;
                 break;
             case 8:
                 b.square9.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(8, true);
+                validated[8] = true;
                 break;
             case 9:
                 b.square10.setBackgroundResource(R.drawable.square_border_green);
-                //validated.set(9, true);
+                validated[9] = true;
                 break;
         }
     }

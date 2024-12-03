@@ -4,6 +4,9 @@
     "type": "text",
     "label": "Numéro parcellaire unique (NUP)*",
     "required": true,
+    "extras": [
+      "AUTO_UPPER"
+    ],
     "description": "Saisir manuellement le numéro parcellaire unique et le lire à haute voix pour confirmation par le topographe."
   },
   {
@@ -16,35 +19,454 @@
       { "id": 3, "name": "Groupe informel" }
     ]
   },
+
   {
-    "name": "nomEntite",
+    "name": "numeroPersonneMoraleDroitPublic",
     "type": "text",
-    "label": "Nom de la personne morale ou du groupe informel",
+    "label": "Numéro de la personne morale de droit public",
+    "description": "Généré par l’application (provisoire)",
     "visibilityCondition": {
       "ref": "typePersonne",
       "event": "selected",
       "defaultVisible": false,
-      "elements": [2, 3]
+      "elements": [
+        1
+      ]
     }
   },
   {
-    "name": "numeroIdentificationProprietaire",
-    "type": "numeric",
-    "label": "Numéro d'identification unique du propriétaire ou mandataire"
+    "name": "typePersonneMoraleDroitPublic",
+    "type": "text",
+    "label": "Type de la personne morale de droit public",
+    "options": [
+      { "id": 1, "name": "État" },
+      { "id": 2, "name": "Collectivité territoriale" },
+      { "id": 3, "name": "Établissement public" }
+    ],
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        1
+      ]
+    }
+  },
+
+
+  {
+    "name": "numeroPersonneMorale",
+    "type": "text",
+    "label": "Numéro de la personne morale de droit privé",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
   },
   {
-    "name": "preuveMandat",
+    "name": "raisonSociale",
+    "type": "text",
+    "label": "Raison sociale",
+    "description": "Nom de la personne morale",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "adresse",
+    "type": "text",
+    "label": "Adresse",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "telephone1",
+    "type": "phone",
+    "label": "Téléphone 1",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "telephone2",
+    "type": "phone",
+    "label": "Téléphone 2",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "email",
+    "type": "email",
+    "label": "Email",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "typePersonneMorale",
+    "type": "spinner",
+    "label": "Type de la personne morale de droit privé",
+    "options": [
+      { "id": 1, "name": "Entreprise" },
+      { "id": 2, "name": "Association" },
+      { "id": 3, "name": "ONG" },
+      { "id": 4, "name": "Coopérative agricole" }
+    ],
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "typeDocumentIdentification",
+    "type": "spinner",
+    "label": "Type de document d’identification de la personne morale de droit privé",
+    "options": [
+      { "id": 1, "name": "Numéro du registre de commerce (RCCM/NIF)" },
+      { "id": 2, "name": "Récépissé d’association" },
+      { "id": 3, "name": "Récépissé d’ONG" },
+      { "id": 4, "name": "Agrément de coopérative agricole" }
+    ],
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "numeroDocumentIdentification",
+    "type": "text",
+    "label": "Numero du document d’identification de la personne morale de droit prive",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "photoDocumentIdentification",
     "type": "file",
-    "label": "Preuve du mandat",
+    "label": "Numero du document d’identification de la personne morale de droit prive",
     "extras": ["CAMERA"],
     "visibilityCondition": {
       "ref": "typePersonne",
       "event": "selected",
       "defaultVisible": false,
-      "elements": [2, 3]
-    },
-    "description": "Prendre une photo du mandat ou de la procuration si le type de personne est une personne morale de droit privé, un groupe informel, ou si ce n’est pas le propriétaire lui-même qui fait la déclaration."
+      "elements": [
+        2
+      ]
+    }
   },
+  {
+    "name": "activitePrincipale",
+    "type": "text",
+    "label": "Activité principale",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "sigle",
+    "type": "text",
+    "label": "Sigle",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "dateCreation",
+    "type": "date",
+    "label": "Date de création",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "numeroIdentifiantUniqueRepresentant",
+    "type": "text",
+    "label": "Numéro d’identifiant unique du représentant/mandataire",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "nomPrenomRepresentant",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        2
+      ]
+    }
+  },
+
+
+
+  {
+    "name": "numeroGroupeInformel",
+    "type": "text",
+    "label": "Numéro du groupe informel",
+    "description": "Généré par l’application (provisoire)",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "nomGroupeInformel",
+    "type": "text",
+    "label": "Nom du groupe informel",
+    "description": "Nom de la personne morale",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "adresseInformel",
+    "type": "text",
+    "label": "Adresse",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "telephoneInformel1",
+    "type": "phone",
+    "label": "Téléphone 1",
+    "description": "Saisir numéro WhatsApp de la personne. Si la personne n’a pas un numéro WhatsApp, aller sur Téléphone 2.",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "telephoneInformel2",
+    "type": "phone",
+    "label": "Téléphone 2",
+    "description": "Saisir numéro de téléphone sans WhatsApp de la personne.",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "emailInformel",
+    "type": "email",
+    "label": "Email",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "typeGroupeInformel",
+    "type": "spinner",
+    "label": "Type de groupe informel",
+    "options": [
+      { "id": 1, "name": "Collectivité" },
+      { "id": 2, "name": "Famille" },
+      { "id": 3, "name": "Ménage" },
+      { "id": 4, "name": "Héritier" },
+      { "id": 5, "name": "Association / Groupement (sans papier officiel)" },
+      { "id": 6, "name": "Autre (à préciser)" }
+    ],
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "identifiantUniqueRepresentant1",
+    "type": "text",
+    "label": "Identifiant unique du représentant/mandataire 1",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "nomPrenomRepresentant1",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire 1",
+    "description": "Choisir dans la liste pour confirmation.",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "identifiantUniqueRepresentant2",
+    "type": "text",
+    "label": "Identifiant unique du représentant/mandataire 2",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "nomPrenomRepresentant2",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire 2",
+    "description": "Choisir dans la liste pour confirmation.",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "identifiantUniqueRepresentant3",
+    "type": "text",
+    "label": "Identifiant unique du représentant/mandataire 3",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "nomPrenomRepresentant3",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire 3",
+    "description": "Choisir dans la liste pour confirmation.",
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "photoMandat",
+    "type": "file",
+    "label": "Photo du mandat",
+    "extras": ["CAMERA"],
+    "visibilityCondition": {
+      "ref": "typePersonne",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        3
+      ]
+    }
+  },
+
+
+
   {
     "name": "conflit",
     "type": "radio",
