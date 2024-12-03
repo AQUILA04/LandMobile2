@@ -1,0 +1,26 @@
+[
+  {
+    "name": "nui",
+    "type": "text",
+    "label": "NIU de l'acteur",
+    "extras": [
+      "AUTO_UPPER",
+      "DISABLED"
+    ]
+  },
+  {
+    "name": "numeroPersonneMoraleDroitPublic",
+    "type": "text",
+    "label": "Numéro de la personne morale de droit public"
+  },
+  {
+    "name": "typePersonneMoraleDroitPublic",
+    "type": "text",
+    "label": "Type de la personne morale de droit public",
+    "options": [
+      { "id": 1, "name": "État" },
+      { "id": 2, "name": "Collectivité territoriale" },
+      { "id": 3, "name": "Établissement public" }
+    ]
+  }
+]

@@ -16,6 +16,7 @@ public class Operation implements Serializable {
     @PrimaryKey(autoGenerate = true)
     private long id;
     private String tag;
+    private String conflitTag;
 
     @TypeConverters(Converters.class) // Link the TypeConverter
     private Map<String, FormValue> formValues;
@@ -30,6 +31,14 @@ public class Operation implements Serializable {
 
     public String getTag() {
         return tag;
+    }
+
+    public String getConflitTag() {
+        return conflitTag;
+    }
+
+    public void setConflitTag(String conflitTag) {
+        this.conflitTag = conflitTag;
     }
 
     public void setTag(String tag) {

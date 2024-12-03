@@ -9,43 +9,6 @@
     ]
   },
   {
-    "name": "role",
-    "type": "spinner",
-    "label": "Role*",
-    "required": true,
-    "options": [
-      {
-        "id": 1,
-        "name": "Maire"
-      },
-      {
-        "id": 2,
-        "name": "Chef traditionnel"
-      },
-      {
-        "id": 3,
-        "name": "Notable"
-      },
-      {
-        "id": 4,
-        "name": "Géomètre"
-      },
-      {
-        "id": 5,
-        "name": "Limitrophe"
-      },
-      {
-        "id": 6,
-        "name": "Propietaite/mandataire"
-      }
-    ,
-      {
-        "id": 7,
-        "name": "Exploitant"
-      }
-    ]
-  },
-  {
     "name": "lastname",
     "type": "name",
     "label": "Nom*",

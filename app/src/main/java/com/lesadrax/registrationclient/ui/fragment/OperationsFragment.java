@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.databinding.FragmentOpertionsBinding;
-import com.lesadrax.registrationclient.ui.OperationActivity;
+import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 import com.lesadrax.registrationclient.ui.adapter.OperationAdapter;
 
 import java.util.ArrayList;

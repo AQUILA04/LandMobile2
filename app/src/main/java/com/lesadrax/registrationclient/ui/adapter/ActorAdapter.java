@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
-import com.lesadrax.registrationclient.ui.AddActorActivity;
+import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 
 import java.util.List;
 

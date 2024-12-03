@@ -183,6 +183,10 @@ public class FormField {
 
         private Object key;
 
+        public FormOption(long id, String name) {
+            this.id = id;
+            this.name = name;
+        }
 
         public long getId() {
             return id;

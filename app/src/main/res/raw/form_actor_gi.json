@@ -1,0 +1,94 @@
+[
+  {
+    "name": "nui",
+    "type": "text",
+    "label": "NIU de l'acteur",
+    "extras": [
+      "AUTO_UPPER",
+      "DISABLED"
+    ]
+  },
+  {
+    "name": "numeroGroupeInformel",
+    "type": "text",
+    "label": "Numéro du groupe informel"
+  },
+  {
+    "name": "nomGroupeInformel",
+    "type": "text",
+    "label": "Nom du groupe informel"
+  },
+  {
+    "name": "adresseInformel",
+    "type": "text",
+    "label": "Adresse"
+  },
+  {
+    "name": "telephoneInformel1",
+    "type": "phone",
+    "label": "Téléphone 1"
+  },
+  {
+    "name": "telephoneInformel2",
+    "type": "phone",
+    "label": "Téléphone 2"
+  },
+  {
+    "name": "emailInformel",
+    "type": "email",
+    "label": "Email"
+  },
+  {
+    "name": "typeGroupeInformel",
+    "type": "spinner",
+    "label": "Type de groupe informel",
+    "options": [
+      { "id": 1, "name": "Collectivité" },
+      { "id": 2, "name": "Famille" },
+      { "id": 3, "name": "Ménage" },
+      { "id": 4, "name": "Héritier" },
+      { "id": 5, "name": "Association / Groupement (sans papier officiel)" },
+      { "id": 6, "name": "Autre (à préciser)" }
+    ]
+  },
+  {
+    "name": "identifiantUniqueRepresentant1",
+    "type": "text",
+    "label": "Identifiant unique du représentant/mandataire 1"
+  },
+  {
+    "name": "nomPrenomRepresentant1",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire 1",
+    "description": "Choisir dans la liste pour confirmation."
+  },
+  {
+    "name": "identifiantUniqueRepresentant2",
+    "type": "text",
+    "label": "Identifiant unique du représentant/mandataire 2"
+  },
+  {
+    "name": "nomPrenomRepresentant2",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire 2",
+    "description": "Choisir dans la liste pour confirmation."
+  },
+  {
+    "name": "identifiantUniqueRepresentant3",
+    "type": "text",
+    "label": "Identifiant unique du représentant/mandataire 3"
+  },
+  {
+    "name": "nomPrenomRepresentant3",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire 3"
+  },
+  {
+    "name": "photoMandat",
+    "type": "file",
+    "label": "Photo du mandat",
+    "extras": [
+      "CAMERA"
+    ]
+  }
+]

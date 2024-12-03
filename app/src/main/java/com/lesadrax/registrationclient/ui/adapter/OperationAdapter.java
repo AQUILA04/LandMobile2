@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Operation;
-import com.lesadrax.registrationclient.ui.OperationActivity;
+import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 
 import java.util.List;
 
@@ -21,6 +21,7 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
 
     private Context context;
     private List<Operation> data;
+
 
     public OperationAdapter(Context context, List<Operation> data) {
         this.context = context;

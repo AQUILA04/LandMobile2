@@ -19,6 +19,7 @@ import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.ActivityMainBinding;
 import com.lesadrax.registrationclient.ui.adapter.OperationAdapter;
 import com.lesadrax.registrationclient.ui.fragment.ActorsFragment;
+import com.lesadrax.registrationclient.ui.fragment.ConflitsFragment;
 import com.lesadrax.registrationclient.ui.fragment.HomeFragment;
 import com.lesadrax.registrationclient.ui.fragment.OperationsFragment;
 
@@ -101,6 +102,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             replace_fragment(new OperationsFragment());
         } else if (id == R.id.nav_actors){
             replace_fragment(new ActorsFragment());
+        } else if (id == R.id.nav_conflit){
+            replace_fragment(new ConflitsFragment());
         } else {
             replace_fragment(new HomeFragment());
         }

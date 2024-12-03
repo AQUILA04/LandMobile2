@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:id="@+id/main"
     android:background="@color/bg"
-    tools:context=".ui.OperationActivity">
+    tools:context=".ui.activity.OperationActivity">
 
     <RelativeLayout
         android:id="@+id/header"
