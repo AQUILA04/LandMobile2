@@ -3,7 +3,7 @@
     "name": "partieAuConflit",
     "type": "spinner",
     "label": "Partie au conflit",
-    "extras": ["semi-automatique"],
+    "required": true,
     "options": [
       { "id": 1, "name": "Propriétaires" },
       { "id": 2, "name": "Exploitants" },
@@ -15,9 +15,9 @@
   },
   {
     "name": "niupPartieConflit1",
-    "type": "number",
+    "type": "text",
     "label": "NIUP de la partie au conflit 1",
-    "extras": ["semi-automatique"],
+    "required": true,
     "description": "(Formulaire personne)"
   },
   {
@@ -28,7 +28,7 @@
   },
   {
     "name": "niupPartieConflit2",
-    "type": "number",
+    "type": "text",
     "label": "NIUP de la partie au conflit 2",
     "extras": ["semi-automatique"],
     "description": "(Formulaire personne)"

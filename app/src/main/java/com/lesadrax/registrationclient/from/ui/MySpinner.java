@@ -140,7 +140,7 @@ public class MySpinner extends FrameLayout {
 
                 this.selectedItem = o;
 //                this.autoCompleteTextView.setListSelection(2);
-                this.autoCompleteTextView.setText(selectedItem.getName());
+                this.autoCompleteTextView.setText(selectedItem.getName(), false);
 
                 if (onSelectListener != null)
                     onSelectListener.onSelect(i,o);
@@ -224,7 +224,7 @@ public class MySpinner extends FrameLayout {
     }
 
     public void setText(String text){
-        autoCompleteTextView.setText(text);
+        autoCompleteTextView.setText(text, false);
     }
 
 

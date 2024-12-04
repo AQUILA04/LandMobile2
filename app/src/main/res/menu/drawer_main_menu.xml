@@ -13,17 +13,6 @@
             android:id="@+id/nav_actors"
             android:icon="@drawable/ic_home"
             android:title="@string/actors" />
-
-        <item
-            android:id="@+id/nav_op"
-            android:icon="@drawable/ic_home"
-            android:title="@string/consta" />
-
-        <item
-            android:id="@+id/nav_conflits"
-            android:icon="@drawable/ic_home"
-            android:title="Conflits" />
-
         <item
             android:id="@+id/nav_attente"
             android:icon="@drawable/ic_home"
@@ -32,9 +21,14 @@
             android:id="@+id/nav_sync"
             android:icon="@drawable/ic_home"
             android:title="Synchronisations" />
-
-
-
+        <item
+            android:id="@+id/nav_conflit"
+            android:icon="@drawable/ic_home"
+            android:title="@string/conflits" />
+        <item
+            android:id="@+id/nav_op"
+            android:icon="@drawable/ic_home"
+            android:title="@string/consta" />
     </group>
 
 </menu>

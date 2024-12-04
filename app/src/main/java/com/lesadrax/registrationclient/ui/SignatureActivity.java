@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.textview.MaterialTextView;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
+import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;

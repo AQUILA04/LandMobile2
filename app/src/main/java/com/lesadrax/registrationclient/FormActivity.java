@@ -1,20 +1,13 @@
 package com.lesadrax.registrationclient;
 
-import static androidx.core.content.ContentProviderCompat.requireContext;
-
-import android.app.Activity;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -42,11 +35,7 @@ public class FormActivity extends AppCompatActivity {
         pager = findViewById(R.id.pager);
         btn = findViewById(R.id.btn);
 
-        pageData.add(new FormPageAdapter.FormPageData(R.raw.form1));
-        pageData.add(new FormPageAdapter.FormPageData(R.raw.form_id));
-        pageData.add(new FormPageAdapter.FormPageData(R.raw.form1));
-        pageData.add(new FormPageAdapter.FormPageData(R.raw.form1));
-        pageData.add(new FormPageAdapter.FormPageData(R.raw.form1));
+        pageData.add(new FormPageAdapter.FormPageData(R.raw.form_actor_pp));
 
         FormPageAdapter sliderAdapter = new FormPageAdapter(this, pageData);
         pager.setAdapter(sliderAdapter);

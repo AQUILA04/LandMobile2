@@ -1,0 +1,99 @@
+[
+  {
+    "name": "nui",
+    "type": "text",
+    "label": "NIU de l'acteur",
+    "extras": [
+      "AUTO_UPPER",
+      "DISABLED"
+    ]
+  },
+  {
+    "name": "numeroPersonneMorale",
+    "type": "text",
+    "label": "Numéro de la personne morale de droit privé"
+  },
+  {
+    "name": "raisonSociale",
+    "type": "text",
+    "label": "Raison sociale"
+  },
+  {
+    "name": "adresse",
+    "type": "text",
+    "label": "Adresse"
+  },
+  {
+    "name": "telephone1",
+    "type": "phone",
+    "label": "Téléphone 1"
+  },
+  {
+    "name": "telephone2",
+    "type": "phone",
+    "label": "Téléphone 2"
+  },
+  {
+    "name": "email",
+    "type": "email",
+    "label": "Email"
+  },
+  {
+    "name": "typePersonneMorale",
+    "type": "spinner",
+    "label": "Type de la personne morale de droit privé",
+    "options": [
+      { "id": 1, "name": "Entreprise" },
+      { "id": 2, "name": "Association" },
+      { "id": 3, "name": "ONG" },
+      { "id": 4, "name": "Coopérative agricole" }
+    ]
+  },
+  {
+    "name": "typeDocumentIdentification",
+    "type": "spinner",
+    "label": "Type de document d’identification de la personne morale de droit privé",
+    "options": [
+      { "id": 1, "name": "Numéro du registre de commerce (RCCM/NIF)" },
+      { "id": 2, "name": "Récépissé d’association" },
+      { "id": 3, "name": "Récépissé d’ONG" },
+      { "id": 4, "name": "Agrément de coopérative agricole" }
+    ]
+  },
+  {
+    "name": "numeroDocumentIdentification",
+    "type": "text",
+    "label": "Numero du document d’identification de la personne morale de droit prive"
+  },
+  {
+    "name": "photoDocumentIdentification",
+    "type": "file",
+    "label": "Numero du document d’identification de la personne morale de droit prive",
+    "extras": ["CAMERA"]
+  },
+  {
+    "name": "activitePrincipale",
+    "type": "text",
+    "label": "Activité principale"
+  },
+  {
+    "name": "sigle",
+    "type": "text",
+    "label": "Sigle"
+  },
+  {
+    "name": "dateCreation",
+    "type": "date",
+    "label": "Date de création"
+  },
+  {
+    "name": "numeroIdentifiantUniqueRepresentant",
+    "type": "text",
+    "label": "Numéro d’identifiant unique du représentant/mandataire"
+  },
+  {
+    "name": "nomPrenomRepresentant",
+    "type": "name",
+    "label": "Nom et prénom du représentant / mandataire"
+  }
+]

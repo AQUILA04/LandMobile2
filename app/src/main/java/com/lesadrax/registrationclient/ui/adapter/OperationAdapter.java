@@ -10,9 +10,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Operation;
-import com.lesadrax.registrationclient.ui.OperationActivity;
+import com.lesadrax.registrationclient.ui.PVActivity;
+import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 
 import java.util.List;
 
@@ -21,6 +23,7 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
 
     private Context context;
     private List<Operation> data;
+
 
     public OperationAdapter(Context context, List<Operation> data) {
         this.context = context;
@@ -48,6 +51,11 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
             intent.putExtra("DATA", d);
             context.startActivity(intent);
         });
+        holder.pv.setOnClickListener(v->{
+            Intent intent = new Intent(context, PVActivity.class);
+            intent.putExtra("DATA", d);
+            context.startActivity(intent);
+        });
 
     }
 
@@ -60,10 +68,12 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
     public static class MyViewHolder extends RecyclerView.ViewHolder {
         private View container;
         private TextView header;
+        private MaterialButton pv;
         private MyViewHolder(@NonNull View itemView) {
             super(itemView);
             container = itemView.findViewById(R.id.container);
             header = itemView.findViewById(R.id.header);
+            pv = itemView.findViewById(R.id.pv);
         }
     }
 

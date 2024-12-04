@@ -175,13 +175,15 @@ public class MyFileField extends FrameLayout {
 
     public void setFile(String text, String path) {
 
-        displayPan.setVisibility(VISIBLE);
-        pickerPan.setVisibility(GONE);
+        if (!TextUtils.isEmpty(text) || !TextUtils.isEmpty(path)) {
+            displayPan.setVisibility(VISIBLE);
+            pickerPan.setVisibility(GONE);
 
-        if (getActivity() != null && !getActivity().isDestroyed()) {
-            Glide.with(getContext())
-                    .load(path)
-                    .into(previewImage);
+            if (getActivity() != null && !getActivity().isDestroyed()) {
+                Glide.with(getContext())
+                        .load(path)
+                        .into(previewImage);
+            }
         }
 
         this.text = text;

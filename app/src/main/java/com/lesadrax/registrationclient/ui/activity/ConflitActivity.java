@@ -1,44 +1,47 @@
-package com.lesadrax.registrationclient.ui;
+package com.lesadrax.registrationclient.ui.activity;
 
 import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
+import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.databinding.ActivityAddActorBinding;
+import com.lesadrax.registrationclient.databinding.ActivityConflitBinding;
 import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
 
 import java.util.Map;
-import java.util.Objects;
 
-public class AddActorActivity extends AppCompatActivity {
+public class ConflitActivity extends AppCompatActivity {
 
-    private Actor actor;
+    private Operation data;
 
-    private ActivityAddActorBinding b;
+    private ActivityConflitBinding b;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        b = ActivityAddActorBinding.inflate(getLayoutInflater());
+        b = ActivityConflitBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
-        actor = (Actor) getIntent().getSerializableExtra("ACTOR");
+        data = (Operation) getIntent().getSerializableExtra("DATA");
 
-        b.form.setRes(R.raw.form_id);
+        b.form.setRes(R.raw.form_op_2);
         b.form.build();
 
-        if (actor != null){
-            b.form.buildField(actor.getFormValues());
+        if (data != null){
+            b.form.buildField(data.getFormValues());
         }
 
         b.back.setOnClickListener(v -> {
@@ -55,28 +58,26 @@ public class AddActorActivity extends AppCompatActivity {
     }
 
     boolean saving;
-    private void save(Map<String, FormValue> data){
+    private void save(Map<String, FormValue> formData){
         if (saving) return;
         saving = true;
         AsyncTask.execute(() -> {
-            Actor a = new Actor();
-            if (data.get("lastname") != null && data.get("firstname") != null) {
-                a.setName(Objects.requireNonNull(data.get("lastname")).getDisplay()
-                        +" "+
-                        data.get("firstname").getDisplay());
+
+
+            if (formData.get("niupPartieConflit1") != null) {
+                data.setConflitTag(formData.get("niupPartieConflit1").getDisplay());
             }
-            if (data.get("role") != null) {
-                a.setRole(data.get("role").getDisplay());
-            }
-            a.setFormValues(data);
-            if (actor == null){
-                MyApp.getDatabase().actorDao().insertActor(a);
-            } else {
-                a.setId(actor.getId());
-                MyApp.getDatabase().actorDao().updateActor(a);
-            }
+
+            Map<String, FormValue> newData = data.getFormValues();
+
+            newData.putAll(formData);
+
+            data.setFormValues(newData);
+
+
+            MyApp.getDatabase().operationDao().updateOperation(data);
+
             runOnUiThread(() -> {
-                startActivity(new Intent(AddActorActivity.this, FingerActivity.class));
                 finish();
             });
         });

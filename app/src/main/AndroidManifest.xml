@@ -53,11 +53,14 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.AddActorActivity"
+            android:name=".ui.activity.ConflitActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activity.AddActorActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.OperationActivity"
+            android:name=".ui.activity.OperationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

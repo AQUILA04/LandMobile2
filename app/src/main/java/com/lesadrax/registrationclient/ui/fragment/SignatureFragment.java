@@ -17,7 +17,6 @@ import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.databinding.FragmentOpertionsBinding;
-import com.lesadrax.registrationclient.ui.OperationActivity;
 import com.lesadrax.registrationclient.ui.adapter.OperationAdapter;
 
 import java.util.ArrayList;

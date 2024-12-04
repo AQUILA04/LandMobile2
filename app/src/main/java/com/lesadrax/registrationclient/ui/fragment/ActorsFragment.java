@@ -13,12 +13,9 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.lesadrax.registrationclient.MyApp;
-import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.databinding.FragmentActorsBinding;
-import com.lesadrax.registrationclient.databinding.FragmentHomeBinding;
-import com.lesadrax.registrationclient.ui.AddActorActivity;
-import com.lesadrax.registrationclient.ui.OperationActivity;
+import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 import com.lesadrax.registrationclient.ui.adapter.ActorAdapter;
 
 import java.util.ArrayList;

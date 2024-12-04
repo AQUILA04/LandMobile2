@@ -1,5 +1,7 @@
 package com.lesadrax.registrationclient.from.model;
 
+import com.lesadrax.registrationclient.from.utils.FormUtils;
+
 import java.io.Serializable;
 
 public class FormValue implements Serializable {
@@ -24,6 +26,10 @@ public class FormValue implements Serializable {
 
     public Object getValue() {
         return value;
+    }
+
+    public int getValueInt(){
+        return FormUtils.getInt(value);
     }
 
     public void setValue(Object value) {

@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:id="@+id/main"
     android:background="@color/bg"
-    tools:context=".ui.AddActorActivity">
+    tools:context=".ui.activity.AddActorActivity">
 
     <RelativeLayout
         android:id="@+id/header"
@@ -57,11 +57,45 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <com.lesadrax.registrationclient.from.FormView
-                android:id="@+id/form"
+            <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"/>
+                android:layout_margin="16dp"
+                android:id="@+id/roleHint"
+                android:hint="Role"
+                app:endIconMode="dropdown_menu">
+                <AutoCompleteTextView
+                    android:id="@+id/roleEt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/field_padding"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp">
+                <com.lesadrax.registrationclient.from.FormView
+                    android:id="@+id/form_pp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
+                <com.lesadrax.registrationclient.from.FormView
+                    android:id="@+id/form_private"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
+                <com.lesadrax.registrationclient.from.FormView
+                    android:id="@+id/form_public"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
+                <com.lesadrax.registrationclient.from.FormView
+                    android:id="@+id/form_gi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/btn"
