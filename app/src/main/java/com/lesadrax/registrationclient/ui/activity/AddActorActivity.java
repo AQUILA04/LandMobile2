@@ -17,6 +17,7 @@ import com.lesadrax.registrationclient.from.model.FormField;
 import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FormDataUtils;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
+import com.lesadrax.registrationclient.ui.FingerActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -134,9 +135,8 @@ public class AddActorActivity extends AppCompatActivity {
                 a.setId(actor.getId());
                 MyApp.getDatabase().actorDao().updateActor(a);
             }
-            runOnUiThread(() -> {
-                finish();
-            });
+            startActivity(new Intent(this, FingerActivity.class));
+            finish();
         });
     }
 

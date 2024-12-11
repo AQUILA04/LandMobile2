@@ -43,7 +43,7 @@ public class PVActivity extends AppCompatActivity {
         village = FormDataUtils.getFormValueDisplay(op.getFormValues(), "village");
         canton = FormDataUtils.getFormValueDisplay(op.getFormValues(), "canton");
         place = FormDataUtils.getFormValueDisplay(op.getFormValues(), "place");
-        pointAttention = FormDataUtils.getFormValueDisplay(op.getFormValues(), "place");
+        pointAttention = FormDataUtils.getFormValueDisplay(op.getFormValues(), "pointAttention");
 
         b.printPv.region.setText("REGION DE "+area);
         b.printPv.prefecture.setText("PREFECTURE DE "+prefecture);
@@ -59,11 +59,12 @@ public class PVActivity extends AppCompatActivity {
 
     public void generatePDF(){
         LayoutInflater vi = (LayoutInflater) getApplicationContext().getSystemService(PVActivity.this.LAYOUT_INFLATER_SERVICE);
-        View v = vi.inflate(R.layout.print_display, null);
-        TextView region, prefectureP,  communeP, cantonP, villageP;
-        /*
+        View v = vi.inflate(R.layout.test, null);
+        TextView region, prefectureP,  communeP, cantonP, villageP, pointAttentionP;
+
         region = (TextView) v.findViewById(R.id.region);
         region.setText("REGION DE "+area);
+         /**/
         prefectureP = (TextView)v.findViewById(R.id.prefecture);
         prefectureP.setText("PREFECTURE DE "+prefecture);
         communeP = v.findViewById(R.id.commune);
@@ -72,7 +73,9 @@ public class PVActivity extends AppCompatActivity {
         cantonP.setText("CANTON  "+canton);
         villageP = v.findViewById(R.id.village);
         villageP.setText("VILLAGE "+village);
-         */
+        pointAttentionP = v.findViewById(R.id.point_attention);
+        pointAttentionP.setText(pointAttention);
+
         PdfGenerator.getBuilder()
                 .setContext(PVActivity.this)
                 .fromViewSource()

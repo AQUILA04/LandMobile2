@@ -21,6 +21,16 @@
             android:padding="16dp"
             android:id="@+id/header"/>
 
+        <TextView
+            android:layout_alignParentStart="true"
+            android:layout_width="wrap_content"
+            android:visibility="gone"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/header"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:id="@+id/constatation"/>
+
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pv"

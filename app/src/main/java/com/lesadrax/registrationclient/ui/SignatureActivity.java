@@ -140,13 +140,13 @@ public class SignatureActivity extends AppCompatActivity {
 
         // TextView pour le Nom
         MaterialTextView nomTextView = new MaterialTextView(this);
-        nomTextView.setText("Nom: xxxxxx");
+        nomTextView.setText("Nom: DUPONT");
         nomTextView.setTextSize(18);
         layout.addView(nomTextView);
 
         // TextView pour le Prénom
         MaterialTextView prenomTextView = new MaterialTextView(this);
-        prenomTextView.setText("Prénom: YYYYY");
+        prenomTextView.setText("Prénom: JOE");
         prenomTextView.setTextSize(18);
         layout.addView(prenomTextView);
 

@@ -34,7 +34,7 @@
             android:textStyle="bold"
             android:gravity="start"
             android:maxLines="1"
-            android:text="Procès verbal"
+            android:text="PV"
             android:textColor="@color/black"
             android:textSize="18sp" />
 
