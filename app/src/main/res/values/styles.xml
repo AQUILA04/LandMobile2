@@ -113,4 +113,14 @@
         <item name="android:layout_height">wrap_content</item>
     </style>
 
+    <style name="SquareStyle">
+        <item name="android:layout_width">100dp</item>
+        <item name="android:layout_height">100dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/square_border_red</item>
+        <item name="android:textColor">@android:color/black</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+
 </resources>

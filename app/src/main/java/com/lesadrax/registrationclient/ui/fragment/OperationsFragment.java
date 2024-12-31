@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.databinding.FragmentOpertionsBinding;
+import com.lesadrax.registrationclient.ui.SignatureActivity;
 import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 import com.lesadrax.registrationclient.ui.adapter.OperationAdapter;
 
@@ -56,7 +57,7 @@ public class OperationsFragment extends Fragment {
 
 
         b.add.setOnClickListener(v -> {
-            Intent intent = new Intent(getContext(), OperationActivity.class);
+            Intent intent = new Intent(getContext(), SignatureActivity.class).putExtra("before", "before");
 //            intent.putExtra("DATA", operation);
             startActivity(intent);
         });

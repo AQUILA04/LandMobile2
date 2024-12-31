@@ -1,5 +1,7 @@
 package com.lesadrax.registrationclient.ui.activity;
 
+import static com.lesadrax.registrationclient.from.utils.FormIntents.TEXT_PICKER_REQUEST;
+
 import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Bundle;
@@ -13,10 +15,13 @@ import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.databinding.ActivityAddActorBinding;
+import com.lesadrax.registrationclient.from.FormView;
 import com.lesadrax.registrationclient.from.model.FormField;
 import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.ui.MyCustomPickerField;
 import com.lesadrax.registrationclient.from.utils.FormDataUtils;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
+import com.lesadrax.registrationclient.ui.FingerActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +104,7 @@ public class AddActorActivity extends AppCompatActivity {
             } else if (id == 9){ /// PP Moral Public
                 data = b.formPublic.getFormData();
             } else if (id == 10){ /// Groupe Inf
-                data =b.formGi.getFormData();
+                data = b.formGi.getFormData();
             }
 
             if (data != null) {
@@ -107,6 +112,11 @@ public class AddActorActivity extends AppCompatActivity {
             }
         });
 
+
+        settingPicker(b.formGi,"identifiantUniqueRepresentant1");
+        settingPicker(b.formGi,"identifiantUniqueRepresentant2");
+        settingPicker(b.formGi,"identifiantUniqueRepresentant3");
+        settingPicker(b.formPrivate,"numeroIdentifiantUniqueRepresentant");
     }
 
     boolean saving;
@@ -115,28 +125,33 @@ public class AddActorActivity extends AppCompatActivity {
         saving = true;
         AsyncTask.execute(() -> {
             Actor a = new Actor();
-//            if (data.get("lastname") != null && data.get("firstname") != null) {
-//                a.setName(data.get("lastname").getDisplay()
-//                        +" "+
-//                        data.get("firstname").getDisplay());
-//            }
 
             a.setRole(selectedRoleItem.getName());
-            String nui = "LAND-"+System.currentTimeMillis();
-            a.setName(nui);
-            data.put("nui", new FormValue(nui,nui,nui));
+            long id = selectedRoleItem.getId();
+            if (id >= 1 && id <= 7){
+                a.setPerson(true);
+                if (data.get("lastname") != null && data.get("firstname") != null) {
+                    a.setName(data.get("lastname").getDisplay()
+                            +" "+
+                            data.get("firstname").getDisplay());
+                }
+            }
+
             data.put("role", new FormValue(selectedRoleItem.getId(),selectedRoleItem.getName(),selectedRoleItem.getId()));
-            a.setFormValues(data);
             if (actor == null){
+                String nui = "LAND-"+System.currentTimeMillis();
+                a.setTag(nui);
+                data.put("nui", new FormValue(nui,nui,nui));
+                a.setFormValues(data);
                 MyApp.getDatabase().actorDao().insertActor(a);
                 // CALL YOUR ACTIVITY
             } else {
                 a.setId(actor.getId());
+                a.setFormValues(data);
                 MyApp.getDatabase().actorDao().updateActor(a);
             }
-            runOnUiThread(() -> {
-                finish();
-            });
+            startActivity(new Intent(this, FingerActivity.class));
+            finish();
         });
     }
 
@@ -148,7 +163,7 @@ public class AddActorActivity extends AppCompatActivity {
         roles.add(new FormField.FormOption(3, "Notable"));
         roles.add(new FormField.FormOption(4, "Géomètre"));
         roles.add(new FormField.FormOption(5, "Limitrophe"));
-        roles.add(new FormField.FormOption(6, "Propietaite/mandataire"));
+        roles.add(new FormField.FormOption(6, "Propietaire/mandataire"));
         roles.add(new FormField.FormOption(7, "Exploitant"));
         roles.add(new FormField.FormOption(8, "Personne morale de droit privé"));
         roles.add(new FormField.FormOption(9, "Personne morale de droit public"));
@@ -197,6 +212,17 @@ public class AddActorActivity extends AppCompatActivity {
         b.formPrivate.setVisibility(View.GONE);
         b.formPublic.setVisibility(View.GONE);
         b.formGi.setVisibility(View.GONE);
+    }
+
+    private void settingPicker(FormView formView, String tag){
+        MyCustomPickerField pickerField = formView.finCustomPickerField(tag);
+        if (pickerField != null) {
+            pickerField.setOnRequestPickListener(() -> {
+                Intent intent = new Intent(this, ActorPickerActivity.class);
+                intent.putExtra("fieldId", tag);
+                startActivityForResult(intent, TEXT_PICKER_REQUEST);
+            });
+        }
     }
 
     @Override

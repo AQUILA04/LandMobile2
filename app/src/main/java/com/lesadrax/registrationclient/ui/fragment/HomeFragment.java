@@ -1,6 +1,13 @@
 package com.lesadrax.registrationclient.ui.fragment;
 
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,8 +16,21 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.gkemon.XMLtoPDF.PdfGenerator;
+import com.gkemon.XMLtoPDF.PdfGeneratorListener;
+import com.gkemon.XMLtoPDF.model.FailureResponse;
+import com.gkemon.XMLtoPDF.model.SuccessResponse;
+import com.karumi.dexter.Dexter;
+import com.karumi.dexter.MultiplePermissionsReport;
+import com.karumi.dexter.PermissionToken;
+import com.karumi.dexter.listener.PermissionRequest;
+import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
+import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.FragmentHomeBinding;
+import com.lesadrax.registrationclient.ui.LoginActivity;
 import com.lesadrax.registrationclient.ui.activity.MainActivity;
+
+import java.util.List;
 
 public class HomeFragment extends Fragment {
 
@@ -68,4 +88,5 @@ public class HomeFragment extends Fragment {
         super.onDestroyView();
         b = null;
     }
+
 }

@@ -8,33 +8,28 @@
         <item
             android:id="@+id/nav_home"
             android:icon="@drawable/ic_home"
-            android:title="Home" />
-
+            android:title="Accueil" />
         <item
             android:id="@+id/nav_actors"
             android:icon="@drawable/ic_home"
             android:title="@string/actors" />
-
+        <item
+            android:id="@+id/nav_op"
+            android:icon="@drawable/ic_home"
+            android:title="@string/consta" />
         <item
             android:id="@+id/nav_conflit"
             android:icon="@drawable/ic_home"
             android:title="@string/conflits" />
 
         <item
-            android:id="@+id/nav_op"
+            android:id="@+id/nav_attente"
             android:icon="@drawable/ic_home"
-            android:title="@string/consta" />
-
-<!--        <item-->
-<!--            android:id="@+id/nav_story"-->
-<!--            android:icon="@drawable/ic_hist"-->
-<!--            android:title="@string/historiques" />-->
-
-<!--        <item-->
-<!--            android:id="@+id/nav_setting"-->
-<!--            android:icon="@drawable/ic_settings"-->
-<!--            android:title="@string/configurer" />-->
-
+            android:title="Liste d'attente" />
+        <item
+            android:id="@+id/nav_sync"
+            android:icon="@drawable/ic_home"
+            android:title="Synchronisations" />
     </group>
 
 </menu>

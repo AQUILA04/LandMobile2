@@ -35,15 +35,15 @@
     "options": [
       {
         "id": 1,
-        "name": "PREF 1"
+        "name": "GOLFE"
       },
       {
         "id": 2,
-        "name": "PREF 2"
+        "name": "VO"
       },
       {
         "id": 3,
-        "name": "PREF 3"
+        "name": "YOTO"
       }
     ]
   },
@@ -54,15 +54,15 @@
     "options": [
       {
         "id": 1,
-        "name": "COMM 1"
+        "name": "GOLFE 1"
       },
       {
         "id": 2,
-        "name": "COMM 2"
+        "name": "GOLFE 2"
       },
       {
         "id": 3,
-        "name": "COMM 3"
+        "name": "GOLFE 3"
       }
     ]
   },
@@ -73,15 +73,15 @@
     "options": [
       {
         "id": 1,
-        "name": "CANTON 1"
+        "name": "BAGUIDA"
       },
       {
         "id": 2,
-        "name": "CANTON 2"
+        "name": "Bè"
       },
       {
         "id": 3,
-        "name": "CANTON 3"
+        "name": "AFLAOU"
       }
     ]
   },

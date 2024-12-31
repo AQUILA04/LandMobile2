@@ -1,6 +1,12 @@
 package com.lesadrax.registrationclient.ui.activity;
 
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
@@ -15,6 +21,11 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.navigation.NavigationView;
+import com.karumi.dexter.Dexter;
+import com.karumi.dexter.MultiplePermissionsReport;
+import com.karumi.dexter.PermissionToken;
+import com.karumi.dexter.listener.PermissionRequest;
+import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.ActivityMainBinding;
 import com.lesadrax.registrationclient.ui.adapter.OperationAdapter;
@@ -22,6 +33,8 @@ import com.lesadrax.registrationclient.ui.fragment.ActorsFragment;
 import com.lesadrax.registrationclient.ui.fragment.ConflitsFragment;
 import com.lesadrax.registrationclient.ui.fragment.HomeFragment;
 import com.lesadrax.registrationclient.ui.fragment.OperationsFragment;
+
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
@@ -33,7 +46,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-
+        checkPermission(this);
         if (savedInstanceState != null){
             String tag = savedInstanceState.getString("CUR_FRAG");
             replace_fragment_by_tag(tag);
@@ -46,6 +59,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         b.menu.setOnClickListener(v -> {
             b.drawerLayout.openDrawer(GravityCompat.START);
         });
+
+
 
     }
 
@@ -112,4 +127,26 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         return true;
     }
+
+
+    public static   void checkPermission(Context context){
+        Dexter.withContext(context)
+                .withPermissions(
+                        Manifest.permission.CAMERA,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        Manifest.permission.MANAGE_EXTERNAL_STORAGE
+                ).withListener(new MultiplePermissionsListener() {
+                    @Override public void onPermissionsChecked(MultiplePermissionsReport report) {/* ... */}
+                    @Override public void onPermissionRationaleShouldBeShown(List<PermissionRequest> permissions, PermissionToken token) {/* ... */}
+                }).check();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (!Environment.isExternalStorageManager()) {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                context.startActivity(intent);
+                return;
+            }
+        }
+    }
+
 }

@@ -13,40 +13,10 @@
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
-            android:id="@+id/op"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="@dimen/card_h"
-            android:layout_marginEnd="5dp"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/option2">
-
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@drawable/meeting"
-                app:tint="@color/colorAccent" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:paddingHorizontal="0dp"
-                android:textSize="16sp"
-                android:gravity="top|center"
-                android:lines="2"
-                android:fontFamily="@font/nv_semibold"
-                android:textColor="@color/text_light"
-                android:text="@string/consta"/>
-
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/actors"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
             android:layout_height="@dimen/card_h"
             android:orientation="vertical"
             android:gravity="center"
@@ -55,7 +25,7 @@
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:src="@drawable/meeting"
+                android:src="@drawable/ic_actors"
                 android:padding="1.5dp"
                 app:tint="@color/colorAccent" />
 
@@ -70,6 +40,36 @@
                 android:fontFamily="@font/nv_semibold"
                 android:textColor="@color/text_light"
                 android:text="@string/actors"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/op"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="@dimen/card_h"
+            android:layout_marginStart="5dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/option2">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@drawable/ic_const"
+                app:tint="@color/colorAccent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingHorizontal="0dp"
+                android:textSize="16sp"
+                android:gravity="top|center"
+                android:lines="2"
+                android:fontFamily="@font/nv_semibold"
+                android:textColor="@color/text_light"
+                android:text="@string/consta"/>
 
         </LinearLayout>
 

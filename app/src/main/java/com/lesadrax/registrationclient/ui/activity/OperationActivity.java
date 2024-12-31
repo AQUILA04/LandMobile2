@@ -19,6 +19,7 @@ import com.lesadrax.registrationclient.from.FormPageAdapter;
 import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FormFieldParser;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
+import com.lesadrax.registrationclient.ui.SignatureActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -150,6 +151,7 @@ public class OperationActivity extends AppCompatActivity {
                 MyApp.getDatabase().operationDao().updateOperation(a);
             }
             runOnUiThread(() -> {
+                startActivity(new Intent(OperationActivity.this , SignatureActivity.class).putExtra("before", "after"));
                 finish();
             });
         });
