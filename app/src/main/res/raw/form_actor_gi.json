@@ -11,11 +11,13 @@
   {
     "name": "numeroGroupeInformel",
     "type": "text",
+    "required": true,
     "label": "Numéro du groupe informel"
   },
   {
     "name": "nomGroupeInformel",
     "type": "text",
+    "required": true,
     "label": "Nom du groupe informel"
   },
   {
@@ -53,35 +55,18 @@
   },
   {
     "name": "identifiantUniqueRepresentant1",
-    "type": "text",
-    "label": "Identifiant unique du représentant/mandataire 1"
-  },
-  {
-    "name": "nomPrenomRepresentant1",
-    "type": "name",
-    "label": "Nom et prénom du représentant / mandataire 1",
-    "description": "Choisir dans la liste pour confirmation."
+    "type": "picker",
+    "label": "Représentant/mandataire 1"
   },
   {
     "name": "identifiantUniqueRepresentant2",
-    "type": "text",
-    "label": "Identifiant unique du représentant/mandataire 2"
-  },
-  {
-    "name": "nomPrenomRepresentant2",
-    "type": "name",
-    "label": "Nom et prénom du représentant / mandataire 2",
-    "description": "Choisir dans la liste pour confirmation."
+    "type": "picker",
+    "label": "Représentant/mandataire 2"
   },
   {
     "name": "identifiantUniqueRepresentant3",
-    "type": "text",
-    "label": "Identifiant unique du représentant/mandataire 3"
-  },
-  {
-    "name": "nomPrenomRepresentant3",
-    "type": "name",
-    "label": "Nom et prénom du représentant / mandataire 3"
+    "type": "picker",
+    "label": "Représentant/mandataire 3"
   },
   {
     "name": "photoMandat",

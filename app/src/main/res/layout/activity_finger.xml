@@ -158,8 +158,10 @@
             </LinearLayout>
 
 
+
+
+
             <LinearLayout
-                android:layout_marginTop="15dp"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -174,8 +176,7 @@
 
             </LinearLayout>
 
-        </LinearLayout>
-
+</LinearLayout>
 
 
     <TextView

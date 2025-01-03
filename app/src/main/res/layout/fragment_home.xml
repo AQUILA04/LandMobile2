@@ -44,9 +44,9 @@
 
         <LinearLayout
             android:id="@+id/op"
-            android:layout_width="0dp"
+             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
             android:layout_height="@dimen/card_h"
             android:orientation="vertical"
             android:gravity="center"
@@ -55,7 +55,7 @@
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:src="@drawable/meeting"
+                android:src="@drawable/ic_actors"
                 android:padding="1.5dp"
                 app:tint="@color/colorAccent" />
 

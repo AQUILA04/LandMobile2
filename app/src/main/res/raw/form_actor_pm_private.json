@@ -88,12 +88,7 @@
   },
   {
     "name": "numeroIdentifiantUniqueRepresentant",
-    "type": "text",
-    "label": "Numéro d’identifiant unique du représentant/mandataire"
-  },
-  {
-    "name": "nomPrenomRepresentant",
-    "type": "name",
-    "label": "Nom et prénom du représentant / mandataire"
+    "type": "picker",
+    "label": "Représentant/mandataire"
   }
 ]

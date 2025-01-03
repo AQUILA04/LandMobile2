@@ -43,7 +43,7 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
         final Actor d = data.get(i);
 
         holder.header.setText(d.getRole());
-        holder.name.setText(d.getName());
+        holder.name.setText(d.getTag());
 
         holder.container.setOnClickListener(v -> {
             Log.d("*****FV", "======> "+d.getFormValues().toString());

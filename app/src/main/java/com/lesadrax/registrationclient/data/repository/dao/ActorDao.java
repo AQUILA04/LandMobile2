@@ -25,6 +25,9 @@ public interface ActorDao {
     @Query("SELECT * FROM actors")
     List<Actor> getAllActors();
 
+    @Query("SELECT * FROM actors WHERE person == 1")
+    List<Actor> getAllPersonActors();
+
     @Query("SELECT * FROM actors WHERE id = :id")
     Actor getActorById(long id);
 

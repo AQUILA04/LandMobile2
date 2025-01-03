@@ -16,7 +16,9 @@ public class Actor implements Serializable {
     @PrimaryKey(autoGenerate = true)
     private long id;
     private String role;
+    private String tag;
     private String name;
+    private boolean person;
 
 
     @TypeConverters(Converters.class) // Link the TypeConverter
@@ -30,12 +32,28 @@ public class Actor implements Serializable {
         this.id = id;
     }
 
+    public String getTag() {
+        return tag;
+    }
+
+    public void setTag(String tag) {
+        this.tag = tag;
+    }
+
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public boolean isPerson() {
+        return person;
+    }
+
+    public void setPerson(boolean person) {
+        this.person = person;
     }
 
     public String getRole() {

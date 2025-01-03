@@ -317,7 +317,7 @@
   },
   {
     "name": "witnessNiu",
-    "type": "text",
+    "type": "picker",
     "label": "Numéro d'Identification Unique (NIU) du témoin"
   }
 ]

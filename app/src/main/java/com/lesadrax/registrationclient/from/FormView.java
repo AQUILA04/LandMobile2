@@ -9,8 +9,6 @@ import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Point;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -28,14 +26,13 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.core.widget.NestedScrollView;
-import androidx.fragment.app.FragmentManager;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.from.model.FormField;
 import com.lesadrax.registrationclient.from.model.FormValue;
-import com.lesadrax.registrationclient.from.model.VisibilityCondition;
+import com.lesadrax.registrationclient.from.ui.MyCustomPickerField;
 import com.lesadrax.registrationclient.from.ui.MyDateField;
 import com.lesadrax.registrationclient.from.ui.MyEditText;
 import com.lesadrax.registrationclient.from.ui.MyFileField;
@@ -44,7 +41,6 @@ import com.lesadrax.registrationclient.from.ui.MySpinner;
 import com.lesadrax.registrationclient.from.utils.FormFieldParser;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -193,6 +189,10 @@ public class FormView extends LinearLayout {
                 ((MyDateField)view).setDateText(entry.getValue().getDisplay());
                 continue;
             }
+            if (view instanceof MyCustomPickerField){
+                ((MyCustomPickerField)view).setDisplayText(entry.getValue().getDisplay());
+                continue;
+            }
             if (view instanceof MyFileField){
                 ((MyFileField)view).setFile(entry.getValue().getDisplay(), (String) entry.getValue().getValue());
                 continue;
@@ -246,6 +246,9 @@ public class FormView extends LinearLayout {
                     MyEditText otherField = (MyEditText) createTextField(field);
                     otherField.setTag(field.getName());
                 }
+                break;
+            case "picker":
+                view = createPickerField(field);
                 break;
             case "phone":
                 view = createPhoneField(field);
@@ -539,6 +542,18 @@ public class FormView extends LinearLayout {
 
                     formData.put(f.getName(), new FormValue(myDate.getDateText(), myDate.getDateText(), myDate.getDateText()));
                     break;
+                case "picker":
+                    MyCustomPickerField myPicker = (MyCustomPickerField) v;
+
+                    if (f.isRequired() && myPicker.getDisplayText() == null){
+                        scrollToView(v);
+                        myPicker.getHintTv().setErrorEnabled(true);
+                        myPicker.getHintTv().setError(getContext().getString(R.string.champ_requis));
+                        return null;
+                    }
+
+                    formData.putAll(myPicker.getData());
+                    break;
                 case "file":
 
                     MyFileField myFileField = (MyFileField) v;
@@ -562,8 +577,11 @@ public class FormView extends LinearLayout {
         fileReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                Log.d("UUUUUU", "00000");
 
+                String action = intent.getAction();
+
+                Log.d("UUUUU", action + "");
+                if ("FILE_SELECTED".equals(action)) {
                     String receivedId = intent.getStringExtra("fieldId");
 
                     MyFileField field = finMyFileField(receivedId);
@@ -572,16 +590,35 @@ public class FormView extends LinearLayout {
                         String fileName = intent.getStringExtra("fileName");
                         String filePath = intent.getStringExtra("filePath");
 
-                        Log.d("UUUUU", fileName+"");
-                        Log.d("UUUUU", filePath+"");
+                        Log.d("UUUUU", fileName + "");
+                        Log.d("UUUUU", filePath + "");
                         field.setFile(fileName, filePath);
                     }
+                } else if ("PICKER_SELECTED".equals(action)){
+                    String receivedId = intent.getStringExtra("fieldId");
+
+                    MyCustomPickerField field = finCustomPickerField(receivedId);
+
+                    if (field != null) {
+                        String display = intent.getStringExtra("DISPLAY");
+                        Map<String, FormValue> data = (Map<String, FormValue>) intent.getSerializableExtra("DATA");
+
+                        Log.d("UUUUU", display + "");
+                        Log.d("UUUUU", data + "");
+
+                        field.setDisplayText(display);
+                        field.setData(data);
+                    }
+                }
 
             }
         };
 
+        IntentFilter filter = new IntentFilter();
+        filter.addAction("FILE_SELECTED");
+        filter.addAction("PICKER_SELECTED");
         LocalBroadcastManager.getInstance(getContext())
-                .registerReceiver(fileReceiver, new IntentFilter("FILE_SELECTED"));
+                .registerReceiver(fileReceiver, filter);
     }
 
     public void clearReceiver(){
@@ -620,6 +657,18 @@ public class FormView extends LinearLayout {
         if (v != null){
             if (v instanceof MyDateField){
                 return (MyDateField) v;
+            }
+        }
+
+        return null;
+    }
+
+    public MyCustomPickerField finCustomPickerField(String tag){
+
+        View v = findViewWithTag(tag);
+        if (v != null){
+            if (v instanceof MyCustomPickerField){
+                return (MyCustomPickerField) v;
             }
         }
 
@@ -809,6 +858,28 @@ public class FormView extends LinearLayout {
         dateField.build();
 
         return dateField;
+    }
+
+    /**
+     * Creates a spinner field view.
+     * @param field The form field.
+     * @return The created spinner field view.
+     */
+    private View createPickerField(FormField field) {
+
+        MyCustomPickerField f = new MyCustomPickerField(getContext());
+        f.setHint(field.getLabel());
+
+
+        f.setOnSelectListener(date -> {
+            if (onTextChanged != null){
+                onTextChanged.onSelect(field.getName(), date);
+            }
+        });
+
+        f.build();
+
+        return f;
     }
 
     private View createFileField(FormField field) {

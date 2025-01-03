@@ -195,6 +195,31 @@ public class FormUtils {
                     Toast.makeText(context, R.string.unknown_error, Toast.LENGTH_SHORT).show();
                 }
 
+            } else if (requestCode == FormIntents.TEXT_PICKER_REQUEST) {
+
+
+                try {
+
+                    File file = new File(camFilePath);
+                    if (file.exists()) {
+
+                        Intent broadcastIntent = new Intent("FILE_SELECTED");
+                        broadcastIntent.putExtra("fieldId", lastSelectedFieldId);
+                        broadcastIntent.putExtra("fileName", file.getName());
+                        broadcastIntent.putExtra("filePath", file.getAbsolutePath());
+
+
+                        LocalBroadcastManager.getInstance(context)
+                                .sendBroadcast(broadcastIntent);
+                        Log.d("UUUUUUU", "3");
+                    } else {
+                        Toast.makeText(context, R.string.unknown_error, Toast.LENGTH_SHORT).show();
+                    }
+
+                } catch (Exception e) {
+                    Toast.makeText(context, R.string.unknown_error, Toast.LENGTH_SHORT).show();
+                }
+
             }
         }
 
