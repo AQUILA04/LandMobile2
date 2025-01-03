@@ -17,12 +17,17 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textview.MaterialTextView;
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
+import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.utils.FingerManager;
 import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SignatureActivity extends AppCompatActivity {
 
@@ -31,6 +36,9 @@ public class SignatureActivity extends AppCompatActivity {
     private FormCheckListBinding b;
     Boolean[] validated;
     int pos = -1;
+    FingerManager fingerManager;
+    Actor actor;
+    Map<String, FormValue> data;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -46,6 +54,8 @@ public class SignatureActivity extends AppCompatActivity {
         }
         roles = new ArrayList<>();
         fingerNames = new ArrayList<>();
+        //
+        fingerManager = new FingerManager(this);
         //
         roles.add("Maire/représentant");
         roles.add("Chef traditionnel / Coutumier");

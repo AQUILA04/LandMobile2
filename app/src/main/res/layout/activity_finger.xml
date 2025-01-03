@@ -61,16 +61,105 @@
                     android:padding="@dimen/field_padding"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:layout_marginTop="20dp"
-                android:layout_gravity="center"
-                android:src="@drawable/fg_icon"
-                android:id="@+id/finger_image"
-                android:layout_width="100dp"
-                android:layout_height="100dp"/>
+            <LinearLayout
+                android:layout_margin="10dp"
+                android:weightSum="3"
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content">
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/check_finger_first"
+                        android:layout_gravity="center"
+                        android:text="1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_marginTop="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/fg_icon"
+                        android:id="@+id/finger_first_image"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/finger_first_name"
+                        android:layout_marginTop="10dp"
+                        android:textSize="13sp"
+                        android:layout_gravity="center"
+                        android:text=""
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                </LinearLayout>
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content">
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/check_finger_second"
+                        android:layout_gravity="center"
+                        android:text="2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_marginTop="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/fg_icon"
+                        android:id="@+id/finger_second_image"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/finger_second_name"
+                        android:textSize="13sp"
+                        android:layout_marginTop="10dp"
+                        android:layout_gravity="center"
+                        android:text=""
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                </LinearLayout>
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content">
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/check_finger_third"
+                        android:layout_gravity="center"
+                        android:text="3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_marginTop="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/fg_icon"
+                        android:id="@+id/finger_third_image"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/finger_third_name"
+                        android:textSize="13sp"
+                        android:layout_marginTop="10dp"
+                        android:layout_gravity="center"
+                        android:text=""
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                </LinearLayout>
+            </LinearLayout>
 
 
             <LinearLayout
+                android:layout_marginTop="15dp"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -84,9 +173,6 @@
                     />
 
             </LinearLayout>
-
-
-
 
         </LinearLayout>
 

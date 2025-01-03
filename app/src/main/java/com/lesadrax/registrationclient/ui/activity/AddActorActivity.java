@@ -112,8 +112,6 @@ public class AddActorActivity extends AppCompatActivity {
 
     boolean saving;
     private void save(Map<String, FormValue> data){
-        if (saving) return;
-        saving = true;
         AsyncTask.execute(() -> {
             Actor a = new Actor();
 //            if (data.get("lastname") != null && data.get("firstname") != null) {
@@ -127,16 +125,32 @@ public class AddActorActivity extends AppCompatActivity {
             a.setName(nui);
             data.put("nui", new FormValue(nui,nui,nui));
             data.put("role", new FormValue(selectedRoleItem.getId(),selectedRoleItem.getName(),selectedRoleItem.getId()));
+            if(actor != null && actor.getFormValues().get("fingerFirstName") != null){
+                data.put("fingerFirstName", actor.getFormValues().get("fingerFirstName"));
+                data.put("fingerSecondName", actor.getFormValues().get("fingerSecondName"));
+                data.put("fingerThirdName", actor.getFormValues().get("fingerThirdName"));
+                data.put("fingerThirdImage", actor.getFormValues().get("fingerThirdImage"));
+                data.put("fingerFirstImage", actor.getFormValues().get("fingerFirstImage"));
+                data.put("fingerSecondImage", actor.getFormValues().get("fingerSecondImage"));
+            }
+
             a.setFormValues(data);
+            if(actor != null){
+                a.setId(actor.getId());
+            }
+           /*
             if (actor == null){
                 MyApp.getDatabase().actorDao().insertActor(a);
-                // CALL YOUR ACTIVITY
+                // CALL YOUR ACTIVITY,
             } else {
                 a.setId(actor.getId());
                 MyApp.getDatabase().actorDao().updateActor(a);
             }
-            startActivity(new Intent(this, FingerActivity.class));
-            finish();
+
+            */
+
+            startActivity(new Intent(this, FingerActivity.class).putExtra("ACTOR", a));
+            //finish();
         });
     }
 

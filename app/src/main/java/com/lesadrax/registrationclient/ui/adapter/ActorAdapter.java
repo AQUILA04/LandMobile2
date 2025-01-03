@@ -2,6 +2,7 @@ package com.lesadrax.registrationclient.ui.adapter;
 
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,6 +46,7 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
         holder.name.setText(d.getName());
 
         holder.container.setOnClickListener(v -> {
+            Log.d("*****FV", "======> "+d.getFormValues().toString());
             Intent intent = new Intent(context, AddActorActivity.class);
             intent.putExtra("TASK", d.getId());
             intent.putExtra("ACTOR", d);
