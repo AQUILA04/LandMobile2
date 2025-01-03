@@ -1,0 +1,54 @@
+[
+  {
+    "name": "nui",
+    "type": "text",
+    "label": "NIU de l'acteur",
+    "extras": [
+      "AUTO_UPPER",
+      "DISABLED"
+    ]
+  },
+  {
+    "name": "lastname",
+    "type": "name",
+    "label": "Nom*",
+    "extras": [
+      "AUTO_UPPER"
+    ],
+    "required": true
+  },
+  {
+    "name": "firstname",
+    "type": "name",
+    "label": "Prénoms*",
+    "extras": [
+      "AUTO_UPPER"
+    ],
+    "required": true
+  },
+  {
+    "name": "dateConstat",
+    "type": "date",
+    "label": "Date de constatation"
+  },
+  {
+    "name": "birthPlace",
+    "type": "number",
+    "label": "Consistance de l'immeuble (superficie calculée de la parcelle)"
+  },
+  {
+    "name": "phone1",
+    "type": "phone",
+    "label": "Téléphone 1*"
+  },
+  {
+    "name": "phone2",
+    "type": "phone",
+    "label": "Téléphone 2"
+  },
+  {
+    "name": "signature",
+    "type": "biometric",
+    "label": "Signature biométrique"
+  }
+]

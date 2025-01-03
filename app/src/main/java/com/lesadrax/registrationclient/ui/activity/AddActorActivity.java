@@ -45,11 +45,13 @@ public class AddActorActivity extends AppCompatActivity {
         actor = (Actor) getIntent().getSerializableExtra("ACTOR");
 
         b.formPp.setRes(R.raw.form_actor_pp);
+        b.formPp2.setRes(R.raw.form_actor_pp2);
         b.formPrivate.setRes(R.raw.form_actor_pm_private);
         b.formPublic.setRes(R.raw.form_actor_pm_public);
         b.formGi.setRes(R.raw.form_actor_gi);
 
         b.formPp.build();
+        b.formPp2.build();
         b.formPrivate.build();
         b.formPublic.build();
         b.formGi.build();
@@ -72,6 +74,9 @@ public class AddActorActivity extends AppCompatActivity {
                 } else if (id == 10){ /// Groupe Inf
                     b.formGi.buildField(actor.getFormValues());
                     b.formGi.setVisibility(View.VISIBLE);
+                } else if (id == 11 || id == 12){ /// Agent
+                    b.formPp2.buildField(actor.getFormValues());
+                    b.formPp2.setVisibility(View.VISIBLE);
                 }
 
                 for (FormField.FormOption o : roles){
@@ -105,6 +110,8 @@ public class AddActorActivity extends AppCompatActivity {
                 data = b.formPublic.getFormData();
             } else if (id == 10){ /// Groupe Inf
                 data = b.formGi.getFormData();
+            } else if (id == 11 || id == 12){ /// Agent
+                data = b.formPp2.getFormData();
             }
 
             if (data != null) {
@@ -128,7 +135,7 @@ public class AddActorActivity extends AppCompatActivity {
 
             a.setRole(selectedRoleItem.getName());
             long id = selectedRoleItem.getId();
-            if (id >= 1 && id <= 7){
+            if ((id >= 1 && id <= 7) || (id == 11 || id == 12)){
                 a.setPerson(true);
                 if (data.get("lastname") != null && data.get("firstname") != null) {
                     a.setName(data.get("lastname").getDisplay()
@@ -162,6 +169,8 @@ public class AddActorActivity extends AppCompatActivity {
         roles.add(new FormField.FormOption(2, "Chef traditionnel"));
         roles.add(new FormField.FormOption(3, "Notable"));
         roles.add(new FormField.FormOption(4, "Géomètre"));
+        roles.add(new FormField.FormOption(11, "Agent Topographe"));
+        roles.add(new FormField.FormOption(12, "Agent Socio-foncier"));
         roles.add(new FormField.FormOption(5, "Limitrophe"));
         roles.add(new FormField.FormOption(6, "Propietaire/mandataire"));
         roles.add(new FormField.FormOption(7, "Exploitant"));
@@ -197,6 +206,8 @@ public class AddActorActivity extends AppCompatActivity {
                             b.formPublic.setVisibility(View.VISIBLE);
                         } else if (selectedRoleItem.getId() == 10){ /// Groupe Inf
                             b.formGi.setVisibility(View.VISIBLE);
+                        } else if (selectedRoleItem.getId() == 11 || selectedRoleItem.getId() == 12){ /// Actor
+                            b.formPp2.setVisibility(View.VISIBLE);
                         }
 
                         break;
@@ -209,6 +220,7 @@ public class AddActorActivity extends AppCompatActivity {
 
     private void hideForms(){
         b.formPp.setVisibility(View.GONE);
+        b.formPp2.setVisibility(View.GONE);
         b.formPrivate.setVisibility(View.GONE);
         b.formPublic.setVisibility(View.GONE);
         b.formGi.setVisibility(View.GONE);
