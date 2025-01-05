@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,10 +14,19 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.databinding.DataBindingUtil;
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.LoginRequest;
+import com.lesadrax.registrationclient.data.model.LoginResponse;
+import com.lesadrax.registrationclient.data.network.ApiService;
+import com.lesadrax.registrationclient.data.network.RetrofitClient;
 import com.lesadrax.registrationclient.databinding.ActivityLoginBinding;
+import com.lesadrax.registrationclient.sessionManager.SessionManager;
 import com.lesadrax.registrationclient.ui.activity.MainActivity;
 
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class LoginActivity extends AppCompatActivity {
     ActivityLoginBinding binding;
@@ -45,14 +55,46 @@ public class LoginActivity extends AppCompatActivity {
         if(id.isEmpty() || password. isEmpty()){
             Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_LONG).show();
         }
-        else if(!id.equals("ops1") && !password.equals("123456")){
-            Toast.makeText(this, "Identifiants incorrects", Toast.LENGTH_LONG).show();
+       else{
 
-        }
-        else{
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
         }
     }
 
+
+    public void sendRequest(String username, String password){
+
+        LoginRequest request = new LoginRequest(username, password);
+
+        // Appel de l'API
+        ApiService apiService = RetrofitClient.getClient("").create(ApiService.class);
+        Call<LoginResponse> call = apiService.login(request);
+
+        call.enqueue(new Callback<LoginResponse>() {
+            @Override
+            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // Succès
+                    LoginResponse loginResponse = response.body();
+                    Toast.makeText(LoginActivity.this, "Token: " + loginResponse.getAccessToken(), Toast.LENGTH_SHORT).show();
+                    SessionManager sessionManager = new SessionManager(LoginActivity.this);
+                    sessionManager.saveAccessToken(loginResponse.getAccessToken());
+                    startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                    finish();
+                } else {
+                    // Erreur
+                    Toast.makeText(LoginActivity.this, "Erreur: " + response.message(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<LoginResponse> call, Throwable t) {
+                // Échec de la requête
+                Toast.makeText(LoginActivity.this, "Échec: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                Log.e("API_ERROR", t.getMessage(), t);
+            }
+        });
+    }
+
 }
+
+

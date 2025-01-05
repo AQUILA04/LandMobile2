@@ -2,9 +2,12 @@ package com.lesadrax.registrationclient.ui;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.PowerManager;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,10 +28,19 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.textview.MaterialTextView;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
+import com.lesadrax.registrationclient.data.model.ActorModel;
+import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
+import com.lesadrax.registrationclient.data.model.AuthenticationData;
+import com.lesadrax.registrationclient.data.network.ApiService;
+import com.lesadrax.registrationclient.data.network.RetrofitClient;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
 import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.utils.FileUtils;
 import com.lesadrax.registrationclient.from.utils.FingerManager;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
+import com.lesadrax.registrationclient.from.utils.Utils;
+import com.lesadrax.registrationclient.sessionManager.SessionManager;
+import com.lesadrax.registrationclient.ui.activity.MainActivity;
 import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 import com.lesadrax.registrationclient.ui.adapter.RolesAdapter;
 import com.lesadrax.registrationclient.ui.adapter.SquareAdapter;
@@ -40,6 +52,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Objects;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class SignatureActivity extends AppCompatActivity  implements RolesAdapter.OnRoleDeleteListener{
 
@@ -55,6 +71,8 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     Map<String, FormValue> data;
     SquareAdapter adapter;
     List<Integer> items;
+    private static PowerManager.WakeLock wakeLock = null;
+    String path  ="";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -75,9 +93,24 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         roles = new ArrayList<>();
         fingerNames = new ArrayList<>();
         //
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         fingerManager = new FingerManager(this);
         //
+        //wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DoNotSleep");
 
+        //Acquire wakelock before biometric operation
+
+        if((wakeLock != null) && !wakeLock.isHeld())
+        {
+            wakeLock.acquire();
+        }
+
+        //Perform biometric operation
+        //Release wakelock
+        if((wakeLock != null) && wakeLock.isHeld())
+        {
+            wakeLock.release();
+        }
         //
         roles.add("Maire/représentant");
         roles.add("Chef traditionnel / Coutumier");
@@ -160,31 +193,49 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                 Toast.makeText(this, "Le Rôle et le NIU sont obligatoires", Toast.LENGTH_SHORT);
             }
             else{
-                b.fingerImage.setImageResource(R.drawable.scanned_image_finger);
+                if (fingerManager.isDeviceAvailable()) {
+                    fingerManager.captureFingerprint(new FingerManager.OnFingerprintCapturedListener() {
+                        @Override
+                        public void onSuccess(Bitmap fingerprintImage) {
+                            Log.d("******Finger taken", "======> ");
+                            runOnUiThread(() -> {
+                                    b.fingerImage.setImageBitmap(fingerprintImage);
+                                    path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
+                            });
+                        }
+
+                        @Override
+                        public void onError(String errorMessage) {
+                            //Toast.makeText(FingerActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                            Log.d("*****FingerP", "======>  "+errorMessage);
+                        }
+                    });
+                } else {
+                    Toast.makeText(this, "No biometric device available.", Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
         b.validate.setOnClickListener(v->{
             if(pos >= 0){
-                adapter.updatePosition(pos);
-                validateActors.set(pos, true);
                 ProgressDialog progressDialog = new ProgressDialog(this);
                 progressDialog.setMessage("Chargement en cours...");
                 progressDialog.setCancelable(false); // Ne pas pouvoir l'annuler
                 progressDialog.show();
 
-                // Simulation d'une tâche de 10 secondes
+                authenticate(b.uin.getText().toString().trim(), FileUtils.convertFileToBase64WithPrefix(path), b.roleList.getText().toString().trim());
+                /* Simulation d'une tâche de 10 secondes
                 new Handler().postDelayed(() -> {
                     progressDialog.dismiss(); // Fermer le ProgressDialog
                     showPopup(); // Afficher le popup
-                }, 3000); // 10 sec
+                }, 3000); // 10 sec*/
             }
 
         });
     }
 
 
-    private void showPopup() {
+    private void showPopup(String name, String firstname, String niu) {
         // Construire le layout personnalisé
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -192,15 +243,20 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
 
         // TextView pour le Nom
         MaterialTextView nomTextView = new MaterialTextView(this);
-        nomTextView.setText("Nom: DUPONT");
+        nomTextView.setText("Nom: "+name);
         nomTextView.setTextSize(18);
         layout.addView(nomTextView);
 
         // TextView pour le Prénom
         MaterialTextView prenomTextView = new MaterialTextView(this);
-        prenomTextView.setText("Prénom: JOE");
+        prenomTextView.setText("Prénom: "+firstname);
         prenomTextView.setTextSize(18);
         layout.addView(prenomTextView);
+
+        MaterialTextView uin = new MaterialTextView(this);
+        uin.setText("NIU: "+niu);
+        uin.setTextSize(18);
+        layout.addView(uin);
 
         // Bouton OK
         Button okButton = new Button(this);
@@ -325,5 +381,71 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         validateActors.remove(position);
         adapter.notifyDataSetChanged();
     }
+
+
+
+    public void authenticate(String uin, String fingerprint, String role) {
+        AuthenticationData authenticationData = new AuthenticationData(uin, fingerprint, role);
+
+        // Initialiser Retrofit et créer l'instance de l'API
+        ApiService apiService = RetrofitClient.getClient(new SessionManager(SignatureActivity.this).getAccessToken()).create(ApiService.class);
+
+        // Envoyer la requête
+
+        Call<AuthenticateResponse> call = apiService.authenticate(authenticationData);
+        call.enqueue(new Callback<AuthenticateResponse>() {
+            @Override
+            public void onResponse(Call<AuthenticateResponse> call, Response<AuthenticateResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // Récupérer l'objet AuthenticateResponse
+                    AuthenticateResponse authenticateResponse = response.body();
+
+                    // Extraire les données
+                    String status = authenticateResponse.getStatus();
+                    int statusCode = authenticateResponse.getStatusCode();
+                    String service = authenticateResponse.getService();
+
+                    if (authenticateResponse.getData() != null) {
+                        String result = authenticateResponse.getData().getStatus();
+                        ActorModel actor = authenticateResponse.getData().getActor();
+
+                        if(!result.equals("MATCH")) {
+                            Toast.makeText(SignatureActivity.this, "Les données envoyées ne correspondent pas à un acteur." + response.code(), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        // Afficher les détails dans les logs
+                        Log.d("AUTH_SUCCESS", "Status: " + status + ", Code: " + statusCode + ", Service: " + service);
+                        Log.d("AUTH_SUCCESS", "Result: " + result);
+
+                        if (actor != null) {
+                            Log.d("AUTH_SUCCESS", "Actor UIN: " + actor.getUin());
+                            Log.d("AUTH_SUCCESS", "Actor Name: " + actor.getName());
+                            Log.d("AUTH_SUCCESS", "Actor Firstname: " + actor.getFirstname());
+                            Log.d("AUTH_SUCCESS", "Actor Lastname: " + actor.getLastname());
+                            Log.d("AUTH_SUCCESS", "Actor Type: " + actor.getType());
+
+                            runOnUiThread(() -> {
+                                showPopup(actor.getLastname(), actor.getFirstname(), actor.getUin());
+                                adapter.updatePosition(pos);
+                                validateActors.set(pos, true);
+                            });
+                        }
+                    } else {
+                        Log.e("AUTH_ERROR", "Data is null in the response.");
+                    }
+                } else {
+                    Toast.makeText(SignatureActivity.this, "Erreur : " + response.code(), Toast.LENGTH_SHORT).show();
+                    Log.e("AUTH_ERROR", "Code: " + response.code() + ", Message: " + response.message());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<AuthenticateResponse> call, Throwable t) {
+                Toast.makeText(SignatureActivity.this, "Échec de connexion : " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                Log.e("AUTH_FAILURE", t.getMessage(), t);
+            }
+        });
+    }
+
 
 }
