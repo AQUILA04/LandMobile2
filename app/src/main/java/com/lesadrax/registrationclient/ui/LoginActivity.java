@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-
+import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -34,7 +34,25 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         binding.btn.setOnClickListener(v->{
-            startActivity(new Intent(this, MainActivity.class));
+            connect();
         });
     }
+
+    public void connect(){
+        String id = binding.et.getText().toString().trim();
+        String password = binding.password.getText().toString().trim();
+
+        if(id.isEmpty() || password. isEmpty()){
+            Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_LONG).show();
+        }
+        else if(!id.equals("ops1") && !password.equals("123456")){
+            Toast.makeText(this, "Identifiants incorrects", Toast.LENGTH_LONG).show();
+
+        }
+        else{
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+        }
+    }
+
 }

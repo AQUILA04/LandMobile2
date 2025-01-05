@@ -27,16 +27,6 @@
     "required": true
   },
   {
-    "name": "dateConstat",
-    "type": "date",
-    "label": "Date de constatation"
-  },
-  {
-    "name": "birthPlace",
-    "type": "number",
-    "label": "Consistance de l'immeuble (superficie calculée de la parcelle)"
-  },
-  {
     "name": "phone1",
     "type": "phone",
     "label": "Téléphone 1*"
@@ -45,10 +35,5 @@
     "name": "phone2",
     "type": "phone",
     "label": "Téléphone 2"
-  },
-  {
-    "name": "signature",
-    "type": "biometric",
-    "label": "Signature biométrique"
   }
 ]

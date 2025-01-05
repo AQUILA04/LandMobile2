@@ -2,6 +2,7 @@
   {
     "name": "nui",
     "type": "text",
+    "parseType": "string",
     "label": "NIU de l'acteur",
     "extras": [
       "AUTO_UPPER",
@@ -11,6 +12,7 @@
   {
     "name": "lastname",
     "type": "name",
+    "parseType": "string",
     "label": "Nom*",
     "extras": [
       "AUTO_UPPER"
@@ -20,6 +22,7 @@
   {
     "name": "firstname",
     "type": "name",
+    "parseType": "string",
     "label": "Prénoms*",
     "extras": [
       "AUTO_UPPER"
@@ -27,9 +30,10 @@
     "required": true
   },
   {
-    "name": "gender",
+    "name": "sex",
     "type": "radio",
     "label": "Sexe*",
+    "parseType": "string",
     "dataType": "KEY",
     "options": [
       {
@@ -47,6 +51,7 @@
   {
     "name": "maritalStatus",
     "type": "spinner",
+    "parseType": "string",
     "label": "Situation matrimoniale*",
     "options": [
       {
@@ -77,7 +82,7 @@
     "label": "Date de naissance (jj/mm/aaaa)"
   },
   {
-    "name": "birthPlace",
+    "name": "placeOfBirth",
     "type": "text",
     "label": "Lieu de naissance*"
   },
@@ -142,12 +147,12 @@
     "label": "Adresse*"
   },
   {
-    "name": "phone1",
+    "name": "primaryPhone",
     "type": "phone",
     "label": "Téléphone 1 (WhatsApp)*"
   },
   {
-    "name": "phone2",
+    "name": "secondaryPhone",
     "type": "phone",
     "label": "Téléphone 2"
   },
@@ -157,8 +162,10 @@
     "label": "Email"
   },
   {
-    "name": "disability",
+    "name": "hasHandicap",
     "type": "radio",
+    "parseType": "boolean",
+    "dataType": "BOOL",
     "label": "Handicap*",
     "options": [
       {
@@ -172,11 +179,11 @@
     ]
   },
   {
-    "name": "disabilityType",
+    "name": "handicapType",
     "type": "spinner",
     "label": "Type de handicap",
     "visibilityCondition": {
-      "ref": "disability",
+      "ref": "hasHandicap",
       "event": "selected",
       "defaultVisible": false,
       "elements": [
@@ -234,13 +241,10 @@
     ]
   },
   {
-    "name": "signature",
-    "type": "biometric",
-    "label": "Signature biométrique"
-  },
-  {
-    "name": "hasIdDocument",
+    "name": "hasIDDoc",
     "type": "radio",
+    "parseType": "boolean",
+    "dataType": "BOOL",
     "label": "Document d'identification*",
     "options": [
       {
@@ -254,11 +258,11 @@
     ]
   },
   {
-    "name": "idDocumentType",
+    "name": "identificationDocType",
     "type": "spinner",
     "label": "Type de document d'identification",
     "visibilityCondition": {
-      "ref": "hasIdDocument",
+      "ref": "hasIDDoc",
       "event": "selected",
       "defaultVisible": false,
       "elements": [
@@ -289,11 +293,11 @@
     ]
   },
   {
-    "name": "idDocumentNumber",
+    "name": "identificationDocNumber",
     "type": "text",
     "label": "Numéro du document d'identification",
     "visibilityCondition": {
-      "ref": "hasIdDocument",
+      "ref": "hasIDDoc",
       "event": "selected",
       "defaultVisible": false,
       "elements": [
@@ -302,12 +306,12 @@
     }
   },
   {
-    "name": "idDocumentPhoto",
+    "name": "identificationDocPhoto",
     "type": "file",
     "extras": ["CAMERA"],
     "label": "Photo du document d'identification",
     "visibilityCondition": {
-      "ref": "hasIdDocument",
+      "ref": "hasIDDoc",
       "event": "selected",
       "defaultVisible": false,
       "elements": [
@@ -316,7 +320,7 @@
     }
   },
   {
-    "name": "witnessNiu",
+    "name": "witnessUIN",
     "type": "picker",
     "label": "Numéro d'Identification Unique (NIU) du témoin"
   }

@@ -20,6 +20,7 @@ public class FormField {
     private String name;
     private String label;
     private String type;
+    private String parseType;
     private String mime;
     private int lines;
     private int maxLines;
@@ -57,6 +58,14 @@ public class FormField {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getParseType() {
+        return parseType;
+    }
+
+    public void setParseType(String parseType) {
+        this.parseType = parseType;
     }
 
     public String getMime() {

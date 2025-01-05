@@ -1,6 +1,7 @@
 package com.lesadrax.registrationclient.data.model;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
@@ -19,6 +20,11 @@ public class Actor implements Serializable {
     private String tag;
     private String name;
     private boolean person;
+    private boolean synced;
+
+    @Ignore
+    private boolean selected;
+
 
     @TypeConverters(Converters.class) // Link the TypeConverter
     private Map<String, FormValue> formValues;
@@ -61,6 +67,22 @@ public class Actor implements Serializable {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public boolean isSynced() {
+        return synced;
+    }
+
+    public void setSynced(boolean synced) {
+        this.synced = synced;
+    }
+
+    public boolean isSelected() {
+        return selected;
+    }
+
+    public void setSelected(boolean selected) {
+        this.selected = selected;
     }
 
     public Map<String, FormValue> getFormValues() {

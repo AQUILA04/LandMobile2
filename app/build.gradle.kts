@@ -14,6 +14,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
     }
 
     buildTypes {
@@ -41,6 +42,13 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+    implementation(files("libs\\MorphoKit.jar"))
+    implementation(files("libs\\USBManager.jar"))
+    implementation(files("libs\\MPManager.jar"))
+    implementation(files("libs\\mtopsUsbManager.jar"))
+    implementation(files("libs\\mtopsUsbManager.jar"))
+    implementation(files("libs\\mtopsUsbManager.jar"))
+    implementation(files("libs\\MTOPSPlugUnplug.aar"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

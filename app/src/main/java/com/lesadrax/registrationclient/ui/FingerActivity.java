@@ -1,5 +1,19 @@
 package com.lesadrax.registrationclient.ui;
 
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.AsyncTask;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.util.Log;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.RadioButton;
+import android.widget.TextView;
+import android.widget.Toast;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -11,16 +25,35 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.lesadrax.registrationclient.MultiprotectReceiverCallbackImpl;
+import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.databinding.ActivityFingerBinding;
 import com.lesadrax.registrationclient.databinding.ActivityOperationBinding;
+import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.utils.FingerManager;
+import com.lesadrax.registrationclient.from.utils.Utils;
+import com.lesadrax.registrationclient.ui.activity.ActorsActivity;
+import com.lesadrax.registrationclient.ui.activity.MainActivity;
+import com.morpho.Intent_manager.IntentManager;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class FingerActivity extends AppCompatActivity {
    ActivityFingerBinding b;
+    private static PowerManager.WakeLock wakeLock = null;
+    private static Context context;
+    ArrayList<String> fingerNames;
+    private static IntentManager intentManager = null;
+    FingerManager fingerManager;
+    Actor actor;
+    Map<String, FormValue> data;
+    AtomicBoolean finger1, finger2, finger3;
+    boolean isUpdate = false;
 
-   ArrayList<String> fingerNames;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,6 +61,43 @@ public class FingerActivity extends AppCompatActivity {
         b = ActivityFingerBinding.inflate(getLayoutInflater());
 
         setContentView(b.getRoot());
+        //
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        fingerManager = new FingerManager(this);
+        actor = (Actor) getIntent().getSerializableExtra("ACTOR");
+        //
+        finger1 = new AtomicBoolean(false);
+        finger2 = new AtomicBoolean(false);
+        finger3 = new AtomicBoolean(false);
+        if(actor!= null){
+            data = actor.getFormValues();
+            putData(data);
+        }
+        else{
+            Toast.makeText(this, "Une erreur s'est produite", Toast.LENGTH_SHORT).show();
+        }
+
+        b.back.setOnClickListener(v->{
+            onBackPressed();
+        });
+
+        //wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DoNotSleep");
+
+        //Acquire wakelock before biometric operation
+
+        if((wakeLock != null) && !wakeLock.isHeld())
+        {
+            wakeLock.acquire();
+        }
+
+        //Perform biometric operation
+        //Release wakelock
+        if((wakeLock != null) && wakeLock.isHeld())
+        {
+            wakeLock.release();
+        }
+        //
+
         //
         fingerNames = new ArrayList<>();
         fingerNames.add("Pouce Gauche");
@@ -43,15 +113,180 @@ public class FingerActivity extends AppCompatActivity {
         //
         ArrayAdapter<String> fingerAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, fingerNames);
         b.handList.setAdapter(fingerAdapter);
-        b.handList.setOnItemClickListener((parent, view, position, id) -> b.fingerImage.setImageResource(R.drawable.fg_icon));
-
-
-        b.scan.setOnClickListener(v->{
-            b.fingerImage.setImageResource(R.drawable.scanned_image_finger);
-        });
-
+        //
         b.btn.setOnClickListener(v->{
+            if(!isUpdate && (!finger1.get() || !finger2.get() || !finger3.get())){
+                Toast.makeText(this, "Le scan des trois doigts est obligatoire", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            actor.setFormValues(data);
+            Log.d("*****FV", "=====> "+actor.getFormValues().toString());
+
+            if(isUpdate) {
+                AsyncTask.execute(() -> {
+
+                    MyApp.getDatabase().actorDao().updateActor(actor);
+                    runOnUiThread(()->Toast.makeText(this, "Mise à jour effectuée", Toast.LENGTH_LONG).show());
+                });
+            }
+            else{
+                AsyncTask.execute(() -> {
+                    MyApp.getDatabase().actorDao().insertActor(actor);
+                    runOnUiThread(() -> Toast.makeText(FingerActivity.this, "Enregistrement effectué", Toast.LENGTH_LONG).show());
+                });
+            }
+            startActivity(new Intent(this, ActorsActivity.class));
             finish();
         });
+
+        manageScanButton();
+    }
+
+    public void manageScanButton(){
+
+        if(b.checkFingerFirst.isChecked() || b.checkFingerSecond.isChecked() || b.checkFingerThird.isChecked()){
+            b.scan.setVisibility(View.VISIBLE);
+        }
+        else{
+            b.scan.setVisibility(View.GONE);
+        }
+
+        b.scan.setOnClickListener(v->{
+
+            if(b.handList.getText().toString().trim().isEmpty()){
+                Toast.makeText(this, "Veillez choisir le nom du doigt à scanner", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if(b.checkFingerFirst.isChecked() && (b.handList.getText().toString().trim().equals(b.fingerSecondName.getText().toString().trim()) || (b.handList.getText().toString().trim().equals(b.fingerThirdName.getText().toString().trim())))){
+                Toast.makeText(this, "Ce doigt a été déjà scanné", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if(b.checkFingerSecond.isChecked() && (b.handList.getText().toString().trim().equals(b.fingerFirstName.getText().toString().trim()) || (b.handList.getText().toString().trim().equals(b.fingerThirdName.getText().toString().trim())))){
+                Toast.makeText(this, "Ce doigt a été déjà scanné", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if(b.checkFingerThird.isChecked() && (b.handList.getText().toString().trim().equals(b.fingerFirstName.getText().toString().trim()) || (b.handList.getText().toString().trim().equals(b.fingerSecondName.getText().toString().trim())))){
+                Toast.makeText(this, "Ce doigt a été déjà scanné", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if(b.checkFingerFirst.isChecked()){
+                getFingerName(b.fingerFirstName);
+                data.put("fingerFirstName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), "string"));
+                Log.d("*******FingerName", "======> "+data.get("fingerFirstName").toString());
+            }
+            else if(b.checkFingerSecond.isChecked()){
+                getFingerName(b.fingerSecondName);
+                data.put("fingerSecondName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), "string"));
+
+            }
+            else if(b.checkFingerThird.isChecked()){
+                getFingerName(b.fingerThirdName);
+                data.put("fingerThirdName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), "string"));
+
+            }
+            if (fingerManager.isDeviceAvailable()) {
+                fingerManager.captureFingerprint(new FingerManager.OnFingerprintCapturedListener() {
+                    @Override
+                    public void onSuccess(Bitmap fingerprintImage) {
+                        Log.d("******Finger taken", "======> ");
+                        runOnUiThread(() -> {
+                            if(b.checkFingerFirst.isChecked()){
+                                b.fingerFirstImage.setImageBitmap(fingerprintImage);
+                                String path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
+                                data.put("fingerFirstImage", new FormValue(path, path, path, "string"));
+                                finger1.set(true);
+                            }
+                            else if(b.checkFingerSecond.isChecked()){
+                                b.fingerSecondImage.setImageBitmap(fingerprintImage);
+                                String path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
+                                data.put("fingerSecondImage", new FormValue(path, path, path, "string"));
+                                Log.d("******FP", "======> "+data.get("fingerSecondImage").getDisplay());
+
+                                finger2.set(true);
+                            }
+                            else if(b.checkFingerThird.isChecked()){
+                                b.fingerThirdImage.setImageBitmap(fingerprintImage);
+                                String path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
+                                data.put("fingerThirdImage", new FormValue(path, path, path, "string"));
+                                finger3.set(true);
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        //Toast.makeText(FingerActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                        Log.d("*****FingerP", "======>  "+errorMessage);
+                    }
+                });
+            } else {
+                Toast.makeText(this, "No biometric device available.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        b.checkFingerThird.setOnClickListener(v->{
+            b.checkFingerThird.setChecked(true);
+            b.checkFingerSecond.setChecked(false);
+            b.checkFingerFirst.setChecked(false);
+            //
+            b.scan.setVisibility(View.VISIBLE);
+        });
+
+        b.checkFingerSecond.setOnClickListener(v->{
+            b.checkFingerThird.setChecked(false);
+            b.checkFingerSecond.setChecked(true);
+            b.checkFingerFirst.setChecked(false);
+            //
+            b.scan.setVisibility(View.VISIBLE);
+        });
+
+        b.checkFingerFirst.setOnClickListener(v->{
+            b.checkFingerThird.setChecked(false);
+            b.checkFingerSecond.setChecked(false);
+            b.checkFingerFirst.setChecked(true);
+            //
+            b.scan.setVisibility(View.VISIBLE);
+        });
+
+    }
+
+    public void getFingerName(TextView _textView){
+        _textView.setText(b.handList.getText().toString().trim());
+    }
+
+    public void putData(Map<String, FormValue> data){
+
+        Log.d("*****FV", "=====> "+data.toString());
+
+        if(data.get("fingerFirstName") != null && !data.get("fingerFirstName").getDisplay().isEmpty()){
+            b.fingerFirstName.setText(data.get("fingerFirstName").getDisplay());
+            isUpdate = true;
+        }
+
+        if(data.get("fingerSecondName") != null && !data.get("fingerSecondName").getDisplay().isEmpty()){
+            b.fingerSecondName.setText(data.get("fingerSecondName").getDisplay());
+        }
+
+        if(data.get("fingerThirdName") != null && !data.get("fingerThirdName").getDisplay().isEmpty()){
+            b.fingerThirdName.setText(data.get("fingerThirdName").getDisplay());
+        }
+
+        if(data.get("fingerFirstImage") != null && !data.get("fingerFirstImage").getDisplay().isEmpty()){
+            b.fingerFirstImage.setImageBitmap(BitmapFactory.decodeFile(data.get("fingerFirstImage").getDisplay()));
+        }
+
+        if(data.get("fingerSecondImage") != null && !data.get("fingerSecondImage").getDisplay().isEmpty()){
+            b.fingerSecondImage.setImageBitmap(BitmapFactory.decodeFile(data.get("fingerSecondImage").getDisplay()));
+        }
+
+        if(data.get("fingerThirdImage") != null && !data.get("fingerThirdImage").getDisplay().isEmpty()){
+            b.fingerThirdImage.setImageBitmap(BitmapFactory.decodeFile(data.get("fingerThirdImage").getDisplay()));
+        }
+
     }
 }

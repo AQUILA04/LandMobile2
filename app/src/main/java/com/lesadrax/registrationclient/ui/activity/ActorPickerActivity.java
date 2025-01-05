@@ -46,7 +46,7 @@ public class ActorPickerActivity extends AppCompatActivity {
             Map<String, FormValue> data = new HashMap<>();
 //            intent.putExtra("DATA", data);
 
-            data.put(fieldId, new FormValue(item.getTag(), item.getName(), item.getTag()));
+            data.put(fieldId, new FormValue(item.getTag(), item.getName(), item.getTag(), "string"));
 
             // Broadcast the result
             Intent broadcastIntent = new Intent("PICKER_SELECTED");

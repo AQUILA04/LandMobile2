@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
+import com.lesadrax.registrationclient.data.model.RoleEnum;
 import com.lesadrax.registrationclient.databinding.ActivityAddActorBinding;
 import com.lesadrax.registrationclient.from.FormView;
 import com.lesadrax.registrationclient.from.model.FormField;
@@ -24,6 +25,7 @@ import com.lesadrax.registrationclient.from.utils.FormUtils;
 import com.lesadrax.registrationclient.ui.FingerActivity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -31,7 +33,7 @@ import java.util.stream.Collectors;
 public class AddActorActivity extends AppCompatActivity {
 
     private Actor actor;
-    private List<FormField.FormOption> roles = new ArrayList<>();
+    private List<RoleEnum> roles = new ArrayList<>();
 
     private ActivityAddActorBinding b;
 
@@ -60,27 +62,29 @@ public class AddActorActivity extends AppCompatActivity {
 
         if (actor != null){
             FormValue role = FormDataUtils.getFormValue(actor.getFormValues(), "role");
-            if (role != null) {
-                int id = role.getValueInt();
-                if (id >= 1 && id <= 7){
+            FormValue roleType = FormDataUtils.getFormValue(actor.getFormValues(), "roleType");
+
+            if (roleType != null) {
+                Object name = roleType.getValue();
+                if (name.equals(RoleEnum.RoleType.PHYSICAL_PERSON.name())){
                     b.formPp.buildField(actor.getFormValues());
                     b.formPp.setVisibility(View.VISIBLE);
-                } else if (id == 8){ /// PP Moral Privé
+                } else if (name.equals(RoleEnum.RoleType.PRIVATE_LEGAL_ENTITY.name())){ /// PP Moral Privé
                     b.formPrivate.buildField(actor.getFormValues());
                     b.formPrivate.setVisibility(View.VISIBLE);
-                } else if (id == 9){ /// PP Moral Public
+                } else if (name.equals(RoleEnum.RoleType.PUBLIC_LEGAL_ENTITY.name())){ /// PP Moral Public
                     b.formPublic.buildField(actor.getFormValues());
                     b.formPublic.setVisibility(View.VISIBLE);
-                } else if (id == 10){ /// Groupe Inf
+                } else if (name.equals(RoleEnum.RoleType.INFORMAL_GROUP.name())){ /// Groupe Inf
                     b.formGi.buildField(actor.getFormValues());
                     b.formGi.setVisibility(View.VISIBLE);
-                } else if (id == 11 || id == 12){ /// Agent
+                } else if (name.equals(RoleEnum.RoleType.PHYSICAL_PERSON2.name())){ /// Agent
                     b.formPp2.buildField(actor.getFormValues());
                     b.formPp2.setVisibility(View.VISIBLE);
                 }
 
-                for (FormField.FormOption o : roles){
-                    if (o.getName().equals(role.getDisplay()))
+                for (RoleEnum o : roles){
+                    if (o.name().equals(role.getValue()))
                         selectedRoleItem = o;
                 }
 
@@ -101,16 +105,16 @@ public class AddActorActivity extends AppCompatActivity {
 
             Map<String, FormValue> data = null;
 
-            long id = selectedRoleItem.getId();
-            if (id >= 1 && id <= 7){
+
+            if (selectedRoleItem.getType() == RoleEnum.RoleType.PHYSICAL_PERSON){
                 data = b.formPp.getFormData();
-            } else if (id == 8){ /// PP Moral Privé
+            } else if (selectedRoleItem.getType() == RoleEnum.RoleType.PRIVATE_LEGAL_ENTITY){ /// PP Moral Privé
                 data = b.formPrivate.getFormData();
-            } else if (id == 9){ /// PP Moral Public
+            } else if (selectedRoleItem.getType() == RoleEnum.RoleType.PUBLIC_LEGAL_ENTITY){ /// PP Moral Public
                 data = b.formPublic.getFormData();
-            } else if (id == 10){ /// Groupe Inf
+            } else if (selectedRoleItem.getType() == RoleEnum.RoleType.INFORMAL_GROUP){ /// Groupe Inf
                 data = b.formGi.getFormData();
-            } else if (id == 11 || id == 12){ /// Agent
+            } else if (selectedRoleItem.getType() == RoleEnum.RoleType.PHYSICAL_PERSON2){ /// Agent
                 data = b.formPp2.getFormData();
             }
 
@@ -126,16 +130,16 @@ public class AddActorActivity extends AppCompatActivity {
         settingPicker(b.formPrivate,"numeroIdentifiantUniqueRepresentant");
     }
 
-    boolean saving;
+
     private void save(Map<String, FormValue> data){
-        if (saving) return;
-        saving = true;
         AsyncTask.execute(() -> {
+
             Actor a = new Actor();
 
-            a.setRole(selectedRoleItem.getName());
-            long id = selectedRoleItem.getId();
-            if ((id >= 1 && id <= 7) || (id == 11 || id == 12)){
+            a.setRole(selectedRoleItem.getTag());
+
+            if ((selectedRoleItem.getType() == RoleEnum.RoleType.PHYSICAL_PERSON)
+                    || (selectedRoleItem.getType() == RoleEnum.RoleType.PHYSICAL_PERSON2)){
                 a.setPerson(true);
                 if (data.get("lastname") != null && data.get("firstname") != null) {
                     a.setName(data.get("lastname").getDisplay()
@@ -144,69 +148,80 @@ public class AddActorActivity extends AppCompatActivity {
                 }
             }
 
-            data.put("role", new FormValue(selectedRoleItem.getId(),selectedRoleItem.getName(),selectedRoleItem.getId()));
+            data.put("role", new FormValue(selectedRoleItem.name(),selectedRoleItem.getTag(),selectedRoleItem.name(), "string"));
+            data.put("roleType", new FormValue(selectedRoleItem.getType().name(),selectedRoleItem.getType().name(), selectedRoleItem.getType().name(), "string"));
+            if(actor != null && actor.getFormValues().get("fingerFirstName") != null){
+                data.put("fingerFirstName", actor.getFormValues().get("fingerFirstName"));
+                data.put("fingerSecondName", actor.getFormValues().get("fingerSecondName"));
+                data.put("fingerThirdName", actor.getFormValues().get("fingerThirdName"));
+                data.put("fingerThirdImage", actor.getFormValues().get("fingerThirdImage"));
+                data.put("fingerFirstImage", actor.getFormValues().get("fingerFirstImage"));
+                data.put("fingerSecondImage", actor.getFormValues().get("fingerSecondImage"));
+            }
+
+            a.setFormValues(data);
+            if(actor != null){
+                a.setId(actor.getId());
+                a.setTag(actor.getTag());
+            }
+            else{
+                String nui = "LAND-"+System.currentTimeMillis();
+                a.setTag(nui);
+                data.put("nui", new FormValue(nui,nui,nui, "string"));
+            }
+           /*
             if (actor == null){
                 String nui = "LAND-"+System.currentTimeMillis();
                 a.setTag(nui);
                 data.put("nui", new FormValue(nui,nui,nui));
                 a.setFormValues(data);
                 MyApp.getDatabase().actorDao().insertActor(a);
-                // CALL YOUR ACTIVITY
+                // CALL YOUR ACTIVITY,
             } else {
                 a.setId(actor.getId());
                 a.setFormValues(data);
                 MyApp.getDatabase().actorDao().updateActor(a);
             }
-            startActivity(new Intent(this, FingerActivity.class));
-            finish();
+            */
+
+            startActivity(new Intent(this, FingerActivity.class).putExtra("ACTOR", a));
+            //finish();
         });
     }
 
-    private FormField.FormOption selectedRoleItem;
+    private RoleEnum selectedRoleItem;
     private void buildRoleSpinner(){
 
-        roles.add(new FormField.FormOption(1, "Maire"));
-        roles.add(new FormField.FormOption(2, "Chef traditionnel"));
-        roles.add(new FormField.FormOption(3, "Notable"));
-        roles.add(new FormField.FormOption(4, "Géomètre"));
-        roles.add(new FormField.FormOption(11, "Agent Topographe"));
-        roles.add(new FormField.FormOption(12, "Agent Socio-foncier"));
-        roles.add(new FormField.FormOption(5, "Limitrophe"));
-        roles.add(new FormField.FormOption(6, "Propietaire/mandataire"));
-        roles.add(new FormField.FormOption(7, "Exploitant"));
-        roles.add(new FormField.FormOption(8, "Personne morale de droit privé"));
-        roles.add(new FormField.FormOption(9, "Personne morale de droit public"));
-        roles.add(new FormField.FormOption(10, "Groupe informel"));
+        roles.addAll(Arrays.asList(RoleEnum.values()));
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles.stream()
-                .map(FormField.FormOption::getName)
+                .map(RoleEnum::getTag)
                 .collect(Collectors.toList()));
 
         b.roleEt.setAdapter(adapter);
-//        autoCompleteTextView.setThreshold(0);
         adapter.notifyDataSetChanged();
 
 
         b.roleEt.setOnItemClickListener((parent, view1, position, id) -> {
 
                 String selection = (String) parent.getItemAtPosition(position);
-                int pos = -1;
 
                 for (int i = 0; i < roles.size(); i++) {
-                    if (roles.get(i).getName().equals(selection)) {
-                        pos = i;
+
+                    if (roles.get(i).getTag().equals(selection)) {
+
                         selectedRoleItem = roles.get(i);
 
                         hideForms();
-                        if (selectedRoleItem.getId() >= 1 && selectedRoleItem.getId() <= 7){
+                        if (selectedRoleItem.getType() == RoleEnum.RoleType.PHYSICAL_PERSON){
                             b.formPp.setVisibility(View.VISIBLE);
-                        } else if (selectedRoleItem.getId() == 8){ /// PP Moral Privé
+                        } else if (selectedRoleItem.getType() == RoleEnum.RoleType.PRIVATE_LEGAL_ENTITY){ /// PP Moral Privé
                             b.formPrivate.setVisibility(View.VISIBLE);
-                        } else if (selectedRoleItem.getId() == 9){ /// PP Moral Public
+                        } else if (selectedRoleItem.getType() == RoleEnum.RoleType.PUBLIC_LEGAL_ENTITY){ /// PP Moral Public
                             b.formPublic.setVisibility(View.VISIBLE);
-                        } else if (selectedRoleItem.getId() == 10){ /// Groupe Inf
+                        } else if (selectedRoleItem.getType() == RoleEnum.RoleType.INFORMAL_GROUP){ /// Groupe Inf
                             b.formGi.setVisibility(View.VISIBLE);
-                        } else if (selectedRoleItem.getId() == 11 || selectedRoleItem.getId() == 12){ /// Actor
+                        } else if (selectedRoleItem.getType() == RoleEnum.RoleType.PHYSICAL_PERSON2){ /// Actor
                             b.formPp2.setVisibility(View.VISIBLE);
                         }
 

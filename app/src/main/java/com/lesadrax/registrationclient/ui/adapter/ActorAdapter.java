@@ -2,6 +2,7 @@ package com.lesadrax.registrationclient.ui.adapter;
 
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,17 +15,24 @@ import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder> {
 
-
     private Context context;
     private List<Actor> data;
+    private boolean selectable;
 
     public ActorAdapter(Context context, List<Actor> data) {
         this.context = context;
         this.data = data;
+    }
+
+    public ActorAdapter(Context context, List<Actor> data, boolean selectable) {
+        this.context = context;
+        this.data = data;
+        this.selectable = selectable;
     }
 
     @NonNull
@@ -44,12 +52,27 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
         holder.header.setText(d.getRole());
         holder.name.setText(d.getTag());
 
-        holder.container.setOnClickListener(v -> {
-            Intent intent = new Intent(context, AddActorActivity.class);
-            intent.putExtra("TASK", d.getId());
-            intent.putExtra("ACTOR", d);
-            context.startActivity(intent);
-        });
+        if (!selectable) {
+            holder.container.setOnClickListener(v -> {
+                Log.d("*****FV", "======> " + d.getFormValues().toString());
+                Intent intent = new Intent(context, AddActorActivity.class);
+                intent.putExtra("TASK", d.getId());
+                intent.putExtra("ACTOR", d);
+                context.startActivity(intent);
+            });
+        } else {
+
+            if (d.isSelected())
+                holder.check.setVisibility(View.VISIBLE);
+            else
+                holder.check.setVisibility(View.GONE);
+
+            holder.container.setOnClickListener(v -> {
+                d.setSelected(!d.isSelected());
+//                notifyDataSetChanged();
+                notifyItemChanged(i);
+            });
+        }
 
     }
 
@@ -58,15 +81,25 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
         return data.size();
     }
 
+    public List<Actor> getSelectedData(){
+        List<Actor> list = new ArrayList<>();
+        for (Actor d : data){
+            if (d.isSelected()) list.add(d);
+        }
+
+        return list;
+    }
+
 
     public static class MyViewHolder extends RecyclerView.ViewHolder {
-        private View container;
+        private View container, check;
         private TextView header, name;
         private MyViewHolder(@NonNull View itemView) {
             super(itemView);
             container = itemView.findViewById(R.id.container);
             header = itemView.findViewById(R.id.header);
             name = itemView.findViewById(R.id.name);
+            check = itemView.findViewById(R.id.check);
         }
     }
 
