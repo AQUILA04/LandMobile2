@@ -1,7 +1,8 @@
 [
   {
-    "name": "nui",
+    "name": "uin",
     "type": "text",
+    "parseType": "string",
     "label": "NIU de l'acteur",
     "extras": [
       "AUTO_UPPER",
@@ -11,26 +12,31 @@
   {
     "name": "numeroPersonneMorale",
     "type": "text",
+    "parseType": "string",
     "label": "Numéro de la personne morale de droit privé"
   },
   {
-    "name": "raisonSociale",
+    "name": "companyName",
     "type": "text",
+    "parseType": "string",
     "label": "Raison sociale"
   },
   {
-    "name": "adresse",
+    "name": "address",
     "type": "text",
+    "parseType": "string",
     "label": "Adresse"
   },
   {
-    "name": "telephone1",
+    "name": "phoneNumber",
     "type": "phone",
+    "parseType": "string",
     "label": "Téléphone 1"
   },
   {
-    "name": "telephone2",
+    "name": "secondaryPhoneNumber",
     "type": "phone",
+    "parseType": "string",
     "label": "Téléphone 2"
   },
   {
@@ -39,18 +45,18 @@
     "label": "Email"
   },
   {
-    "name": "typePersonneMorale",
+    "name": "entityType",
     "type": "spinner",
     "label": "Type de la personne morale de droit privé",
     "options": [
-      { "id": 1, "name": "Entreprise" },
-      { "id": 2, "name": "Association" },
-      { "id": 3, "name": "ONG" },
-      { "id": 4, "name": "Coopérative agricole" }
+      { "id": 1, "name": "Entreprise" , "key": "ENTREPRISE"},
+      { "id": 2, "name": "Association", "key": "ASSOCIATION" },
+      { "id": 3, "name": "ONG", "key": "ONG" },
+      { "id": 4, "name": "Coopérative agricole", "key": "COOPERATIVE_AGRICOLE" }
     ]
   },
   {
-    "name": "typeDocumentIdentification",
+    "name": "identificationDocType",
     "type": "spinner",
     "label": "Type de document d’identification de la personne morale de droit privé",
     "options": [
@@ -61,33 +67,36 @@
     ]
   },
   {
-    "name": "numeroDocumentIdentification",
+    "name": "identificationDocNumber",
     "type": "text",
     "label": "Numero du document d’identification de la personne morale de droit prive"
   },
   {
-    "name": "photoDocumentIdentification",
+    "name": "identificationDocPhoto",
     "type": "file",
     "label": "Numero du document d’identification de la personne morale de droit prive",
     "extras": ["CAMERA"]
   },
   {
-    "name": "activitePrincipale",
+    "name": "mainActivity",
     "type": "text",
+    "parseType": "string",
     "label": "Activité principale"
   },
   {
-    "name": "sigle",
+    "name": "acronym",
     "type": "text",
+    "parseType": "string",
     "label": "Sigle"
   },
   {
-    "name": "dateCreation",
+    "name": "companyCreatedDate",
     "type": "date",
+    "parseType": "string",
     "label": "Date de création"
   },
   {
-    "name": "numeroIdentifiantUniqueRepresentant",
+    "name": "representative",
     "type": "picker",
     "label": "Représentant/mandataire"
   }

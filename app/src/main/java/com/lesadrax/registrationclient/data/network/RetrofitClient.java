@@ -1,6 +1,7 @@
 package com.lesadrax.registrationclient.data.network;
 
 import java.io.IOException;
+import java.util.concurrent.TimeUnit;
 
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
@@ -10,35 +11,43 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
-    private static final String BASE_URL = "https://api.example.com/"; // Remplacez par l'URL de base de votre API
+    private static final String BASE_URL = "https://a0ba-102-117-127-134.ngrok-free.app/"; // Remplacez par l'URL de base de votre API
     private static Retrofit retrofit = null;
 
-    public static Retrofit getClient(String token) {
+    public static Retrofit getClient(final String token) {
         // Créer un intercepteur pour ajouter le token dans les en-têtes
-        Interceptor interceptor = new Interceptor() {
-            @Override
-            public Response intercept(Chain chain) throws IOException {
-                Request originalRequest = chain.request();
 
-                // Ajouter le token dans les en-têtes
-                Request modifiedRequest = originalRequest.newBuilder()
-                        .addHeader("Authorization", "Bearer " + token)
-                        .build();
 
-                return chain.proceed(modifiedRequest);
-            }
-        };
+        if (retrofit == null) {
+
+            System.out.println("Headers envoyés : " + token);
+
+            String addHeader = "Bearer " + token;
+            System.out.println("Headers envoyés : " + addHeader);
 
         // Construire un client HTTP avec l'intercepteur
-        OkHttpClient client = new OkHttpClient.Builder()
-                .addInterceptor(interceptor)
-                .build();
+        OkHttpClient.Builder client = new OkHttpClient.Builder()
+                .connectTimeout(20, TimeUnit.SECONDS)
+                .writeTimeout(20, TimeUnit.SECONDS)
+                .readTimeout(40, TimeUnit.SECONDS);
+
+        client.addInterceptor(chain -> {
+                    Request request = chain.request().newBuilder()
+                            .addHeader("Authorization", addHeader)
+                            .build();
+
+            System.out.println("Headers envoyés : " + request.headers());
+            System.out.println("Headers envoyés : " + addHeader);
+
+
+            return chain.proceed(request);
+        });
 
         // Initialiser Retrofit
-        if (retrofit == null) {
+
             retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
-                    .client(client)
+                    .client(client.build())
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }

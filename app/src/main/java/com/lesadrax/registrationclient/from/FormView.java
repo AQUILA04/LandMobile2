@@ -405,7 +405,7 @@ public class FormView extends LinearLayout {
                         }
                     }
 
-                    formData.put(f.getName(), new FormValue(value, value, value));
+                    formData.put(f.getName(), new FormValue(value, value, value, f.getParseType()));
                     break;
                 case "number":
                     met = (MyEditText) v;
@@ -424,7 +424,7 @@ public class FormView extends LinearLayout {
                     int number = 0;
                     try{
                         number = Integer.parseInt(value);
-                        formData.put(f.getName(), new FormValue(number, String.valueOf(number), number));
+                        formData.put(f.getName(), new FormValue(number, String.valueOf(number), number, f.getParseType()));
                     }catch (NumberFormatException e){
                         e.printStackTrace();
                     }
@@ -487,7 +487,8 @@ public class FormView extends LinearLayout {
                             valueID,
                             valueText,
                             val,
-                            isOther
+                            isOther,
+                            f.getParseType()
                     ));
 
                     break;
@@ -526,7 +527,8 @@ public class FormView extends LinearLayout {
                     formData.put(f.getName(), new FormValue(
                             myRadio.getSelectedItem().getId(),
                             myRadio.getSelectedItem().getName(),
-                            val
+                            val,
+                            f.getParseType()
                     ));
                     break;
 
@@ -540,7 +542,7 @@ public class FormView extends LinearLayout {
                         return null;
                     }
 
-                    formData.put(f.getName(), new FormValue(myDate.getDateText(), myDate.getDateText(), myDate.getDateText()));
+                    formData.put(f.getName(), new FormValue(myDate.getDateText(), myDate.getDateText(), myDate.getDateText(), f.getParseType()));
                     break;
                 case "picker":
                     MyCustomPickerField myPicker = (MyCustomPickerField) v;
@@ -564,7 +566,7 @@ public class FormView extends LinearLayout {
                         return null;
                     }
 
-                    formData.put(f.getName(), new FormValue(myFileField.getPath(), myFileField.getText(), myFileField.getPath()));
+                    formData.put(f.getName(), new FormValue(myFileField.getPath(), myFileField.getText(), myFileField.getPath(), f.getParseType()));
                     break;
             }
         }

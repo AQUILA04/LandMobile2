@@ -35,6 +35,9 @@ import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
 import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.utils.FingerManager;
+import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
+import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FileUtils;
 import com.lesadrax.registrationclient.from.utils.FingerManager;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
@@ -73,6 +76,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     List<Integer> items;
     private static PowerManager.WakeLock wakeLock = null;
     String path  ="";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -111,6 +115,8 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         {
             wakeLock.release();
         }
+        fingerManager = new FingerManager(this);
+        //
         //
         roles.add("Maire/représentant");
         roles.add("Chef traditionnel / Coutumier");
@@ -218,17 +224,19 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
 
         b.validate.setOnClickListener(v->{
             if(pos >= 0){
+
                 ProgressDialog progressDialog = new ProgressDialog(this);
                 progressDialog.setMessage("Chargement en cours...");
                 progressDialog.setCancelable(false); // Ne pas pouvoir l'annuler
                 progressDialog.show();
-
                 authenticate(b.uin.getText().toString().trim(), FileUtils.convertFileToBase64WithPrefix(path), b.roleList.getText().toString().trim());
                 /* Simulation d'une tâche de 10 secondes
                 new Handler().postDelayed(() -> {
                     progressDialog.dismiss(); // Fermer le ProgressDialog
                     showPopup(); // Afficher le popup
                 }, 3000); // 10 sec*/
+                // Simulation d'une tâche de 10 secondes
+
             }
 
         });
@@ -327,6 +335,20 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
 
     }
 
+    @Override
+    public void onDeleteRole(int position) {
+        // Supprimer l'élément de la liste
+        roles.remove(position);
+
+        // Notifier l'adaptateur de la suppression
+        rolesAdapter.notifyItemRemoved(position);
+        rolesAdapter.notifyItemRangeChanged(position, roles.size());
+        roles.size();
+        items.remove(roles.size());
+        validateActors.remove(position);
+        adapter.notifyDataSetChanged();
+    }
+
     private void showAddRolePopup() {
         // Inflate le layout du popup
         View popupView = LayoutInflater.from(this).inflate(R.layout.popup, null);
@@ -367,21 +389,6 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
             }
         });
     }
-
-    @Override
-    public void onDeleteRole(int position) {
-        // Supprimer l'élément de la liste
-        roles.remove(position);
-
-        // Notifier l'adaptateur de la suppression
-        rolesAdapter.notifyItemRemoved(position);
-        rolesAdapter.notifyItemRangeChanged(position, roles.size());
-        roles.size();
-        items.remove(roles.size());
-        validateActors.remove(position);
-        adapter.notifyDataSetChanged();
-    }
-
 
 
     public void authenticate(String uin, String fingerprint, String role) {

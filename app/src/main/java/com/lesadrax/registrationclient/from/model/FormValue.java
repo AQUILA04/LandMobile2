@@ -9,19 +9,22 @@ public class FormValue implements Serializable {
     private Object value;
     private String display;
     private Object remoteValue;
+    private String parseType;
     private boolean otherValue;
 
-    public FormValue(Object value, String display, Object remoteValue) {
+    public FormValue(Object value, String display, Object remoteValue, String parseType) {
         this.value = value;
         this.display = display;
         this.remoteValue = remoteValue;
+        this.parseType = parseType;
     }
 
-    public FormValue(Object value, String display, Object remoteValue, boolean otherValue) {
+    public FormValue(Object value, String display, Object remoteValue, boolean otherValue, String parseType) {
         this.value = value;
         this.display = display;
         this.remoteValue = remoteValue;
         this.otherValue = otherValue;
+        this.parseType = parseType;
     }
 
     public Object getValue() {
@@ -46,6 +49,14 @@ public class FormValue implements Serializable {
 
     public Object getRemoteValue() {
         return remoteValue;
+    }
+
+    public String getParseType() {
+        return parseType;
+    }
+
+    public void setParseType(String parseType) {
+        this.parseType = parseType;
     }
 
     public boolean isOtherValue() {

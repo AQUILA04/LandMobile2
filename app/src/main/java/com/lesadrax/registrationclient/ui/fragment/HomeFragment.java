@@ -28,7 +28,9 @@ import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.FragmentHomeBinding;
 import com.lesadrax.registrationclient.ui.LoginActivity;
+import com.lesadrax.registrationclient.ui.activity.ActorsActivity;
 import com.lesadrax.registrationclient.ui.activity.MainActivity;
+import com.lesadrax.registrationclient.ui.activity.OperationsActivity;
 
 import java.util.List;
 
@@ -63,17 +65,11 @@ public class HomeFragment extends Fragment {
             return;
 
         b.op.setOnClickListener(v -> {
-            MainActivity activity = ((MainActivity)getActivity());
-            if (activity != null){
-                activity.replace_fragment(new OperationsFragment());
-            }
+            startActivity(new Intent(getContext(), OperationsActivity.class));
         });
 
         b.actors.setOnClickListener(v -> {
-            MainActivity activity = ((MainActivity)getActivity());
-            if (activity != null){
-                activity.replace_fragment(new ActorsFragment());
-            }
+            startActivity(new Intent(getContext(), ActorsActivity.class));
         });
 
     }

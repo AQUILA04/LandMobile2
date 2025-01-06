@@ -55,8 +55,8 @@
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:src="@drawable/ic_actors"
                 android:padding="1.5dp"
+                android:src="@drawable/operations"
                 app:tint="@color/colorAccent" />
 
             <TextView

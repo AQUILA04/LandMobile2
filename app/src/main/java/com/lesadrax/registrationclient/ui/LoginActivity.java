@@ -18,6 +18,7 @@ import com.lesadrax.registrationclient.data.model.LoginRequest;
 import com.lesadrax.registrationclient.data.model.LoginResponse;
 import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
+import com.lesadrax.registrationclient.data.network.RetrofitClientSimple;
 import com.lesadrax.registrationclient.databinding.ActivityLoginBinding;
 import com.lesadrax.registrationclient.sessionManager.SessionManager;
 import com.lesadrax.registrationclient.ui.activity.MainActivity;
@@ -56,7 +57,7 @@ public class LoginActivity extends AppCompatActivity {
             Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_LONG).show();
         }
        else{
-
+           sendRequest(id, password);
         }
     }
 
@@ -66,7 +67,7 @@ public class LoginActivity extends AppCompatActivity {
         LoginRequest request = new LoginRequest(username, password);
 
         // Appel de l'API
-        ApiService apiService = RetrofitClient.getClient("").create(ApiService.class);
+        ApiService apiService = RetrofitClientSimple.getClient().create(ApiService.class);
         Call<LoginResponse> call = apiService.login(request);
 
         call.enqueue(new Callback<LoginResponse>() {
@@ -75,6 +76,7 @@ public class LoginActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     // Succès
                     LoginResponse loginResponse = response.body();
+                    Log.d("*******Token", "=======> "+loginResponse.getAccessToken());
                     Toast.makeText(LoginActivity.this, "Token: " + loginResponse.getAccessToken(), Toast.LENGTH_SHORT).show();
                     SessionManager sessionManager = new SessionManager(LoginActivity.this);
                     sessionManager.saveAccessToken(loginResponse.getAccessToken());
@@ -82,7 +84,7 @@ public class LoginActivity extends AppCompatActivity {
                     finish();
                 } else {
                     // Erreur
-                    Toast.makeText(LoginActivity.this, "Erreur: " + response.message(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LoginActivity.this, "Erreur: " + response.code(), Toast.LENGTH_SHORT).show();
                 }
             }
 

@@ -159,7 +159,7 @@ public class MyDateField extends FrameLayout {
             }
 
             // Format date string as dd-MM-yyyy
-            dateText = checkDay + "-" + check + "-" + year;
+            dateText = year+ "-" + check+"-"+checkDay;
 
             // Call listener if exists
             if (onSelectListener != null) {

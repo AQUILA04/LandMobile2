@@ -9,67 +9,63 @@
     ]
   },
   {
-    "name": "numeroGroupeInformel",
+    "name": "groupName",
     "type": "text",
-    "required": true,
-    "label": "Numéro du groupe informel"
-  },
-  {
-    "name": "nomGroupeInformel",
-    "type": "text",
+    "parseType": "string",
     "required": true,
     "label": "Nom du groupe informel"
   },
   {
-    "name": "adresseInformel",
+    "name": "address",
     "type": "text",
     "label": "Adresse"
   },
   {
-    "name": "telephoneInformel1",
+    "name": "phoneNumber",
     "type": "phone",
     "label": "Téléphone 1"
   },
   {
-    "name": "telephoneInformel2",
+    "name": "secondaryPhoneNumber",
     "type": "phone",
     "label": "Téléphone 2"
   },
   {
-    "name": "emailInformel",
+    "name": "email",
     "type": "email",
     "label": "Email"
   },
   {
-    "name": "typeGroupeInformel",
+    "name": "groupType",
     "type": "spinner",
     "label": "Type de groupe informel",
+    "dataType": "KEY",
     "options": [
-      { "id": 1, "name": "Collectivité" },
-      { "id": 2, "name": "Famille" },
-      { "id": 3, "name": "Ménage" },
-      { "id": 4, "name": "Héritier" },
-      { "id": 5, "name": "Association / Groupement (sans papier officiel)" },
+      { "id": 1, "name": "Collectivité", "key": "COLLECTIVITE" },
+      { "id": 2, "name": "Famille", "key": "FAMILLE"  },
+      { "id": 3, "name": "Ménage", "key": "MENAGE"  },
+      { "id": 4, "name": "Héritier", "key": "HERITIER"  },
+      { "id": 5, "name": "Association / Groupement (sans papier officiel)", "key": "ASSOCIATION" },
       { "id": 6, "name": "Autre (à préciser)" }
     ]
   },
   {
-    "name": "identifiantUniqueRepresentant1",
+    "name": "representative",
     "type": "picker",
     "label": "Représentant/mandataire 1"
   },
   {
-    "name": "identifiantUniqueRepresentant2",
+    "name": "secondaryRepresentative",
     "type": "picker",
     "label": "Représentant/mandataire 2"
   },
   {
-    "name": "identifiantUniqueRepresentant3",
+    "name": "thirdRepresentative",
     "type": "picker",
     "label": "Représentant/mandataire 3"
   },
   {
-    "name": "photoMandat",
+    "name": "mandatePhoto",
     "type": "file",
     "label": "Photo du mandat",
     "extras": [

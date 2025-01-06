@@ -35,11 +35,11 @@ import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
 import com.lesadrax.registrationclient.MultiprotectReceiverCallbackImpl;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.ActivityMainBinding;
-import com.lesadrax.registrationclient.ui.adapter.OperationAdapter;
-import com.lesadrax.registrationclient.ui.fragment.ActorsFragment;
 import com.lesadrax.registrationclient.ui.fragment.ConflitsFragment;
 import com.lesadrax.registrationclient.ui.fragment.HomeFragment;
 import com.lesadrax.registrationclient.ui.fragment.OperationsFragment;
+
+import com.lesadrax.registrationclient.ui.fragment.SyncFragment;
 import com.morpho.Intent_manager.IntentManager;
 
 import java.io.File;
@@ -210,8 +210,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         if (tag.equals(OperationsFragment.class.getSimpleName())) {
             replace_fragment(new OperationsFragment());
-        } else if (tag.equals(ActorsFragment.class.getSimpleName())) {
-            replace_fragment(new ActorsFragment());
+        } else if (tag.equals(SyncFragment.class.getSimpleName())) {
+            replace_fragment(new SyncFragment());
         } else {
             replace_fragment(new HomeFragment());
         }
@@ -225,11 +225,13 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         int id = item.getItemId();
 
         if (id == R.id.nav_op){
-            replace_fragment(new OperationsFragment());
+            startActivity(new Intent(this, OperationsActivity.class));
         } else if (id == R.id.nav_actors){
-            replace_fragment(new ActorsFragment());
+            startActivity(new Intent(this, ActorsActivity.class));
         } else if (id == R.id.nav_conflit){
             replace_fragment(new ConflitsFragment());
+        } else if (id == R.id.nav_sync){
+            startActivity(new Intent(this, SyncActivity.class));
         } else {
             replace_fragment(new HomeFragment());
         }

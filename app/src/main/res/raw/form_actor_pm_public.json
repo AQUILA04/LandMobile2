@@ -2,6 +2,7 @@
   {
     "name": "nui",
     "type": "text",
+    "parseType": "string",
     "label": "NIU de l'acteur",
     "extras": [
       "AUTO_UPPER",
@@ -9,19 +10,22 @@
     ]
   },
   {
-    "name": "numeroPersonneMoraleDroitPublic",
+    "name": "phoneNumber",
     "type": "text",
+    "parseType": "string",
     "required": true,
     "label": "Numéro de la personne morale de droit public"
   },
   {
-    "name": "typePersonneMoraleDroitPublic",
-    "type": "text",
+    "name": "publicEntityType",
+    "type": "spinner",
+    "parseType": "string",
     "label": "Type de la personne morale de droit public",
+    "dataType": "KEY",
     "options": [
-      { "id": 1, "name": "État" },
-      { "id": 2, "name": "Collectivité territoriale" },
-      { "id": 3, "name": "Établissement public" }
+      { "id": 1, "name": "État", "key": "ETAT" },
+      { "id": 2, "name": "Collectivité territoriale", "key": "COLLECTIVITE_TERRITORIALE" },
+      { "id": 3, "name": "Établissement public", "key": "ETABLISSEMENT_PUBLIC" }
     ]
   }
 ]

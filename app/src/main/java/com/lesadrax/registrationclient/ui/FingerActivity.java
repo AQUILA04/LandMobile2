@@ -34,6 +34,7 @@ import com.lesadrax.registrationclient.databinding.ActivityOperationBinding;
 import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FingerManager;
 import com.lesadrax.registrationclient.from.utils.Utils;
+import com.lesadrax.registrationclient.ui.activity.ActorsActivity;
 import com.lesadrax.registrationclient.ui.activity.MainActivity;
 import com.morpho.Intent_manager.IntentManager;
 
@@ -136,6 +137,7 @@ public class FingerActivity extends AppCompatActivity {
                 });
             }
             startActivity(new Intent(this, MainActivity.class));
+            startActivity(new Intent(this, ActorsActivity.class));
             finish();
         });
 
@@ -175,18 +177,17 @@ public class FingerActivity extends AppCompatActivity {
 
             if(b.checkFingerFirst.isChecked()){
                 getFingerName(b.fingerFirstName);
-                data.put("fingerFirstName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim()));
+
+                data.put("fingerFirstName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), "string"));
                 Log.d("*******FingerName", "======> "+data.get("fingerFirstName").toString());
             }
             else if(b.checkFingerSecond.isChecked()){
                 getFingerName(b.fingerSecondName);
-                data.put("fingerSecondName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim()));
-
+                data.put("fingerSecondName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), "string"));
             }
             else if(b.checkFingerThird.isChecked()){
                 getFingerName(b.fingerThirdName);
-                data.put("fingerThirdName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim()));
-
+                data.put("fingerThirdName", new FormValue(b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), b.handList.getText().toString().trim(), "string"));
             }
             if (fingerManager.isDeviceAvailable()) {
                 fingerManager.captureFingerprint(new FingerManager.OnFingerprintCapturedListener() {
@@ -197,13 +198,13 @@ public class FingerActivity extends AppCompatActivity {
                             if(b.checkFingerFirst.isChecked()){
                                 b.fingerFirstImage.setImageBitmap(fingerprintImage);
                                 String path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
-                                data.put("fingerFirstImage", new FormValue(path, path, path));
+                                data.put("fingerFirstImage", new FormValue(path, path, path, "string"));
                                 finger1.set(true);
                             }
                             else if(b.checkFingerSecond.isChecked()){
                                 b.fingerSecondImage.setImageBitmap(fingerprintImage);
                                 String path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
-                                data.put("fingerSecondImage", new FormValue(path, path, path));
+                                data.put("fingerSecondImage", new FormValue(path, path, path, "string"));
                                 Log.d("******FP", "======> "+data.get("fingerSecondImage").getDisplay());
 
                                 finger2.set(true);
@@ -211,7 +212,7 @@ public class FingerActivity extends AppCompatActivity {
                             else if(b.checkFingerThird.isChecked()){
                                 b.fingerThirdImage.setImageBitmap(fingerprintImage);
                                 String path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
-                                data.put("fingerThirdImage", new FormValue(path, path, path));
+                                data.put("fingerThirdImage", new FormValue(path, path, path, "string"));
                                 finger3.set(true);
                             }
                         });

@@ -10,25 +10,20 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.lesadrax.registrationclient.MyApp;
-import com.lesadrax.registrationclient.data.model.Actor;
-import com.lesadrax.registrationclient.databinding.FragmentActorsBinding;
-import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
+import com.lesadrax.registrationclient.databinding.FragmentSyncBinding;
+import com.lesadrax.registrationclient.ui.activity.SyncActorActivity;
 import com.lesadrax.registrationclient.ui.adapter.ActorAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ActorsFragment extends Fragment {
+public class SyncFragment extends Fragment {
 
-    private ActorAdapter adapter;
-    private final List<Actor> actors = new ArrayList<>();
 
-    private FragmentActorsBinding b;
+    private FragmentSyncBinding b;
 
-    public ActorsFragment() {
+    public SyncFragment() {
         // Required empty public constructor
     }
 
@@ -41,7 +36,7 @@ public class ActorsFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        b = FragmentActorsBinding.inflate(inflater, container, false);
+        b = FragmentSyncBinding.inflate(inflater, container, false);
 
         return b.getRoot();
     }
@@ -54,28 +49,17 @@ public class ActorsFragment extends Fragment {
                 || getActivity() == null)
             return;
 
-        b.add.setOnClickListener(v -> {
-            Intent intent = new Intent(getContext(), AddActorActivity.class);
+        b.actors.setOnClickListener(v -> {
+            Intent intent = new Intent(getContext(), SyncActorActivity.class);
             startActivity(intent);
         });
-//        b.op.setOnClickListener(v -> {
+        b.op.setOnClickListener(v -> {
 //            Intent intent = new Intent(this, OperationActivity.class);
 //            intent.putExtra("TASK", task.getId());
 //            intent.putExtra("DATA", operation);
 //            startActivity(intent);
-//        });
+        });
 
-        adapter = new ActorAdapter(getContext(), actors);
-        b.rvMembers.setLayoutManager(new LinearLayoutManager(getContext()));
-        b.rvMembers.setAdapter(adapter);
-
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-
-        load();
     }
 
     @Override
@@ -84,14 +68,4 @@ public class ActorsFragment extends Fragment {
         b = null;
     }
 
-    private void load(){
-        AsyncTask.execute(() -> {
-            actors.clear();
-            actors.addAll(MyApp.getDatabase().actorDao().getAllActors());
-            requireActivity().runOnUiThread(() -> {
-                adapter.notifyDataSetChanged();
-//                b.opText.setText((operation == null) ? R.string.bcst : R.string.ccst);
-            });
-        });
-    }
 }
