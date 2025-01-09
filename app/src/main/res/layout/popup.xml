@@ -32,13 +32,25 @@
        android:layout_below="@+id/rv_roles"
        android:layout_width="match_parent"
        android:layout_height="wrap_content">
-       <EditText
-           android:id="@+id/et_new_role"
+       <LinearLayout
+           android:orientation="horizontal"
            android:layout_width="match_parent"
-           android:layout_height="wrap_content"
-           android:hint="Ajouter un rôle"
-           android:padding="8dp"
-           android:background="@drawable/rounded_edittext" />
+           android:layout_height="wrap_content">
+           <com.google.android.material.textfield.TextInputLayout
+               android:layout_width="match_parent"
+               android:layout_height="wrap_content"
+               android:id="@+id/role"
+               android:hint="Choisir le limitrophe"
+               app:endIconMode="dropdown_menu">
+               <AutoCompleteTextView
+                   android:id="@+id/role_list"
+                   android:layout_width="match_parent"
+                   android:layout_height="wrap_content"
+                   android:padding="@dimen/field_padding"/>
+
+           </com.google.android.material.textfield.TextInputLayout>
+
+       </LinearLayout>
 
        <!-- Bouton pour ajouter un rôle -->
        <Button

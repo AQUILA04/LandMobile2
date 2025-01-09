@@ -1,6 +1,6 @@
 [
   {
-    "name": "numeroParcellaireUnique",
+    "name": "nup",
     "type": "text",
     "label": "Numéro parcellaire unique (NUP)*",
     "required": true,
@@ -86,12 +86,12 @@
     ]
   },
   {
-    "name": "village",
+    "name": "locality",
     "type": "text",
     "label": "Village"
   },
   {
-    "name": "typePersonne",
+    "name": "personType",
     "type": "spinner",
     "label": "Type de personne",
     "options": [
@@ -102,14 +102,14 @@
     ]
   },
   {
-    "name": "NuiPersonne",
+    "name": "uin",
     "type": "text",
     "label": "NIU de la personne physique/morale",
     "required": true
   },
 
   {
-    "name": "conflit",
+    "name": "hasConflict",
     "type": "radio",
     "label": "Conflit",
     "required": true,

@@ -10,14 +10,18 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
 import com.google.gson.JsonObject;
+import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.data.model.SynchroData;
+import com.lesadrax.registrationclient.data.model.SynchroResponse;
 import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
+import com.lesadrax.registrationclient.data.repository.dao.ActorDao;
 import com.lesadrax.registrationclient.data.utis.DataUtils;
 import com.lesadrax.registrationclient.databinding.DialogSyncBinding;
 import com.lesadrax.registrationclient.sessionManager.SessionManager;
@@ -25,9 +29,11 @@ import com.lesadrax.registrationclient.ui.SignatureActivity;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.Executors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -83,25 +89,27 @@ public class SyncDialog extends Dialog {
         System.out.println(token);
         totalToSync = data.size();
         SynchroData initData = new SynchroData(data.size(), totalData);
-
-        apiService.sendSynchroData(initData).enqueue(new Callback<SynchroData>() {
+        apiService.sendSynchroData(initData).enqueue(new Callback<SynchroResponse>() {
             @Override
-            public void onResponse(@NonNull Call<SynchroData> call, @NonNull Response<SynchroData> response) {
-                if (response.isSuccessful()) {
-                    if(response.body() != null){
-                        batchNumber = response.body().getBatchNumber();
-                        Log.d("*****Batch", "=====> "+batchNumber);
-                    }
+            public void onResponse(@NonNull Call<SynchroResponse> call, @NonNull Response<SynchroResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+
+                        SynchroData synchroData = response.body().getData();
+                        Log.d("*****Batch", "=====> "+response.toString());
+                        Log.d("*****Batch", "=====> "+synchroData.toString());
+                        batchNumber = synchroData.getBatchNumber();
+
                     for (Actor actor : data){
                         JsonObject object = DataUtils.actorData(actor, batchNumber);
                         if(object != null)
                             Log.d("*****SUCCESS", "=====>  "+object);
-                        createSyncActor(object);
+                        createSyncActor(object, actor);
                     }
                 } else {
                     System.out.println("Erreur : " + response.code());
                     try {
                         Log.d("*****Error", "=====> INIT NOT RESPONSE "+response.errorBody().string());
+                        b.progressPan.setVisibility(View.GONE);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -109,15 +117,16 @@ public class SyncDialog extends Dialog {
             }
 
             @Override
-            public void onFailure(Call<SynchroData> call, Throwable t) {
-
+            public void onFailure(Call<SynchroResponse> call, Throwable t) {
+             Log.d("*****Failure", "=====> "+t.toString());
             }
         });
 
 
+
     }
 
-    private void createSyncActor(JsonObject object){
+    private void createSyncActor(JsonObject object, Actor actor){
 
        if(object == null){
            count ++;
@@ -130,12 +139,21 @@ public class SyncDialog extends Dialog {
                    count ++;
                    if(response.isSuccessful()){
                        Log.d("*****SUCCESS", "=====> SEND RESPONSE ");
-
+                       actor.setSynced(true);
+                       Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().actorDao().updateActor(actor));
                    }
                    else{
                        try {
-                           Log.d("*****Error", "=====> SEND NOT RESPONSE "+response.errorBody().string());
+                           if(response.errorBody() != null){
+                               Log.d("*****Error", "=====> SEND NOT RESPONSE "+response.errorBody().string());
+                               actor.setMessage(response.errorBody().string());
+                               Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().actorDao().updateActor(actor));
+                           }
+
+
                        } catch (IOException e) {
+                           actor.setMessage("Une erreur s'est produite avec ce paquet");
+                           Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().actorDao().updateActor(actor));
                            throw new RuntimeException(e);
                        }
                    }
@@ -155,20 +173,21 @@ public class SyncDialog extends Dialog {
 
     private void getFinishInfo(){
         if(totalToSync == count){
-            apiService.finishSynchro(batchNumber).enqueue(new Callback<SynchroData>() {
+            apiService.finishSynchro(batchNumber).enqueue(new Callback<SynchroResponse>() {
                 @Override
-                public void onResponse(Call<SynchroData> call, Response<SynchroData> response) {
+                public void onResponse(Call<SynchroResponse> call, Response<SynchroResponse> response) {
                     if(response.isSuccessful()){
 
-                        SynchroData synchroData = response.body();
+                        SynchroData synchroData = response.body().getData();
                         b.progressPan.setVisibility(View.GONE);
                         b.resultPan.setVisibility(View.VISIBLE);
                         if(synchroData != null){
-                            b.sent.setText(synchroData.getSynchroCandidateCount());
-                            b.received.setText(synchroData.getTotalReceivedCount());
-                            b.validated.setText(synchroData.getSuccessPacketCount());
-                            b.error.setText(synchroData.getFailedPacketCount());
+                            b.sent.setText(""+synchroData.getSynchroCandidateCount());
+                            b.received.setText(""+synchroData.getTotalReceivedCount());
+                            b.validated.setText(""+synchroData.getSuccessPacketCount());
+                            b.error.setText(""+synchroData.getFailedPacketCount());
                         }
+                        b.btn.setOnClickListener(v->{ b.resultPan.setVisibility(View.GONE);});
 
                     }
                     else{
@@ -182,8 +201,10 @@ public class SyncDialog extends Dialog {
                 }
 
                 @Override
-                public void onFailure(Call<SynchroData> call, Throwable t) {
+                public void onFailure(Call<SynchroResponse> call, Throwable t) {
                     Log.d("*****Error", "=====> FINISH FAILURE"+t.getMessage());
+                    b.progressPan.setVisibility(View.GONE);
+                    Toast.makeText(getContext(), ""+t.getMessage(), Toast.LENGTH_LONG).show();
                 }
             });
         }

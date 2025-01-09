@@ -137,11 +137,11 @@ public class OperationActivity extends AppCompatActivity {
 //                        +" "+
 //                        data.get("firstname").getDisplay());
 //            }
-            if (data.get("numeroParcellaireUnique") != null) {
-                a.setTag(data.get("numeroParcellaireUnique").getDisplay());
+            if (data.get("nup") != null) {
+                a.setTag(data.get("nup").getDisplay());
             }
-            if (data.get("niupPartieConflit1") != null) {
-                a.setConflitTag(data.get("niupPartieConflit1").getDisplay());
+            if (data.get("firstConflictPartyNUP") != null) {
+                a.setConflitTag(data.get("firstConflictPartyNUP").getDisplay());
             }
             a.setFormValues(data);
             if (op == null){

@@ -10,6 +10,13 @@
     ]
   },
   {
+    "name": "name",
+    "type": "text",
+    "parseType": "string",
+    "required": true,
+    "label": "Numéro de la personne morale de droit public"
+  },
+  {
     "name": "phoneNumber",
     "type": "text",
     "parseType": "string",

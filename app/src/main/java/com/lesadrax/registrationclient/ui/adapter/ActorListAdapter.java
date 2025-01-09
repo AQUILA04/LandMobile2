@@ -1,0 +1,85 @@
+package com.lesadrax.registrationclient.ui.adapter;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.ActorListModel;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.ActorListViewHolder>{
+    private  List<ActorListModel> actorList = new ArrayList<>();
+    private  String type;
+    private Context context;
+
+    public void addActors(List<ActorListModel> actors) {
+        actorList.addAll(actors);
+        notifyDataSetChanged();
+    }
+
+    public void addActors(List<ActorListModel> actors, String type) {
+        actorList.addAll(actors);
+        this.type = type;
+        notifyDataSetChanged();
+    }
+
+    public ActorListAdapter(List<ActorListModel> actors, String type, Context context) {
+        this.type = type;
+        this.context = context;
+        this.actorList = actors;
+    }
+
+    public ActorListAdapter() {
+    }
+
+    @NonNull
+    @Override
+    public ActorListViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_actor, parent, false);
+        return new ActorListViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ActorListViewHolder holder, int position) {
+        ActorListModel actor = actorList.get(position);
+        if(type != null){
+            holder.subtitle.setText(actor.getRid());
+            holder.status.setText(actor.getRegistrationStatus());
+            holder.status.setVisibility(View.VISIBLE);
+        }
+        else{
+            holder.title.setText(actor.getUin());
+            holder.status.setVisibility(View.GONE);
+
+        }
+
+        holder.subtitle.setText(actor.getRole());
+    }
+
+    @Override
+    public int getItemCount() {
+        return actorList.size();
+    }
+
+    public static class ActorListViewHolder extends RecyclerView.ViewHolder {
+        TextView title, subtitle;
+        Button status;
+
+        public ActorListViewHolder(@NonNull View itemView) {
+            super(itemView);
+            title = itemView.findViewById(R.id.header);
+            subtitle = itemView.findViewById(R.id.name);
+            status = itemView.findViewById(R.id.status);
+        }
+    }
+}

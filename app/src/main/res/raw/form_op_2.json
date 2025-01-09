@@ -1,6 +1,6 @@
 [
   {
-    "name": "partieAuConflit",
+    "name": "conflictParty",
     "type": "spinner",
     "label": "Partie au conflit",
     "required": true,
@@ -14,33 +14,33 @@
     ]
   },
   {
-    "name": "niupPartieConflit1",
+    "name": "firstConflictPartyNUP",
     "type": "text",
     "label": "NIUP de la partie au conflit 1",
     "required": true,
     "description": "(Formulaire personne)"
   },
   {
-    "name": "dureeOccupationPartieConflit1",
+    "name": "firstConflictPartyOccupationDurationInMonth",
     "type": "number",
     "label": "Durée d’occupation de la partie au conflit 1 (en mois)",
     "extras": ["manuel"]
   },
   {
-    "name": "niupPartieConflit2",
+    "name": "secondConflictPartyNUP",
     "type": "text",
     "label": "NIUP de la partie au conflit 2",
     "extras": ["semi-automatique"],
     "description": "(Formulaire personne)"
   },
   {
-    "name": "dureeOccupationPartieConflit2",
+    "name": "secondConflictPartyOccupationDurationInMonth",
     "type": "number",
     "label": "Durée d’occupation de la partie au conflit 2 (en mois)",
     "extras": ["manuel"]
   },
   {
-    "name": "objetConflit",
+    "name": "conflictObject",
     "type": "spinner",
     "label": "Objet du conflit",
     "extras": ["semi-automatique"],
@@ -51,7 +51,7 @@
     ]
   },
   {
-    "name": "droitRevendique",
+    "name": "rightClaimed",
     "type": "spinner",
     "label": "Droit revendiqué",
     "extras": ["semi-automatique"],
@@ -68,7 +68,7 @@
     ]
   },
   {
-    "name": "origineDroitRevendique",
+    "name": "rightClaimedOrigin",
     "type": "spinner",
     "label": "Origine du droit revendiqué",
     "extras": ["semi-automatique"],
@@ -82,7 +82,7 @@
     ]
   },
   {
-    "name": "institutionSaisie",
+    "name": "institutionInvolved",
     "type": "spinner",
     "label": "Institution saisie",
     "extras": ["semi-automatique"],
@@ -95,7 +95,7 @@
     ]
   },
   {
-    "name": "preuveSaisine",
+    "name": "seizureProof",
     "type": "spinner",
     "label": "Preuve de la saisine",
     "extras": ["semi-automatique"],
@@ -109,7 +109,7 @@
     ]
   },
   {
-    "name": "pieceElementPreuve",
+    "name": "exhibitAndEvidence",
     "type": "spinner",
     "label": "Pièce et élément de preuve",
     "options": [
@@ -132,14 +132,14 @@
     ]
   },
   {
-    "name": "photoPreuve",
+    "name": "photoOfProof",
     "type": "file",
     "label": "Photo de la preuve",
     "extras": ["CAMERA"],
     "description": "Prendre une photo de la pièce ou de l’élément de preuve."
   },
   {
-    "name": "etatAvancementProcedure",
+    "name": "procedureStatus",
     "type": "spinner",
     "label": "État d’avancement de la procédure",
     "extras": ["semi-automatique"],
@@ -152,13 +152,13 @@
     ]
   },
   {
-    "name": "dateReglement",
+    "name": "settlementDate",
     "type": "date",
     "label": "Date de règlement",
     "extras": ["semi-automatique"]
   },
   {
-    "name": "natureCompromisReglement",
+    "name": "settlementCompromiseNature",
     "type": "spinner",
     "label": "Nature du compromis ou du règlement",
     "extras": ["semi-automatique"],
@@ -168,7 +168,7 @@
     ]
   },
   {
-    "name": "acteurReglement",
+    "name": "settlementActor",
     "type": "spinner",
     "label": "Acteur du règlement",
     "extras": ["semi-automatique"],
@@ -183,13 +183,13 @@
     ]
   },
   {
-    "name": "temoinsReglement",
+    "name": "regulationWitnesses",
     "type": "text",
     "label": "Témoins du règlement",
     "description": "Renseigner les témoins impliqués."
   },
   {
-    "name": "preuveDecisionFinale",
+    "name": "finalDecisionProof",
     "type": "spinner",
     "label": "Preuve de la décision finale",
     "extras": ["semi-automatique"],
@@ -199,7 +199,7 @@
     ]
   },
   {
-    "name": "photoPreuveReglement",
+    "name": "settlementProofPhoto",
     "type": "file",
     "label": "Photo de la preuve du règlement",
     "extras": ["CAMERA"],

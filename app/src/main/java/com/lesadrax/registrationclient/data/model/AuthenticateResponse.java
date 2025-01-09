@@ -2,7 +2,8 @@ package com.lesadrax.registrationclient.data.model;
 
 import com.google.gson.annotations.SerializedName;
 
-public class AuthenticateResponse {
+public class
+AuthenticateResponse {
     private String status;
     private int statusCode;
     private String service;
@@ -43,7 +44,6 @@ public class AuthenticateResponse {
 
     // Classe interne Data
     public static class Data {
-        @SerializedName("MATCH") // Exemple d'annotation pour la clé MATCH (optionnelle)
         private String status; // Valeur : MATCH, FINGERPRINT_NOT_MATCH, UIN_NOT_FOUND, ROLE_NOT_MATCH
         private ActorModel actor;
 
@@ -63,5 +63,23 @@ public class AuthenticateResponse {
         public void setActor(ActorModel actor) {
             this.actor = actor;
         }
+
+        @Override
+        public String toString() {
+            return "Data{" +
+                    "status='" + status + '\'' +
+                    ", actor=" + actor +
+                    '}';
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "AuthenticateResponse{" +
+                "status='" + status + '\'' +
+                ", statusCode=" + statusCode +
+                ", service='" + service + '\'' +
+                ", data=" + data +
+                '}';
     }
 }

@@ -36,5 +36,14 @@ public class AuthenticationData {
     public void setRole(String role) {
         this.role = role;
     }
+
+    @Override
+    public String toString() {
+        return "AuthenticationData{" +
+                "uin='" + uin + '\'' +
+                ", fingerprint='" + fingerprint + '\'' +
+                ", role='" + role + '\'' +
+                '}';
+    }
 }
 

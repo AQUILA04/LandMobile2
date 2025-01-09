@@ -1,6 +1,7 @@
 package com.lesadrax.registrationclient.ui;
 
 import android.Manifest;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -63,33 +64,37 @@ public class LoginActivity extends AppCompatActivity {
 
 
     public void sendRequest(String username, String password){
-
+        ProgressDialog progressDialog = new ProgressDialog(LoginActivity.this);
+        progressDialog.setMessage("Connexion en cours... ");
         LoginRequest request = new LoginRequest(username, password);
 
         // Appel de l'API
         ApiService apiService = RetrofitClientSimple.getClient().create(ApiService.class);
         Call<LoginResponse> call = apiService.login(request);
-
+        progressDialog.show();
         call.enqueue(new Callback<LoginResponse>() {
             @Override
             public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     // Succès
+                    runOnUiThread(progressDialog::dismiss);
                     LoginResponse loginResponse = response.body();
                     Log.d("*******Token", "=======> "+loginResponse.getAccessToken());
-                    Toast.makeText(LoginActivity.this, "Token: " + loginResponse.getAccessToken(), Toast.LENGTH_SHORT).show();
+                    //Toast.makeText(LoginActivity.this, "Token: " + loginResponse.getAccessToken(), Toast.LENGTH_SHORT).show();
                     SessionManager sessionManager = new SessionManager(LoginActivity.this);
                     sessionManager.saveAccessToken(loginResponse.getAccessToken());
                     startActivity(new Intent(LoginActivity.this, MainActivity.class));
                     finish();
                 } else {
                     // Erreur
-                    Toast.makeText(LoginActivity.this, "Erreur: " + response.code(), Toast.LENGTH_SHORT).show();
+                    runOnUiThread(progressDialog::dismiss);
+                    Toast.makeText(LoginActivity.this, "Identifants incorrects", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<LoginResponse> call, Throwable t) {
+                runOnUiThread(progressDialog::dismiss);
                 // Échec de la requête
                 Toast.makeText(LoginActivity.this, "Échec: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 Log.e("API_ERROR", t.getMessage(), t);

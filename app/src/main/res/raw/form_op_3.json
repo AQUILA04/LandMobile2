@@ -124,7 +124,7 @@
     "description": "Prendre une photo de la fiche de témoignage si le type de pièce ou élément de preuve est une déclaration verbale."
   },
   {
-    "name": "typeRestrictionDroit",
+    "name": "rightRestrictionType",
     "type": "spinner",
     "label": "Type de restriction de droit",
     "options": [
@@ -142,7 +142,7 @@
     ]
   },
   {
-    "name": "utilisationActuelleImmeuble",
+    "name": "currentlyUseFor",
     "type": "spinner",
     "label": "Utilisation actuelle de l’immeuble",
     "extras": ["semi-automatique"],
@@ -155,7 +155,7 @@
     ]
   },
   {
-    "name": "typeMiseEnValeurAgricole",
+    "name": "agriculturalDevelopmentType",
     "type": "spinner",
     "label": "Type de mise en valeur agricole",
     "options": [
@@ -177,7 +177,7 @@
     ]
   },
   {
-    "name": "pointAttention",
+    "name": "pointOfAttention",
     "type": "text",
     "lines": 10,
     "maxLines": 20,

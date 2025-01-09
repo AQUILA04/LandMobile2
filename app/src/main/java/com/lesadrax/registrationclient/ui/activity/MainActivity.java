@@ -13,17 +13,12 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.MenuItem;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
-import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.navigation.NavigationView;
 import com.idemia.mtops.android.devicemanagermtops.DeviceManagerMtops;
@@ -35,6 +30,7 @@ import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
 import com.lesadrax.registrationclient.MultiprotectReceiverCallbackImpl;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.databinding.ActivityMainBinding;
+import com.lesadrax.registrationclient.ui.LoginActivity;
 import com.lesadrax.registrationclient.ui.fragment.ConflitsFragment;
 import com.lesadrax.registrationclient.ui.fragment.HomeFragment;
 import com.lesadrax.registrationclient.ui.fragment.OperationsFragment;
@@ -51,8 +47,6 @@ import java.util.List;
 
 import morpho.morphoKit.api.MorphoKitConfig;
 import morpho.morphoKit.api.MorphoKitException;
-
-import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
@@ -232,7 +226,17 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             replace_fragment(new ConflitsFragment());
         } else if (id == R.id.nav_sync){
             startActivity(new Intent(this, SyncActivity.class));
-        } else {
+        }else if(id == R.id.nav_disconnect) {
+            startActivity(new Intent(MainActivity.this, LoginActivity.class));
+            finishAffinity();
+        }
+        else if(id == R.id.nv_validateted_actor){
+            startActivity(new Intent(MainActivity.this, ActorListActivity.class));
+        }
+        else if(id == R.id.nav_pending){
+            startActivity(new Intent(MainActivity.this, PendingActivity.class));
+        }
+        else {
             replace_fragment(new HomeFragment());
         }
 

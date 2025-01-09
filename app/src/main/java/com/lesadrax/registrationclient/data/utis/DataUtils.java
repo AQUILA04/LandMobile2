@@ -150,31 +150,31 @@ public class DataUtils {
                         json.addProperty(key, (String) value.getRemoteValue());
                     }
                 }
-                if (key.equals("identificationDocNumber")
-                        || key.equals("identificationDocType") || key.equals("otherIdentificationDocType")
-                        || key.equals("identificationDocPhotoContentType")){
-                    if (value.getRemoteValue() instanceof String) {
-                        docData.addProperty(key, (String) value.getRemoteValue());
-                    }
-                }
-
-                if(key.equals("identificationDocPhoto") && value.getRemoteValue() instanceof String){
-                    docData.addProperty("identificationDocPhoto", FileUtils.convertFileToBase64WithPrefix((String)value.getRemoteValue()));
+                if(key.equals("mandatePhoto") && value.getRemoteValue() instanceof String){
+                    json.addProperty("mandatePhoto", FileUtils.convertFileToBase64WithPrefix((String)value.getRemoteValue()));
                 }
             }
 
             data.add("informalGroup", json);
         }
 
-        if (role instanceof String)
-            data.addProperty("role", (String) role);
+        if (role instanceof String){
+            if(RoleEnum.RoleType.PHYSICAL_PERSON2.name().equals(roleType)){
+                data.addProperty("type", "PHYSICAL_PERSON");
+            }
+            else{
+                data.addProperty("type", (String) roleType);
+            }
+           ;
+        }
         if (roleType instanceof String)
-            data.addProperty("type", (String) roleType);
+            data.addProperty("role", (String) role);
 
         data.add("fingerprintStores", fingerData(form));
 
         data.addProperty("synchroBatchNumber", synchroBatchNumber);
         data.addProperty("synchroPacketNumber", UUID.randomUUID().toString());
+
 
         return data;
     }
@@ -190,9 +190,9 @@ public class DataUtils {
         finger1.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerFirstName"));
         finger1.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerFirstImage")));
         finger2.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerSecondName"));
-        finger2.addProperty("fingerprintImage", FormDataUtils.getFormValueDisplay(form, "fingerSecondImage"));
+        finger2.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerSecondImage")));
         finger3.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerThirdName"));
-        finger3.addProperty("fingerprintImage", FormDataUtils.getFormValueDisplay(form, "fingerThirdImage"));
+        finger3.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerThirdImage")));
 
 
         // TODO Convert to bitmap

@@ -13,6 +13,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -31,6 +32,8 @@ import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.data.model.ActorModel;
 import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
 import com.lesadrax.registrationclient.data.model.AuthenticationData;
+import com.lesadrax.registrationclient.data.model.Role;
+import com.lesadrax.registrationclient.data.model.RoleEnum;
 import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
@@ -50,11 +53,13 @@ import com.lesadrax.registrationclient.ui.adapter.SquareAdapter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -62,7 +67,7 @@ import retrofit2.Response;
 
 public class SignatureActivity extends AppCompatActivity  implements RolesAdapter.OnRoleDeleteListener{
 
-    ArrayList<String> roles;
+    ArrayList<Role> roles;
     ArrayList<String> fingerNames;
     RolesAdapter rolesAdapter;
     private FormCheckListBinding b;
@@ -74,8 +79,12 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     Map<String, FormValue> data;
     SquareAdapter adapter;
     List<Integer> items;
+    ProgressDialog progressDialog;
     private static PowerManager.WakeLock wakeLock = null;
+    ArrayList<Role> choosenLimits;
     String path  ="";
+
+    ArrayAdapter<String> roleAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -96,9 +105,13 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         }
         roles = new ArrayList<>();
         fingerNames = new ArrayList<>();
+        choosenLimits = new ArrayList<>();
         //
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         fingerManager = new FingerManager(this);
+        b.back.setOnClickListener(v->{
+            onBackPressed();
+        });
         //
         //wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DoNotSleep");
 
@@ -118,16 +131,20 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         fingerManager = new FingerManager(this);
         //
         //
-        roles.add("Maire/représentant");
-        roles.add("Chef traditionnel / Coutumier");
-        roles.add("Notable du lieu");
-        roles.add("Géomètre de la mairie");
-        roles.add("Propriétaire/ Mandataire");
-        roles.add("Limitrophe Nord");
-        roles.add("Limitrophe Sud");
-        roles.add("Limitrophe Est");
-        roles.add("Limitrophe Ouest");
-        roles.add("Tiers Intéressé");
+        roles.add(new Role("Maire/représentant", "MAYOR"));
+        roles.add(new Role("Chef traditionnel / Coutumier", "TRADITIONAL_CHIEF"));
+        roles.add(new Role("Notable du lieu", "NOTABLE"));
+        roles.add(new Role("Géomètre de la mairie", "SURVEYOR"));
+        roles.add(new Role("Propriétaire/ Mandataire", "OWNER_OR_REPRESENTATIVE"));
+        roles.add(new Role("Topographe", "TOPOGRAPHER"));
+        roles.add(new Role("Géomètre Socio foncier", "SOCIAL_LAND_AGENT"));
+        roles.add(new Role("Tiers Intéressé", "TIERS"));
+        roles.add(new Role("Limitrophe Nord", "NORTH"));
+        roles.add(new Role("Limitrophe Sud", "SOUTH"));
+        roles.add(new Role("Limitrophe Est", "EAST"));
+        roles.add(new Role("Limitrophe Ouest", "WEST"));
+
+
         //
         GridLayoutManager layoutManager = new GridLayoutManager(this, 3);
         b.actorsValidate.setLayoutManager(layoutManager);
@@ -156,7 +173,9 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         fingerNames.add("Annulaire Droit");
         fingerNames.add("Auriculaire Droit");
         //
-        ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles);
+        roleAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles.stream()
+                .map(Role::getName)
+                .collect(Collectors.toList()));
         ArrayAdapter<String> fingerAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, fingerNames);
         b.roleList.setAdapter(roleAdapter);
         validated = new Boolean[10];
@@ -195,7 +214,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         });
 
         b.scan.setOnClickListener(v->{
-            if(b.roleList.getText().toString().trim().isEmpty() || b.uin.getText().toString().trim().isEmpty() || b.handList.getText().toString().trim().isEmpty()){
+            if(b.roleList.getText().toString().trim().isEmpty() /*|| b.uin.getText().toString().trim().isEmpty() || b.handList.getText().toString().trim().isEmpty()*/){
                 Toast.makeText(this, "Le Rôle et le NIU sont obligatoires", Toast.LENGTH_SHORT);
             }
             else{
@@ -223,10 +242,9 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         });
 
         b.validate.setOnClickListener(v->{
-            if(pos >= 0){
-
-                ProgressDialog progressDialog = new ProgressDialog(this);
-                progressDialog.setMessage("Chargement en cours...");
+            if(pos >= 0 && !path.isEmpty()){
+                progressDialog = new ProgressDialog(this);
+                progressDialog.setMessage("Authentification...");
                 progressDialog.setCancelable(false); // Ne pas pouvoir l'annuler
                 progressDialog.show();
                 authenticate(b.uin.getText().toString().trim(), FileUtils.convertFileToBase64WithPrefix(path), b.roleList.getText().toString().trim());
@@ -238,33 +256,48 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                 // Simulation d'une tâche de 10 secondes
 
             }
+            else {
+                Toast.makeText(this, "Le scan est obligatoire pour l'authentification", Toast.LENGTH_SHORT).show();
+            }
 
         });
     }
 
 
-    private void showPopup(String name, String firstname, String niu) {
+    private void showPopup(String name, String firstname, String niu, String  enterpriseName) {
         // Construire le layout personnalisé
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(50, 50, 50, 50);
 
         // TextView pour le Nom
-        MaterialTextView nomTextView = new MaterialTextView(this);
-        nomTextView.setText("Nom: "+name);
-        nomTextView.setTextSize(18);
-        layout.addView(nomTextView);
-
+        if(name != null){
+            MaterialTextView nomTextView = new MaterialTextView(this);
+            nomTextView.setText("Nom: "+name);
+            nomTextView.setTextSize(18);
+            layout.addView(nomTextView);
+        }
         // TextView pour le Prénom
-        MaterialTextView prenomTextView = new MaterialTextView(this);
-        prenomTextView.setText("Prénom: "+firstname);
-        prenomTextView.setTextSize(18);
-        layout.addView(prenomTextView);
+        if(firstname != null){
+            MaterialTextView prenomTextView = new MaterialTextView(this);
+            prenomTextView.setText("Prénom: "+firstname);
+            prenomTextView.setTextSize(18);
+            layout.addView(prenomTextView);
+        }
 
-        MaterialTextView uin = new MaterialTextView(this);
-        uin.setText("NIU: "+niu);
-        uin.setTextSize(18);
-        layout.addView(uin);
+        if(niu != null){
+            MaterialTextView uin = new MaterialTextView(this);
+            uin.setText("NIU: "+niu);
+            uin.setTextSize(18);
+            layout.addView(uin);
+        }
+
+        if(enterpriseName != null){
+            MaterialTextView entreprise = new MaterialTextView(this);
+            entreprise.setText("Nom: "+enterpriseName);
+            entreprise.setTextSize(18);
+            layout.addView(entreprise);
+        }
 
         // Bouton OK
         Button okButton = new Button(this);
@@ -338,7 +371,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     @Override
     public void onDeleteRole(int position) {
         // Supprimer l'élément de la liste
-        roles.remove(position);
+        roles.remove(12 + position );
 
         // Notifier l'adaptateur de la suppression
         rolesAdapter.notifyItemRemoved(position);
@@ -346,7 +379,8 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         roles.size();
         items.remove(roles.size());
         validateActors.remove(position);
-        adapter.notifyDataSetChanged();
+        adapter.notifyItemRemoved(position);
+        roleAdapter.notifyDataSetChanged();
     }
 
     private void showAddRolePopup() {
@@ -356,13 +390,47 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         // Initialisation des composants du popup
         ImageView ivClose = popupView.findViewById(R.id.iv_close);
         RecyclerView rvRoles = popupView.findViewById(R.id.rv_roles);
-        EditText etNewRole = popupView.findViewById(R.id.et_new_role);
+        AutoCompleteTextView etNewRole = popupView.findViewById(R.id.role_list);
         Button btnSaveRole = popupView.findViewById(R.id.btn_save_role);
 
+        ArrayList<Role> limits = new ArrayList<>();
+        limits.add(new Role("Limitrophe Nord", "NORTH"));
+        limits.add(new Role("Limitrophe Sud", "SOUTH"));
+        limits.add(new Role("Limitrophe Est", "EAST"));
+        limits.add(new Role("Limitrophe Ouest", "WEST"));
+        limits.add(new Role("Limitrophe Nord Est", "NORTH_EAST"));
+        limits.add(new Role("Limitrophe Nord Ouest", "NORTH_WEST"));
+        limits.add(new Role("Limitrophe Sud Ouest", "SOUTH_WEST"));
+        limits.add(new Role("Limitrophe Sud Est", "SOUTH_EAST"));
+        limits.add(new Role("Limitrophe Nord Nord Est", "NORTH_NORTH_EAST"));
+        limits.add(new Role("Limitrophe Nord Nord Ouest", "NORTH_NORTH_WEST"));
+        limits.add(new Role("Limitrophe Ouest Nord Ouest", "WEST_NORTH_WEST"));
+        limits.add(new Role("Limitrophe Ouest Nord Ouest", "WEST_NORTH_WEST"));
+        limits.add(new Role("Limitrophe Est Nord Est", "EAST_NORTH_EAST"));
+        limits.add(new Role("Limitrophe Sud Sud Est", "SOUTH_SOUTH_EAST"));
+        limits.add(new Role("Limitrophe Sud Sud Ouest", "SOUTH_SOUTH_WEST"));
+        limits.add(new Role("Limitrophe Ouest Sud Ouest", "WEST_SOUTH_WEST"));
+        limits.add(new Role("Limitrophe Est Sud Est", "EAST_SOUTH_EAST"));
+
         // Configuration de la RecyclerView
-        rolesAdapter = new RolesAdapter(roles, this);
+        ArrayAdapter<String> limitAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, limits.stream()
+                .map(Role::getName)
+                .collect(Collectors.toList()));
+        etNewRole.setAdapter(limitAdapter);
+
+        etNewRole.setOnItemClickListener((parent, view, position, id) -> {
+            if(!choosenLimits.contains(limits.get(position))){
+                choosenLimits.add(limits.get(position));
+            }
+            else{
+                Toast.makeText(SignatureActivity.this, "Ce limitrophe existe déjà", Toast.LENGTH_LONG).show();
+            }
+        });
+
+        rolesAdapter = new RolesAdapter(choosenLimits, this);
         rvRoles.setLayoutManager(new LinearLayoutManager(this));
         rvRoles.setAdapter(rolesAdapter);
+        rolesAdapter.notifyDataSetChanged();
 
         // Création et affichage du PopupWindow
         final PopupWindow popupWindow = new PopupWindow(popupView,
@@ -378,34 +446,43 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         btnSaveRole.setOnClickListener(v -> {
             String newRole = etNewRole.getText().toString().trim();
             if (!newRole.isEmpty()) {
-                roles.add(newRole);
+                roles.addAll(choosenLimits);
+                roleAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles.stream()
+                        .map(Role::getName)
+                        .collect(Collectors.toList()));
+                b.roleList.setAdapter(roleAdapter);
                 rolesAdapter.notifyDataSetChanged();
-                etNewRole.setText("");
                 items.add(roles.size());
                 adapter.notifyDataSetChanged();
-                Toast.makeText(this, "Rôle ajouté avec succès!", Toast.LENGTH_SHORT).show();
+                roleAdapter.notifyDataSetChanged();
+                //Toast.makeText(this, "Rôle ajouté avec succès!", Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Veuillez entrer un rôle.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Veuillez choisir une limitrophe", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
 
     public void authenticate(String uin, String fingerprint, String role) {
-        AuthenticationData authenticationData = new AuthenticationData(uin, fingerprint, role);
+        AuthenticationData authenticationData = new AuthenticationData(uin, fingerprint, null);
 
         // Initialiser Retrofit et créer l'instance de l'API
         ApiService apiService = RetrofitClient.getClient(new SessionManager(SignatureActivity.this).getAccessToken()).create(ApiService.class);
 
         // Envoyer la requête
-
+        Log.d("*****Authenticate", "=======> "+authenticationData.toString());
         Call<AuthenticateResponse> call = apiService.authenticate(authenticationData);
+
+
+
         call.enqueue(new Callback<AuthenticateResponse>() {
             @Override
             public void onResponse(Call<AuthenticateResponse> call, Response<AuthenticateResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     // Récupérer l'objet AuthenticateResponse
-                    AuthenticateResponse authenticateResponse = response.body();
+                    runOnUiThread(() -> progressDialog.dismiss());
+                   AuthenticateResponse authenticateResponse = response.body();
+                    Log.d("******Success", "=====> "+response.body().toString());
 
                     // Extraire les données
                     String status = authenticateResponse.getStatus();
@@ -416,8 +493,8 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                         String result = authenticateResponse.getData().getStatus();
                         ActorModel actor = authenticateResponse.getData().getActor();
 
-                        if(!result.equals("MATCH")) {
-                            Toast.makeText(SignatureActivity.this, "Les données envoyées ne correspondent pas à un acteur." + response.code(), Toast.LENGTH_SHORT).show();
+                        if(result != null && !result.equals("MATCH")) {
+                            Toast.makeText(SignatureActivity.this, "Les données envoyées ne correspondent pas à un acteur." , Toast.LENGTH_SHORT).show();
                             return;
                         }
                         // Afficher les détails dans les logs
@@ -432,26 +509,34 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                             Log.d("AUTH_SUCCESS", "Actor Type: " + actor.getType());
 
                             runOnUiThread(() -> {
-                                showPopup(actor.getLastname(), actor.getFirstname(), actor.getUin());
+                                showPopup(actor.getLastname(), actor.getFirstname(), actor.getUin(), actor.getName());
                                 adapter.updatePosition(pos);
                                 validateActors.set(pos, true);
                             });
-                        }
+
                     } else {
-                        Log.e("AUTH_ERROR", "Data is null in the response.");
+                        runOnUiThread(() -> {
+                            progressDialog.dismiss();
+                            Toast.makeText(SignatureActivity.this, "Acteur non disponible", Toast.LENGTH_SHORT).show();
+                        });
+                        Log.e("****AUTH_ERROR", "Data is null in the response.");
                     }
                 } else {
-                    Toast.makeText(SignatureActivity.this, "Erreur : " + response.code(), Toast.LENGTH_SHORT).show();
-                    Log.e("AUTH_ERROR", "Code: " + response.code() + ", Message: " + response.message());
+                        runOnUiThread(() -> progressDialog.dismiss());
+                        Toast.makeText(SignatureActivity.this, "Erreur : " + response.code(), Toast.LENGTH_SHORT).show();
+                        Log.e("****AUTH_ERROR", "Code: " + response.code() + ", Message: " + response.message());
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<AuthenticateResponse> call, Throwable t) {
+                runOnUiThread(() -> progressDialog.dismiss());
                 Toast.makeText(SignatureActivity.this, "Échec de connexion : " + t.getMessage(), Toast.LENGTH_SHORT).show();
-                Log.e("AUTH_FAILURE", t.getMessage(), t);
+                Log.e("******AUTH_FAILURE", t.getMessage(), t);
             }
         });
+
     }
 
 

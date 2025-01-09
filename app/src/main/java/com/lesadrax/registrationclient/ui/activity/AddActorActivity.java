@@ -166,7 +166,7 @@ public class AddActorActivity extends AppCompatActivity {
                 a.setTag(actor.getTag());
             }
             else{
-                String nui = "LAND-"+System.currentTimeMillis();
+                String nui = "NIT-"+System.currentTimeMillis();
                 a.setTag(nui);
                 data.put("nui", new FormValue(nui,nui,nui, "string"));
             }

@@ -10,12 +10,13 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.Role;
 
 import java.util.ArrayList;
 
 public class RolesAdapter extends RecyclerView.Adapter<RolesAdapter.RoleViewHolder> {
 
-    private ArrayList<String> roles;
+    private ArrayList<Role> roles;
     private OnRoleDeleteListener onRoleDeleteListener;
 
     // Interface pour notifier l'activité
@@ -23,7 +24,7 @@ public class RolesAdapter extends RecyclerView.Adapter<RolesAdapter.RoleViewHold
         void onDeleteRole(int position);
     }
 
-    public RolesAdapter(ArrayList<String> roles, OnRoleDeleteListener onRoleDeleteListener) {
+    public RolesAdapter(ArrayList<Role> roles, OnRoleDeleteListener onRoleDeleteListener) {
         this.roles = roles;
         this.onRoleDeleteListener = onRoleDeleteListener;
     }
@@ -37,7 +38,7 @@ public class RolesAdapter extends RecyclerView.Adapter<RolesAdapter.RoleViewHold
 
     @Override
     public void onBindViewHolder(@NonNull RoleViewHolder holder, int position) {
-        holder.tvText.setText(roles.get(position));
+        holder.tvText.setText(roles.get(position).getName());
         holder.ivDelete.setOnClickListener(v -> {
             if (onRoleDeleteListener != null) {
                 onRoleDeleteListener.onDeleteRole(position); // Appelle l'activité

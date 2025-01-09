@@ -125,7 +125,7 @@ public class FingerActivity extends AppCompatActivity {
 
             if(isUpdate) {
                 AsyncTask.execute(() -> {
-
+                    actor.setMessage("");
                     MyApp.getDatabase().actorDao().updateActor(actor);
                     runOnUiThread(()->Toast.makeText(this, "Mise à jour effectuée", Toast.LENGTH_LONG).show());
                 });
@@ -136,9 +136,9 @@ public class FingerActivity extends AppCompatActivity {
                     runOnUiThread(() -> Toast.makeText(FingerActivity.this, "Enregistrement effectué", Toast.LENGTH_LONG).show());
                 });
             }
-            startActivity(new Intent(this, MainActivity.class));
+            //startActivity(new Intent(this, MainActivity.class));
             startActivity(new Intent(this, ActorsActivity.class));
-            finish();
+            finishAffinity();
         });
 
         manageScanButton();

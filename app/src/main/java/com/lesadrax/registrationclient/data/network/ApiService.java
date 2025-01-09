@@ -1,18 +1,25 @@
 package com.lesadrax.registrationclient.data.network;
 
+import com.lesadrax.registrationclient.data.model.ActorListModel;
 import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
 import com.lesadrax.registrationclient.data.model.AuthenticationData;
 import com.lesadrax.registrationclient.data.model.LoginRequest;
 import com.lesadrax.registrationclient.data.model.LoginResponse;
+import com.lesadrax.registrationclient.data.model.PagedResponse;
 import com.lesadrax.registrationclient.data.model.SynchroData;
+import com.lesadrax.registrationclient.data.model.SynchroResponse;
 import com.lesadrax.registrationclient.data.model.UserEntity;
+
+import java.util.LinkedHashMap;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 public interface ApiService {
     @POST("api/auth/signin")
@@ -22,15 +29,29 @@ public interface ApiService {
     Call<AuthenticateResponse> authenticate(@Body AuthenticationData authenticationData);
 
     @POST("lang-reg/api/v1/synchro-histories/init-synchro") // Remplacez par le chemin correct de votre API
-    Call<SynchroData> sendSynchroData(@Body SynchroData synchroData);
+    Call<SynchroResponse> sendSynchroData(
+            @Body SynchroData synchroData // L'objet envoyé en paramètre
+    );
 
     @PATCH("lang-reg/api/v1/synchro-histories/finish-synchro/{batch-number}")
-    Call<SynchroData> finishSynchro(
+    Call<SynchroResponse> finishSynchro(
             @Path("batch-number") String batchNumber // Paramètre dans l'URL
     );
 
     @POST("lang-reg/api/v1/actors")
     Call<Void> createActor(
             @Body Object actorJson // JSON à envoyer dans le corps
+    );
+
+    @GET("lang-reg/api/v1/actors/by-status?status=ACTOR")
+    Call<PagedResponse<ActorListModel>> getActors(
+            @Query("page") int page,         // Numéro de la page
+            @Query("size") int size          // Taille de la page
+    );
+
+    @GET("lang-reg/api/v1/actors/by-status?status=PENDING")
+    Call<PagedResponse<ActorListModel>> getPendingActors(
+            @Query("page") int page,         // Numéro de la page
+            @Query("size") int size          // Taille de la page
     );
 }

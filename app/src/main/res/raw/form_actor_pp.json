@@ -328,6 +328,14 @@
   {
     "name": "witness",
     "type": "picker",
-    "label": "Numéro d'Identification Unique (NIU) du témoin"
+    "label": "Numéro d'Identification Unique (NIU) du témoin",
+    "visibilityCondition": {
+      "ref": "hasIDDoc",
+      "event": "selected",
+      "defaultVisible": false,
+      "elements": [
+        0
+      ]
+    }
   }
 ]

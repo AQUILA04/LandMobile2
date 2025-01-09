@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +18,8 @@ import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import cn.pedant.SweetAlert.SweetAlertDialog;
 
 public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder> {
 
@@ -59,6 +62,20 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
             intent.putExtra("ACTOR", d);
             context.startActivity(intent);
         });
+
+        if(d.getMessage() != null && !d.getMessage().isEmpty()){
+            holder.errorIcon.setVisibility(View.VISIBLE);
+            holder.messageIcon.setVisibility(View.VISIBLE);
+
+            holder.messageIcon.setOnClickListener(v->{
+                SweetAlertDialog infoDialog = new SweetAlertDialog(context, SweetAlertDialog.NORMAL_TYPE);
+                infoDialog.setTitleText("Information")
+                        .setContentText(d.getMessage())
+                        .setConfirmText("OK")
+                        .setConfirmClickListener(SweetAlertDialog::dismissWithAnimation)
+                        .show();
+            });
+        }
         if (!selectable) {
             holder.container.setOnClickListener(v -> {
                 Log.d("*****FV", "======> " + d.getFormValues().toString());
@@ -100,12 +117,16 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
     public static class MyViewHolder extends RecyclerView.ViewHolder {
         private View container, check;
         private TextView header, name;
+        private ImageView errorIcon, messageIcon;
         private MyViewHolder(@NonNull View itemView) {
             super(itemView);
             container = itemView.findViewById(R.id.container);
             header = itemView.findViewById(R.id.header);
             name = itemView.findViewById(R.id.name);
             check = itemView.findViewById(R.id.check);
+            errorIcon = itemView.findViewById(R.id.error_icon);
+            messageIcon = itemView.findViewById(R.id.message_icon);
+
         }
     }
 

@@ -22,7 +22,7 @@ public interface ActorDao {
     @Delete
     int deleteActor(Actor actor);
 
-    @Query("SELECT * FROM actors")
+    @Query("SELECT * FROM actors WHERE synced == 0")
     List<Actor> getAllActors();
 
     @Query("SELECT * FROM actors WHERE person == 1")

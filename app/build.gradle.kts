@@ -55,6 +55,7 @@ dependencies {
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson.converter)
+    implementation(libs.sweetAlert)
 
     implementation(libs.glide)
     annotationProcessor(libs.compiler)

@@ -21,6 +21,8 @@ public class Actor implements Serializable {
     private String name;
     private boolean person;
     private boolean synced;
+    private String message;
+    private String deleted;
 
     @Ignore
     private boolean selected;
@@ -84,6 +86,22 @@ public class Actor implements Serializable {
 
     public void setSelected(boolean selected) {
         this.selected = selected;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public String getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(String deleted) {
+        this.deleted = deleted;
     }
 
     public Map<String, FormValue> getFormValues() {

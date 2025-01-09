@@ -1,6 +1,5 @@
 package com.lesadrax.registrationclient.data.model;
 
-import com.google.gson.annotations.SerializedName;
 
 public class SynchroData {
     private int synchroCandidateCount;
@@ -21,40 +20,13 @@ public class SynchroData {
 
     private String packetsNumber;
 
-    private String initDate;
-
-    private String firstPacketDate;
-
     private boolean isFinished;
 
     private String operatorAgent;
 
     private String synchroStatus;
 
-    private String lastPacketDate;
-
     // Ajoutez des getters et setters pour tous les champs
-    public SynchroData(int synchroCandidateCount, int totalOfflineCount, String batchNumber,
-                       int totalReceivedCount, int successPacketCount, int failedPacketCount,
-                       int duplicatedPacketCount, int pendingPacketCount, String packetsNumber,
-                       String initDate, String firstPacketDate, boolean isFinished,
-                       String operatorAgent, String synchroStatus, String lastPacketDate) {
-        this.synchroCandidateCount = synchroCandidateCount;
-        this.totalOfflineCount = totalOfflineCount;
-        this.batchNumber = batchNumber;
-        this.totalReceivedCount = totalReceivedCount;
-        this.successPacketCount = successPacketCount;
-        this.failedPacketCount = failedPacketCount;
-        this.duplicatedPacketCount = duplicatedPacketCount;
-        this.pendingPacketCount = pendingPacketCount;
-        this.packetsNumber = packetsNumber;
-        this.initDate = initDate;
-        this.firstPacketDate = firstPacketDate;
-        this.isFinished = isFinished;
-        this.operatorAgent = operatorAgent;
-        this.synchroStatus = synchroStatus;
-        this.lastPacketDate = lastPacketDate;
-    }
 
     public SynchroData(int synchroCandidateCount, int totalOfflineCount) {
         this.synchroCandidateCount = synchroCandidateCount;
@@ -136,22 +108,6 @@ public class SynchroData {
         this.packetsNumber = packetsNumber;
     }
 
-    public String getInitDate() {
-        return initDate;
-    }
-
-    public void setInitDate(String initDate) {
-        this.initDate = initDate;
-    }
-
-    public String getFirstPacketDate() {
-        return firstPacketDate;
-    }
-
-    public void setFirstPacketDate(String firstPacketDate) {
-        this.firstPacketDate = firstPacketDate;
-    }
-
     public boolean isFinished() {
         return isFinished;
     }
@@ -176,13 +132,6 @@ public class SynchroData {
         this.synchroStatus = synchroStatus;
     }
 
-    public String getLastPacketDate() {
-        return lastPacketDate;
-    }
-
-    public void setLastPacketDate(String lastPacketDate) {
-        this.lastPacketDate = lastPacketDate;
-    }
 
     @Override
     public String toString() {
@@ -196,12 +145,9 @@ public class SynchroData {
                 ", duplicatedPacketCount=" + duplicatedPacketCount +
                 ", pendingPacketCount=" + pendingPacketCount +
                 ", packetsNumber='" + packetsNumber + '\'' +
-                ", initDate='" + initDate + '\'' +
-                ", firstPacketDate='" + firstPacketDate + '\'' +
                 ", isFinished=" + isFinished +
                 ", operatorAgent='" + operatorAgent + '\'' +
                 ", synchroStatus='" + synchroStatus + '\'' +
-                ", lastPacketDate='" + lastPacketDate + '\'' +
                 '}';
     }
 }
