@@ -29,6 +29,7 @@
             app:tint="@color/black" />
 
         <TextView
+            android:id="@+id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
@@ -114,14 +115,33 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-<!--    <TextView-->
-<!--        android:id="@+id/btn"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:text="Valider"-->
-<!--        android:layout_marginHorizontal="20dp"-->
-<!--        android:layout_marginBottom="20dp"-->
-<!--        style="@style/button_style_1"-->
-<!--        app:layout_constraintBottom_toBottomOf="parent"/>-->
+    <!--    <TextView-->
+    <!--        android:id="@+id/btn"-->
+    <!--        android:layout_width="match_parent"-->
+    <!--        android:layout_height="wrap_content"-->
+    <!--        android:text="Valider"-->
+    <!--        android:layout_marginHorizontal="20dp"-->
+    <!--        android:layout_marginBottom="20dp"-->
+    <!--        style="@style/button_style_1"-->
+    <!--        app:layout_constraintBottom_toBottomOf="parent"/>-->
+
+    <LinearLayout
+        android:id="@+id/progress_pan"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="50dp"
+        android:visibility="gone"
+        android:background="@color/bg"
+        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <ProgressBar
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"/>
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

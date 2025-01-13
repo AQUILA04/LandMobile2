@@ -9,6 +9,7 @@ import com.lesadrax.registrationclient.from.model.FormValue;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Type;
+import java.security.cert.PKIXRevocationChecker;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -60,4 +61,5 @@ public class FormFieldParser {
 
         return result;
     }
+
 }

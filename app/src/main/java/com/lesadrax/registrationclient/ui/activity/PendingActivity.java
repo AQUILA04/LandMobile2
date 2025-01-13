@@ -44,6 +44,10 @@ public class PendingActivity extends AppCompatActivity {
         // Charger la première page
         loadActors(currentPage);
 
+        b.back.setOnClickListener(v->{
+            onBackPressed();
+        });
+
         // Ajouter un OnScrollListener pour charger plus de données au défilement
         b.rvMembers.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override

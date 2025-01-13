@@ -2,6 +2,7 @@ package com.lesadrax.registrationclient.from.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Base64;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 
@@ -39,9 +40,26 @@ public class ImagePreviewActivity extends AppCompatActivity {
             Glide.with(this)
                     .load(imagePath)
                     .into(imagePreview);
+
+            if (isUriPath(imagePath)){
+                Glide.with(this)
+                        .load(imagePath)
+                        .into(imagePreview);
+            } else {
+                byte[] decodedString = Base64.decode(imagePath, Base64.DEFAULT);
+                Glide.with(this)
+                        .load(decodedString)
+                        .into(imagePreview);
+            }
         }
 
         // Set close button listener
         closeButton.setOnClickListener(v -> finish());
+    }
+
+    public static boolean isUriPath(String str) {
+        // Check if it starts with common URI schemes
+        return str.endsWith(".JPEG") || str.endsWith(".jpg")
+                || str.endsWith(".PNG") || str.endsWith(".png");
     }
 }

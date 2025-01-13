@@ -19,6 +19,13 @@ public class FormValue implements Serializable {
         this.parseType = parseType;
     }
 
+    public FormValue(Object value, String display, Object remoteValue) {
+        this.value = value;
+        this.display = display;
+        this.remoteValue = remoteValue;
+        this.parseType = "string";
+    }
+
     public FormValue(Object value, String display, Object remoteValue, boolean otherValue, String parseType) {
         this.value = value;
         this.display = display;

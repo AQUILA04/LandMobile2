@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
@@ -180,9 +181,16 @@ public class MyFileField extends FrameLayout {
             pickerPan.setVisibility(GONE);
 
             if (getActivity() != null && !getActivity().isDestroyed()) {
-                Glide.with(getContext())
-                        .load(path)
-                        .into(previewImage);
+                if (isUriPath(path)){
+                    Glide.with(getContext())
+                            .load(path)
+                            .into(previewImage);
+                } else {
+                    byte[] decodedString = Base64.decode(path, Base64.DEFAULT);
+                    Glide.with(getContext())
+                            .load(decodedString)
+                            .into(previewImage);
+                }
             }
         }
 
@@ -194,6 +202,11 @@ public class MyFileField extends FrameLayout {
         return path;
     }
 
+    public static boolean isUriPath(String str) {
+        // Check if it starts with common URI schemes
+        return str.endsWith(".JPEG") || str.endsWith(".jpg")
+                || str.endsWith(".PNG") || str.endsWith(".png");
+    }
 
 //    public TextInputLayout getHintTv() {
 //        return hintTv;

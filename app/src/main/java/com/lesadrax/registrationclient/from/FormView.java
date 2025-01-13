@@ -474,15 +474,6 @@ public class FormView extends LinearLayout {
                         }
                     }
 
-//                    View linkView = findViewWithTag(f.getLinkName());
-//
-//                    if (linkView != null){
-//                        if (linkView.getVisibility() == VISIBLE) {
-//                            met = (MyEditText) linkView;
-//                            val = met.getEditText().getText().toString().trim();
-//                        }
-//                    }
-
                     formData.put(f.getName(), new FormValue(
                             valueID,
                             valueText,

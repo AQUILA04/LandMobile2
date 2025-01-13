@@ -1,6 +1,7 @@
 package com.lesadrax.registrationclient.ui.adapter;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.ActorListModel;
 import com.lesadrax.registrationclient.data.model.Role;
+import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +39,10 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
         this.type = type;
         this.context = context;
         this.actorList = actors;
+    }
+
+    public ActorListAdapter(Context context) {
+        this.context = context;
     }
 
     public ActorListAdapter() {
@@ -65,6 +71,13 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
         }
 
         holder.subtitle.setText(Role.getRoleNameByCode(actor.getRole()));
+
+        holder.container.setOnClickListener(v -> {
+
+            Intent intent = new Intent(context, AddActorActivity.class);
+            intent.putExtra("ID", actor.getId());
+            context.startActivity(intent);
+        });
     }
 
     @Override
@@ -75,9 +88,11 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
     public static class ActorListViewHolder extends RecyclerView.ViewHolder {
         TextView title, subtitle;
         Button status;
+        View container;
 
         public ActorListViewHolder(@NonNull View itemView) {
             super(itemView);
+            container = itemView.findViewById(R.id.container);
             title = itemView.findViewById(R.id.header);
             subtitle = itemView.findViewById(R.id.name);
             status = itemView.findViewById(R.id.status);

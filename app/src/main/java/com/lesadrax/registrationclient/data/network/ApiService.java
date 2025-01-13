@@ -14,6 +14,7 @@ import com.lesadrax.registrationclient.data.model.UserEntity;
 
 import java.util.LinkedHashMap;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
@@ -68,4 +69,7 @@ public interface ApiService {
             @Query("page") int page,         // Numéro de la page
             @Query("size") int size          // Taille de la page
     );
+
+    @GET("lang-reg/api/v1/actors/{id}")
+    Call<ResponseBody> getActor(@Path("id") long id);
 }

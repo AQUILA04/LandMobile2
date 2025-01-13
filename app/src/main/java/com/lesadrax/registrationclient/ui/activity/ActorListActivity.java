@@ -44,7 +44,7 @@ public class ActorListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         b = ActivityActorListBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        actorAdapter = new ActorListAdapter();
+        actorAdapter = new ActorListAdapter(this);
         b.rvMembers.setLayoutManager(new LinearLayoutManager(this));
         b.rvMembers.setAdapter(actorAdapter);
 

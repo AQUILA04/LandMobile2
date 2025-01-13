@@ -43,7 +43,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class FingerActivity extends AppCompatActivity {
-   ActivityFingerBinding b;
+    ActivityFingerBinding b;
     private static PowerManager.WakeLock wakeLock = null;
     private static Context context;
     ArrayList<String> fingerNames;
@@ -53,6 +53,8 @@ public class FingerActivity extends AppCompatActivity {
     Map<String, FormValue> data;
     AtomicBoolean finger1, finger2, finger3;
     boolean isUpdate = false;
+
+    boolean isOnLineMode = false;
 
 
     @Override
@@ -65,6 +67,7 @@ public class FingerActivity extends AppCompatActivity {
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         fingerManager = new FingerManager(this);
         actor = (Actor) getIntent().getSerializableExtra("ACTOR");
+        isOnLineMode = getIntent().getBooleanExtra("ONLINE_MODE", false);
         //
         finger1 = new AtomicBoolean(false);
         finger2 = new AtomicBoolean(false);
@@ -115,33 +118,42 @@ public class FingerActivity extends AppCompatActivity {
         b.handList.setAdapter(fingerAdapter);
         //
         b.btn.setOnClickListener(v->{
-            if(!isUpdate && (!finger1.get() || !finger2.get() || !finger3.get())){
-                Toast.makeText(this, "Le scan des trois doigts est obligatoire", Toast.LENGTH_LONG).show();
-                return;
-            }
+            if (!isOnLineMode) {
+                if (!isUpdate && (!finger1.get() || !finger2.get() || !finger3.get())) {
+                    Toast.makeText(this, "Le scan des trois doigts est obligatoire", Toast.LENGTH_LONG).show();
+                    return;
+                }
 
-            actor.setFormValues(data);
-            Log.d("*****FV", "=====> "+actor.getFormValues().toString());
+                actor.setFormValues(data);
+                Log.d("*****FV", "=====> " + actor.getFormValues().toString());
 
-            if(isUpdate) {
-                AsyncTask.execute(() -> {
-                    actor.setMessage("");
-                    MyApp.getDatabase().actorDao().updateActor(actor);
-                    runOnUiThread(()->Toast.makeText(this, "Mise à jour effectuée", Toast.LENGTH_LONG).show());
-                });
+                if (isUpdate) {
+                    AsyncTask.execute(() -> {
+                        actor.setMessage("");
+                        MyApp.getDatabase().actorDao().updateActor(actor);
+                        runOnUiThread(() -> Toast.makeText(this, "Mise à jour effectuée", Toast.LENGTH_LONG).show());
+                    });
+                } else {
+                    AsyncTask.execute(() -> {
+                        MyApp.getDatabase().actorDao().insertActor(actor);
+                        runOnUiThread(() -> Toast.makeText(FingerActivity.this, "Enregistrement effectué", Toast.LENGTH_LONG).show());
+                    });
+                }
+                //startActivity(new Intent(this, MainActivity.class));
+                startActivity(new Intent(this, ActorsActivity.class));
+                finishAffinity();
+            } else { // if online mode call api to update data
+                updateActor();
             }
-            else{
-                AsyncTask.execute(() -> {
-                    MyApp.getDatabase().actorDao().insertActor(actor);
-                    runOnUiThread(() -> Toast.makeText(FingerActivity.this, "Enregistrement effectué", Toast.LENGTH_LONG).show());
-                });
-            }
-            //startActivity(new Intent(this, MainActivity.class));
-            startActivity(new Intent(this, ActorsActivity.class));
-            finishAffinity();
         });
 
         manageScanButton();
+    }
+
+    private void updateActor(){
+
+
+
     }
 
     public void manageScanButton(){
