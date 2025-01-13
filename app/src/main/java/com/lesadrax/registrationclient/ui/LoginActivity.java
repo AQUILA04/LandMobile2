@@ -59,6 +59,7 @@ public class LoginActivity extends AppCompatActivity {
         }
        else{
            sendRequest(id, password);
+            //login(id, password);
         }
     }
 
@@ -101,6 +102,20 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
     }
+
+    private void login(String username, String password) {
+        // Vérification des identifiants
+        if ("joseph".equals(username) && "123456".equals(password)) {
+            // Redirection vers MainActivity
+            Intent intent = new Intent(this, MainActivity.class);
+            startActivity(intent);
+            finish(); // Optionnel : Ferme l'activité actuelle
+        } else {
+            // Affichage d'un toast pour les identifiants incorrects
+            Toast.makeText(this, "Identifiants incorrects", Toast.LENGTH_LONG).show();
+        }
+    }
+
 
 }
 

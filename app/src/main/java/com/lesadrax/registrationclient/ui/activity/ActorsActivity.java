@@ -30,7 +30,8 @@ public class ActorsActivity extends AppCompatActivity {
         setContentView(b.getRoot());
 
         b.back.setOnClickListener(v -> {
-            onBackPressed();
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
         });
 
         b.add.setOnClickListener(v -> {
@@ -61,4 +62,15 @@ public class ActorsActivity extends AppCompatActivity {
             });
         });
     }
+
+    @Override
+    public void onBackPressed() {
+
+        super.onBackPressed();
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
+    }
+
 }
+
+

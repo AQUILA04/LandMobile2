@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.androidApplication)
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -49,6 +51,7 @@ dependencies {
     implementation(files("libs\\mtopsUsbManager.jar"))
     implementation(files("libs\\mtopsUsbManager.jar"))
     implementation(files("libs\\MTOPSPlugUnplug.aar"))
+    implementation(libs.firebase.crashlytics)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
@@ -64,5 +67,6 @@ dependencies {
     annotationProcessor(libs.room.compiler) // For Java
     implementation(libs.xmlToPdf) // For Java
     implementation(libs.dexter) // For Java
+    //implementation(libs.firebase_analytics)
 
 }

@@ -12,10 +12,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.ui.PVActivity;
 import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyViewHolder> {
@@ -24,17 +26,25 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
     private Context context;
     private List<Operation> data;
 
+    private boolean selectable;
+
 
     public OperationAdapter(Context context, List<Operation> data) {
         this.context = context;
         this.data = data;
     }
 
+
+    public OperationAdapter(Context context, List<Operation> data, boolean selectable) {
+        this.context = context;
+        this.data = data;
+        this.selectable = selectable;
+    }
+
     @NonNull
     @Override
     public MyViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
         View view;
-
         view = LayoutInflater.from(context).inflate(R.layout.item_task, viewGroup, false);
         return new MyViewHolder(view);
     }
@@ -46,16 +56,34 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
 
         holder.header.setText(d.getTag());
 
-        holder.container.setOnClickListener(v -> {
-            Intent intent = new Intent(context, OperationActivity.class);
-            intent.putExtra("DATA", d);
-            context.startActivity(intent);
-        });
-        holder.pv.setOnClickListener(v->{
-            Intent intent = new Intent(context, PVActivity.class);
-            intent.putExtra("DATA", d);
-            context.startActivity(intent);
-        });
+
+
+        if(!selectable){
+            holder.pv.setVisibility(View.VISIBLE);
+            holder.container.setOnClickListener(v -> {
+                Intent intent = new Intent(context, OperationActivity.class);
+                intent.putExtra("DATA", d);
+                context.startActivity(intent);
+            });
+            holder.pv.setOnClickListener(v->{
+                Intent intent = new Intent(context, PVActivity.class);
+                intent.putExtra("DATA", d);
+                context.startActivity(intent);
+            });
+        }
+        else{
+
+            if (d.isSelected())
+                holder.check.setVisibility(View.VISIBLE);
+            else
+                holder.check.setVisibility(View.GONE);
+
+            holder.container.setOnClickListener(v -> {
+                d.setSelected(!d.isSelected());
+//                notifyDataSetChanged();
+                notifyItemChanged(i);
+            });
+        }
 
     }
 
@@ -64,9 +92,16 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
         return data.size();
     }
 
+    public List<Operation> getSelectedData(){
+        List<Operation> list = new ArrayList<>();
+        for (Operation d : data){
+            if (d.isSelected()) list.add(d);
+        }
 
+        return list;
+    }
     public static class MyViewHolder extends RecyclerView.ViewHolder {
-        private View container;
+        private View container, check;
         private TextView header;
         private MaterialButton pv;
         private MyViewHolder(@NonNull View itemView) {
@@ -74,6 +109,7 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
             container = itemView.findViewById(R.id.container);
             header = itemView.findViewById(R.id.header);
             pv = itemView.findViewById(R.id.pv);
+            check = itemView.findViewById(R.id.check);
         }
     }
 

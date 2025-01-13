@@ -233,6 +233,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         else if(id == R.id.nv_validateted_actor){
             startActivity(new Intent(MainActivity.this, ActorListActivity.class));
         }
+        else if(id == R.id.nv_validateted_operation){
+            startActivity(new Intent(MainActivity.this, OperationValidatedActivity.class));
+        }
         else if(id == R.id.nav_pending){
             startActivity(new Intent(MainActivity.this, PendingActivity.class));
         }

@@ -37,7 +37,7 @@ public class OperationsActivity extends AppCompatActivity {
         });
 
         b.add.setOnClickListener(v -> {
-            Intent intent = new Intent(this, SignatureActivity.class);
+            Intent intent = new Intent(this, SignatureActivity.class).putExtra("before", "before");
             startActivity(intent);
         });
 

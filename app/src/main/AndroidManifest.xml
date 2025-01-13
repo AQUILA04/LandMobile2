@@ -35,6 +35,12 @@
         android:theme="@style/AppTheme"
         tools:targetApi="31">
         <activity
+            android:name=".ui.activity.OperationValidatedActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activity.SynchOperationActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.activity.PendingActivity"
             android:exported="false" />
         <activity

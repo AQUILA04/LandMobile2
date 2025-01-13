@@ -9,7 +9,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClientSimple {
 
-    private static final String BASE_URL = "https://4d7c-197-225-121-21.ngrok-free.app"; // Remplacez par l'URL de base de votre API
+    private static final String BASE_URL = "https://ccfa-197-225-102-23.ngrok-free.app"; // Remplacez par l'URL de base de votre API
     private static Retrofit retrofit = null;
 
     public static Retrofit getClient() {

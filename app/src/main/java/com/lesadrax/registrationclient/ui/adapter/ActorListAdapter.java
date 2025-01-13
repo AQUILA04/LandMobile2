@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.ActorListModel;
+import com.lesadrax.registrationclient.data.model.Role;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +64,7 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
 
         }
 
-        holder.subtitle.setText(actor.getRole());
+        holder.subtitle.setText(Role.getRoleNameByCode(actor.getRole()));
     }
 
     @Override

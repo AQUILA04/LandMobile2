@@ -22,6 +22,10 @@ public class SyncActivity extends AppCompatActivity {
             startActivity(new Intent(this, SyncActorActivity.class));
         });
 
+        b.op.setOnClickListener(v->{
+            startActivity(new Intent(this, SynchOperationActivity.class));
+        });
+
         b.back.setOnClickListener(v->{
             onBackPressed();
         });

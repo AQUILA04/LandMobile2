@@ -6,16 +6,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
-import android.os.Handler;
 import android.os.PowerManager;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
@@ -27,38 +24,36 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.textview.MaterialTextView;
+import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.data.model.ActorModel;
 import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
 import com.lesadrax.registrationclient.data.model.AuthenticationData;
+import com.lesadrax.registrationclient.data.model.Bordering;
+import com.lesadrax.registrationclient.data.model.Checklist;
+import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.data.model.Role;
-import com.lesadrax.registrationclient.data.model.RoleEnum;
 import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
 import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FingerManager;
-import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
-import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FileUtils;
-import com.lesadrax.registrationclient.from.utils.FingerManager;
-import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
 import com.lesadrax.registrationclient.from.utils.Utils;
 import com.lesadrax.registrationclient.sessionManager.SessionManager;
-import com.lesadrax.registrationclient.ui.activity.MainActivity;
 import com.lesadrax.registrationclient.ui.activity.OperationActivity;
+import com.lesadrax.registrationclient.ui.activity.OperationsActivity;
 import com.lesadrax.registrationclient.ui.adapter.RolesAdapter;
 import com.lesadrax.registrationclient.ui.adapter.SquareAdapter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.Objects;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import retrofit2.Call;
@@ -76,7 +71,6 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     int pos = -1;
     FingerManager fingerManager;
     Actor actor;
-    Map<String, FormValue> data;
     SquareAdapter adapter;
     List<Integer> items;
     ProgressDialog progressDialog;
@@ -85,6 +79,15 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     String path  ="";
 
     ArrayAdapter<String> roleAdapter;
+    Checklist checklist;
+
+    List<Bordering> borderingList;
+
+    String page = null;
+
+    Checklist cbo;
+
+    Operation data;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,18 +97,24 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         setContentView(b.getRoot());
         //
 
+        checklist = new Checklist();
+        page = null;
+
         b.addRole.setOnClickListener(v->{
             showAddRolePopup();
         });
-        if(getIntent().getStringExtra("before") != null && Objects.equals(getIntent().getStringExtra("before"), "before")){
+        if(page != null && Objects.equals(page, "before")){
             b.title.setText("CheckList avant Opérations");
         }
         else{
             b.title.setText("CheckList après Opération");
+            data = (Operation) getIntent().getSerializableExtra("DATA");
+            cbo = (Checklist) getIntent().getSerializableExtra("cbo");
         }
         roles = new ArrayList<>();
         fingerNames = new ArrayList<>();
         choosenLimits = new ArrayList<>();
+        borderingList = new ArrayList<>();
         //
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         fingerManager = new FingerManager(this);
@@ -136,8 +145,8 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         roles.add(new Role("Notable du lieu", "NOTABLE"));
         roles.add(new Role("Géomètre de la mairie", "SURVEYOR"));
         roles.add(new Role("Propriétaire/ Mandataire", "OWNER_OR_REPRESENTATIVE"));
-        roles.add(new Role("Topographe", "TOPOGRAPHER"));
-        roles.add(new Role("Géomètre Socio foncier", "SOCIAL_LAND_AGENT"));
+        roles.add(new Role("Angent Topographe", "TOPOGRAPHER"));
+        roles.add(new Role("Agent Socio foncier", "SOCIAL_LAND_AGENT"));
         roles.add(new Role("Tiers Intéressé", "TIERS"));
         roles.add(new Role("Limitrophe Nord", "NORTH"));
         roles.add(new Role("Limitrophe Sud", "SOUTH"));
@@ -195,7 +204,6 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     private void validateCheckList(){
         //
         b.btn.setOnClickListener(v->{
-            Log.d("****validate", "====> "+validated[9]);
              for(int i = 0; i<validated.length; i++) {
                  if (!validateActors.get(i)) {
                      Toast.makeText(this, "Toutes les personnes doivent être validées.", Toast.LENGTH_SHORT).show();
@@ -203,11 +211,16 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                  }
              }
 
+             checklist.setBorderingList(borderingList);
             if(getIntent().getStringExtra("before") != null && Objects.equals(getIntent().getStringExtra("before"), "before")){
-                startActivity(new Intent(this, OperationActivity.class).putExtra("before", "before"));
+                startActivity(new Intent(this, OperationActivity.class).putExtra("cbo", checklist));
                 finish();
             }
             else{
+                data.setChecklistAfterOperation(checklist);
+                data.setChecklistBeforeOperation(cbo);
+                Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().operationDao().insertOperation(data));
+                startActivity(new Intent(this, OperationsActivity.class).putExtra("cbo", checklist));
                 finish();
             }
 
@@ -299,6 +312,36 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
             layout.addView(entreprise);
         }
 
+        if(pos == 0){
+            checklist.setMayorUIN(niu);
+        }
+        else if(pos == 1){
+            checklist.setTraditionalChiefUIN(niu);
+        }
+        else if(pos == 2){
+            checklist.setNotableUIN(niu);
+        }
+        else if(pos == 3){
+            checklist.setGeometerUIN(niu);
+        }
+        else if(pos == 4){
+            checklist.setOwnerUIN(niu);
+        }
+        else if(pos == 5){
+            checklist.setTopographerUIN(niu);
+        }
+        else if(pos == 6){
+            checklist.setSocialLandAgentUIN(niu);
+        }
+        else if(pos == 7){
+            checklist.setInterestedThirdPartyUIN(niu);
+        }
+        else if(pos > 7){
+         Bordering bordering = new Bordering(roles.get(pos).getValue(), niu);
+         borderingList.add(bordering);
+        }
+
+
         // Bouton OK
         Button okButton = new Button(this);
         okButton.setText("OK");
@@ -371,15 +414,21 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     @Override
     public void onDeleteRole(int position) {
         // Supprimer l'élément de la liste
+        Log.d("*****S", "====> "+position);
         roles.remove(12 + position );
-
+        choosenLimits.remove(position);
         // Notifier l'adaptateur de la suppression
         rolesAdapter.notifyItemRemoved(position);
         rolesAdapter.notifyItemRangeChanged(position, roles.size());
-        roles.size();
+        //
+        roleAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles.stream()
+                .map(Role::getName)
+                .collect(Collectors.toList()));
+        b.roleList.setAdapter(roleAdapter);
+        Log.d("*****sss", "======> "+roles.size());
         items.remove(roles.size());
-        validateActors.remove(position);
-        adapter.notifyItemRemoved(position);
+        validateActors.remove(roles.size());
+        adapter.notifyItemRemoved(roles.size());
         roleAdapter.notifyDataSetChanged();
     }
 
@@ -394,17 +443,13 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         Button btnSaveRole = popupView.findViewById(R.id.btn_save_role);
 
         ArrayList<Role> limits = new ArrayList<>();
-        limits.add(new Role("Limitrophe Nord", "NORTH"));
-        limits.add(new Role("Limitrophe Sud", "SOUTH"));
-        limits.add(new Role("Limitrophe Est", "EAST"));
-        limits.add(new Role("Limitrophe Ouest", "WEST"));
+
         limits.add(new Role("Limitrophe Nord Est", "NORTH_EAST"));
         limits.add(new Role("Limitrophe Nord Ouest", "NORTH_WEST"));
         limits.add(new Role("Limitrophe Sud Ouest", "SOUTH_WEST"));
         limits.add(new Role("Limitrophe Sud Est", "SOUTH_EAST"));
         limits.add(new Role("Limitrophe Nord Nord Est", "NORTH_NORTH_EAST"));
         limits.add(new Role("Limitrophe Nord Nord Ouest", "NORTH_NORTH_WEST"));
-        limits.add(new Role("Limitrophe Ouest Nord Ouest", "WEST_NORTH_WEST"));
         limits.add(new Role("Limitrophe Ouest Nord Ouest", "WEST_NORTH_WEST"));
         limits.add(new Role("Limitrophe Est Nord Est", "EAST_NORTH_EAST"));
         limits.add(new Role("Limitrophe Sud Sud Est", "SOUTH_SOUTH_EAST"));
@@ -417,20 +462,14 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                 .map(Role::getName)
                 .collect(Collectors.toList()));
         etNewRole.setAdapter(limitAdapter);
-
+        AtomicReference<Role> choosenRole = new AtomicReference<>(new Role());
         etNewRole.setOnItemClickListener((parent, view, position, id) -> {
-            if(!choosenLimits.contains(limits.get(position))){
-                choosenLimits.add(limits.get(position));
-            }
-            else{
-                Toast.makeText(SignatureActivity.this, "Ce limitrophe existe déjà", Toast.LENGTH_LONG).show();
-            }
+             choosenRole.set(limits.get(position));
         });
 
         rolesAdapter = new RolesAdapter(choosenLimits, this);
         rvRoles.setLayoutManager(new LinearLayoutManager(this));
         rvRoles.setAdapter(rolesAdapter);
-        rolesAdapter.notifyDataSetChanged();
 
         // Création et affichage du PopupWindow
         final PopupWindow popupWindow = new PopupWindow(popupView,
@@ -446,16 +485,27 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         btnSaveRole.setOnClickListener(v -> {
             String newRole = etNewRole.getText().toString().trim();
             if (!newRole.isEmpty()) {
-                roles.addAll(choosenLimits);
-                roleAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles.stream()
-                        .map(Role::getName)
-                        .collect(Collectors.toList()));
-                b.roleList.setAdapter(roleAdapter);
-                rolesAdapter.notifyDataSetChanged();
-                items.add(roles.size());
-                adapter.notifyDataSetChanged();
-                roleAdapter.notifyDataSetChanged();
-                //Toast.makeText(this, "Rôle ajouté avec succès!", Toast.LENGTH_SHORT).show();
+                if(!choosenLimits.contains(choosenRole.get())){
+                    roles.add(choosenRole.get());
+                    choosenLimits.add(choosenRole.get());
+                    roleAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, roles.stream()
+                            .map(Role::getName)
+                            .collect(Collectors.toList()));
+                    b.roleList.setAdapter(roleAdapter);
+                    rolesAdapter.notifyDataSetChanged();
+
+                    items.add(roles.size());
+                    validateActors.add(false);
+
+
+                    adapter.notifyDataSetChanged();
+                    roleAdapter.notifyDataSetChanged();
+                }
+                else {
+                    Toast.makeText(this, "Ce limitrophe existe!", Toast.LENGTH_SHORT).show();
+                }
+
+                //
             } else {
                 Toast.makeText(this, "Veuillez choisir une limitrophe", Toast.LENGTH_SHORT).show();
             }

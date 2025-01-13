@@ -13,6 +13,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.Checklist;
 import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.databinding.ActivityOperationBinding;
 import com.lesadrax.registrationclient.from.FormPageAdapter;
@@ -35,6 +36,8 @@ public class OperationActivity extends AppCompatActivity {
 
     private ActivityOperationBinding b;
 
+    Checklist cbo;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,6 +46,7 @@ public class OperationActivity extends AppCompatActivity {
         setContentView(b.getRoot());
 
         op = (Operation) getIntent().getSerializableExtra("DATA");
+        cbo = (Checklist) getIntent().getSerializableExtra("cbo");
 
         Map<String, FormValue> d1 = null;
         Map<String, FormValue> d2 = null;
@@ -145,15 +149,20 @@ public class OperationActivity extends AppCompatActivity {
             }
             a.setFormValues(data);
             if (op == null){
-                MyApp.getDatabase().operationDao().insertOperation(a);
+                //MyApp.getDatabase().operationDao().insertOperation(a);
+                runOnUiThread(() -> {
+                    startActivity(new Intent(OperationActivity.this , SignatureActivity.class).putExtra("before", "after").putExtra("DATA", a).putExtra("cbo", cbo));
+                    finish();
+                });
             } else {
                 a.setId(op.getId());
                 MyApp.getDatabase().operationDao().updateOperation(a);
+                runOnUiThread(() -> {
+                    startActivity(new Intent(OperationActivity.this , OperationsActivity.class));
+                    finish();
+                });
             }
-            runOnUiThread(() -> {
-                startActivity(new Intent(OperationActivity.this , SignatureActivity.class).putExtra("before", "after"));
-                finish();
-            });
+
         });
     }
 

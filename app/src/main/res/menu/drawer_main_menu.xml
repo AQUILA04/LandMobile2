@@ -26,6 +26,11 @@
             android:id="@+id/nv_validateted_actor"
             android:icon="@drawable/ic_home"
             android:title="Acteurs Validés" />
+
+        <item
+            android:id="@+id/nv_validateted_operation"
+            android:icon="@drawable/ic_home"
+            android:title="Constatations Validées" />
         <item
             android:id="@+id/nav_pending"
             android:icon="@drawable/ic_home"

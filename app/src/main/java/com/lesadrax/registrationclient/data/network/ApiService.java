@@ -5,6 +5,8 @@ import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
 import com.lesadrax.registrationclient.data.model.AuthenticationData;
 import com.lesadrax.registrationclient.data.model.LoginRequest;
 import com.lesadrax.registrationclient.data.model.LoginResponse;
+import com.lesadrax.registrationclient.data.model.OperationListResponse;
+import com.lesadrax.registrationclient.data.model.OperationModel;
 import com.lesadrax.registrationclient.data.model.PagedResponse;
 import com.lesadrax.registrationclient.data.model.SynchroData;
 import com.lesadrax.registrationclient.data.model.SynchroResponse;
@@ -43,8 +45,20 @@ public interface ApiService {
             @Body Object actorJson // JSON à envoyer dans le corps
     );
 
+
+    @POST("lang-reg/api/v1/constatations")
+    Call<Void> createOperation(
+            @Body Object operationJson // JSON à envoyer dans le corps
+    );
+
     @GET("lang-reg/api/v1/actors/by-status?status=ACTOR")
     Call<PagedResponse<ActorListModel>> getActors(
+            @Query("page") int page,         // Numéro de la page
+            @Query("size") int size          // Taille de la page
+    );
+
+    @GET("lang-reg/api/v1/constatations")
+    Call<PagedResponse<OperationModel>> getOperations(
             @Query("page") int page,         // Numéro de la page
             @Query("size") int size          // Taille de la page
     );

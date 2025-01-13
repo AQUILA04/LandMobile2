@@ -14,7 +14,7 @@
     "type": "text",
     "parseType": "string",
     "required": true,
-    "label": "Numéro de la personne morale de droit public"
+    "label": "nom de la personne morale de droit public"
   },
   {
     "name": "phoneNumber",

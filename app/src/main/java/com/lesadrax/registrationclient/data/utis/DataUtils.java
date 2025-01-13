@@ -3,6 +3,9 @@ package com.lesadrax.registrationclient.data.utis;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.lesadrax.registrationclient.data.model.Actor;
+import com.lesadrax.registrationclient.data.model.Bordering;
+import com.lesadrax.registrationclient.data.model.Checklist;
+import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.data.model.RoleEnum;
 import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FileUtils;
@@ -205,6 +208,142 @@ public class DataUtils {
         data.add(finger3);
 
         return data;
+    }
+
+
+    public   static JsonObject operationData(Operation operation, String synchroBatchNumber){
+
+        if (operation.getFormValues() == null || operation.getChecklistBeforeOperation() == null || operation.getChecklistAfterOperation() == null) return null;
+
+        JsonObject data = new JsonObject();
+        Checklist opB = operation.getChecklistBeforeOperation();
+        Checklist opA = operation.getChecklistBeforeOperation();
+        Map<String, FormValue> form = operation.getFormValues();
+
+        for (Map.Entry<String, FormValue> entry : form.entrySet()) {
+            String key = entry.getKey();
+            FormValue value = entry.getValue();
+
+            if ("integer".equals(value.getParseType())){
+                if (value.getRemoteValue() instanceof Integer) {
+                    data.addProperty(key, (int) (value.getRemoteValue()));
+                }
+            } else if ("boolean".equals(value.getParseType())){
+                if (value.getRemoteValue() instanceof Boolean) {
+                    data.addProperty(key, (Boolean) (value.getRemoteValue()));
+                }
+            } else {
+                System.out.println(key+" | "+value.getRemoteValue());
+                if (value.getRemoteValue() instanceof String) {
+                    data.addProperty(key, (String) value.getRemoteValue());
+                }
+            }
+
+        }
+
+        data.add("lastCheckListOperation", convertChecklistToJson(opA));
+        data.add("firstCheckListOperation", convertChecklistToJson(opB));
+        data.add("conflict", buildJsonObject(form));
+        data.addProperty("synchroPacketNumber", UUID.randomUUID().toString());
+        data.addProperty("synchroBatchNumber", synchroBatchNumber);
+
+        return data;
+
+    }
+
+
+
+    public static JsonObject convertChecklistToJson(Checklist checklist) {
+        JsonObject jsonObject = new JsonObject();
+
+        jsonObject.addProperty("mayorUIN", checklist.getMayorUIN());
+        jsonObject.addProperty("traditionalChiefUIN", checklist.getTraditionalChiefUIN());
+        jsonObject.addProperty("notableUIN", checklist.getNotableUIN());
+        jsonObject.addProperty("geometerUIN", checklist.getGeometerUIN());
+        jsonObject.addProperty("ownerUIN", checklist.getOwnerUIN());
+        jsonObject.addProperty("topographerUIN", checklist.getTopographerUIN());
+        jsonObject.addProperty("socialLandAgentUIN", checklist.getSocialLandAgentUIN());
+        jsonObject.addProperty("interestedThirdPartyUIN", checklist.getInterestedThirdPartyUIN());
+
+        // Convertir la liste des Bordering en JsonArray
+        JsonArray borderingArray = new JsonArray();
+        if (checklist.getBorderingList() != null) {
+            for (Bordering bordering : checklist.getBorderingList()) {
+                JsonObject borderingJson = new JsonObject();
+                borderingJson.addProperty("cardinalPoint", bordering.getCardinalPoint());
+                borderingJson.addProperty("uin", bordering.getUin());
+                borderingArray.add(borderingJson);
+            }
+        }
+
+        jsonObject.add("borderingList", borderingArray);
+
+        return jsonObject;
+    }
+
+
+    public static JsonObject buildJsonObject(Map<String, FormValue> formValues) {
+        JsonObject json = new JsonObject();
+
+        // Liste des clés à vérifier
+        String[] requiredKeys = {
+                "conflictParty", "firstConflictPartyNUP", "firstConflictPartyOccupationDurationInMonth",
+                "secondConflictPartyNUP", "secondConflictPartyOccupationDurationInMonth", "conflictObject",
+                "rightClaimed", "rightClaimedOrigin", "institutionInvolved", "seizureProof",
+                "exhibitAndEvidence", "photoOfProof", "procedureStatus", "settlementDate",
+                "settlementCompromiseNature", "settlementActor", "regulationWitnesses", "finalDecisionProof",
+                "settlementProofPhoto", "rightRestrictionType", "currentlyUseFor", "agriculturalDevelopmentType",
+                "pointOfAttention", "modeAcquisition", "siHeritageDeQui", "siHeritageDateDeces", "girlCount",
+                "boyCount", "dateAcquisition", "typePreuveAcquisition", "photoPreuveAcquisition",
+                "photoTemoignage", "photoFicheTemoignage"
+        };
+
+        // Parcours des clés et ajout au JsonObject
+        for (String key : requiredKeys) {
+            if (formValues.containsKey(key)) {
+                FormValue value = formValues.get(key);
+
+                if (value != null && value.getRemoteValue() != null) {
+                    Object remoteValue = value.getRemoteValue();
+
+                    // Vérification du type et ajout au JSON
+                    switch (key) {
+                        case "firstConflictPartyOccupationDurationInMonth":
+                        case "secondConflictPartyOccupationDurationInMonth":
+                        case "girlCount":
+                        case "boyCount":
+                            if (remoteValue instanceof Integer) {
+                                json.addProperty(key, (Integer) remoteValue);
+                            }
+                            break;
+
+                        case "settlementDate":
+                        case "siHeritageDateDeces":
+                        case "dateAcquisition":
+                            if (remoteValue instanceof String) {
+                                json.addProperty(key, (String) remoteValue); // Assurez-vous que la date est au format attendu
+                            }
+                            break;
+
+                        default:
+                            if (remoteValue instanceof String) {
+                                // Exemple de traitement pour convertir un fichier en base64 si nécessaire
+                                if (key.startsWith("photo") || key.startsWith("settlementProofPhoto")) {
+                                    json.addProperty(key, FileUtils.convertFileToBase64WithPrefix((String) remoteValue));
+                                } else {
+                                    json.addProperty(key, (String) remoteValue);
+                                }
+                            }
+                            break;
+                    }
+                }
+            } else {
+                // Si une clé manque, on peut loguer un avertissement ou lever une exception si nécessaire
+                System.out.println("La clé suivante est manquante : " + key);
+            }
+        }
+
+        return json;
     }
 
 }

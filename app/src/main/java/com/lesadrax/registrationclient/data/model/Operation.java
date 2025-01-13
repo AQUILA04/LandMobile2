@@ -1,9 +1,11 @@
 package com.lesadrax.registrationclient.data.model;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
+import com.lesadrax.registrationclient.data.repository.db.ChecklistConverter;
 import com.lesadrax.registrationclient.data.repository.db.Converters;
 import com.lesadrax.registrationclient.from.model.FormValue;
 
@@ -18,8 +20,21 @@ public class Operation implements Serializable {
     private String tag;
     private String conflitTag;
 
+    private boolean synced;
+
+    private String message;
+
+    @Ignore
+    private boolean selected;
+
     @TypeConverters(Converters.class) // Link the TypeConverter
     private Map<String, FormValue> formValues;
+
+    @TypeConverters(ChecklistConverter.class)
+    private Checklist checklistBeforeOperation;
+
+    @TypeConverters(ChecklistConverter.class)
+    private Checklist checklistAfterOperation;
 
     public long getId() {
         return id;
@@ -51,5 +66,46 @@ public class Operation implements Serializable {
 
     public void setFormValues(Map<String, FormValue> formValues) {
         this.formValues = formValues;
+    }
+
+    public Checklist getChecklistBeforeOperation() {
+        return checklistBeforeOperation;
+    }
+
+    public void setChecklistBeforeOperation(Checklist checklistBeforeOperation) {
+        this.checklistBeforeOperation = checklistBeforeOperation;
+    }
+
+    public Checklist getChecklistAfterOperation() {
+        return checklistAfterOperation;
+    }
+
+    public void setChecklistAfterOperation(Checklist checklistAfterOperation) {
+        this.checklistAfterOperation = checklistAfterOperation;
+    }
+
+    public boolean isSelected() {
+        return selected;
+    }
+
+    public void setSelected(boolean selected) {
+        this.selected = selected;
+    }
+
+
+    public boolean isSynced() {
+        return synced;
+    }
+
+    public void setSynced(boolean synced) {
+        this.synced = synced;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
     }
 }
