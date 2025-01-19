@@ -1,6 +1,8 @@
 package com.lesadrax.registrationclient.data.model;
 
-public class Bordering {
+import java.io.Serializable;
+
+public class Bordering implements Serializable {
     private String cardinalPoint;
     private String uin;
 

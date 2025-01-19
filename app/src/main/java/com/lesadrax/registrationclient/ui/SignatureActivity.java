@@ -98,7 +98,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         //
 
         checklist = new Checklist();
-        page = null;
+        page = getIntent().getStringExtra("before");
 
         b.addRole.setOnClickListener(v->{
             showAddRolePopup();
@@ -220,15 +220,16 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                 data.setChecklistAfterOperation(checklist);
                 data.setChecklistBeforeOperation(cbo);
                 Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().operationDao().insertOperation(data));
-                startActivity(new Intent(this, OperationsActivity.class).putExtra("cbo", checklist));
+                startActivity(new Intent(this, OperationsActivity.class));
                 finish();
             }
 
         });
 
         b.scan.setOnClickListener(v->{
-            if(b.roleList.getText().toString().trim().isEmpty() /*|| b.uin.getText().toString().trim().isEmpty() || b.handList.getText().toString().trim().isEmpty()*/){
-                Toast.makeText(this, "Le Rôle et le NIU sont obligatoires", Toast.LENGTH_SHORT);
+
+            if(b.roleList.getText().toString().trim().isEmpty() | b.uin.getText().toString().trim().isEmpty() || b.handList.getText().toString().trim().isEmpty()){
+                Toast.makeText(this, "Le Rôle et le NIU sont obligatoires", Toast.LENGTH_SHORT).show();
             }
             else{
                 if (fingerManager.isDeviceAvailable()) {

@@ -126,50 +126,51 @@ public class SyncDialog extends Dialog {
 
     }
 
-    private void createSyncActor(JsonObject object, Actor actor){
+    private void createSyncActor(JsonObject object, Actor actor) {
+        if (object == null) {
+            count++;
+            getFinishInfo();
+            return;
+        }
 
-       if(object == null){
-           count ++;
-           getFinishInfo();
-       }
-       else{
-           apiService.createActor(object).enqueue(new Callback<Void>() {
-               @Override
-               public void onResponse(Call<Void> call, Response<Void> response) {
-                   count ++;
-                   if(response.isSuccessful()){
-                       Log.d("*****SUCCESS", "=====> SEND RESPONSE ");
-                       actor.setSynced(true);
-                       Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().actorDao().updateActor(actor));
-                   }
-                   else{
-                       try {
-                           if(response.errorBody() != null){
-                               Log.d("*****Error", "=====> SEND NOT RESPONSE "+response.errorBody().string());
-                               actor.setMessage(response.errorBody().string());
-                               Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().actorDao().updateActor(actor));
-                           }
+        apiService.createActor(object).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                count++;
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    if (response.isSuccessful()) {
+                        Log.d("*****SUCCESS", "=====> Actor successfully synced");
+                        actor.setSynced(true);
+                        actor.setMessage("Synchronisation réussie");
+                    } else {
+                        try {
+                            String errorMessage = response.errorBody() != null
+                                    ? response.errorBody().string()
+                                    : "Erreur inconnue";
+                            Log.d("*****Error", "=====> Sync failed: " + errorMessage);
+                            actor.setMessage(errorMessage);
+                        } catch (IOException e) {
+                            Log.e("*****Error", "=====> Error parsing response: " + e.getMessage());
+                            actor.setMessage("Erreur inattendue lors de la synchronisation");
+                        }
+                    }
+                    MyApp.getDatabase().actorDao().updateActor(actor);
+                });
+                getFinishInfo();
+            }
 
-
-                       } catch (IOException e) {
-                           actor.setMessage("Une erreur s'est produite avec ce paquet");
-                           Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().actorDao().updateActor(actor));
-                           throw new RuntimeException(e);
-                       }
-                   }
-
-                   getFinishInfo();
-               }
-
-               @Override
-               public void onFailure(Call<Void> call, Throwable t) {
-                   count++;
-                   getFinishInfo();
-               }
-           });
-       }
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                count++;
+                Log.e("*****Failure", "=====> Sync failed: " + t.getMessage());
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    actor.setMessage("Échec de la synchronisation : " + t.getMessage());
+                    MyApp.getDatabase().actorDao().updateActor(actor);
+                });
+                getFinishInfo();
+            }
+        });
     }
-
 
     private void getFinishInfo(){
         if(totalToSync == count){

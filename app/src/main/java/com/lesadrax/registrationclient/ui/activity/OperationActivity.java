@@ -1,11 +1,19 @@
 package com.lesadrax.registrationclient.ui.activity;
 
+import static com.lesadrax.registrationclient.data.model.RoleEnum.RoleType.INFORMAL_GROUP;
+import static com.lesadrax.registrationclient.data.model.RoleEnum.RoleType.PHYSICAL_PERSON;
+import static com.lesadrax.registrationclient.data.model.RoleEnum.RoleType.PHYSICAL_PERSON2;
+import static com.lesadrax.registrationclient.data.model.RoleEnum.RoleType.PRIVATE_LEGAL_ENTITY;
+import static com.lesadrax.registrationclient.data.model.RoleEnum.RoleType.PUBLIC_LEGAL_ENTITY;
+
 import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -13,18 +21,32 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.data.model.Checklist;
 import com.lesadrax.registrationclient.data.model.Operation;
+import com.lesadrax.registrationclient.data.network.ApiService;
+import com.lesadrax.registrationclient.data.network.RetrofitClient;
 import com.lesadrax.registrationclient.databinding.ActivityOperationBinding;
 import com.lesadrax.registrationclient.from.FormPageAdapter;
+import com.lesadrax.registrationclient.from.model.FormField;
 import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.utils.FormBackup;
 import com.lesadrax.registrationclient.from.utils.FormFieldParser;
 import com.lesadrax.registrationclient.from.utils.FormUtils;
+import com.lesadrax.registrationclient.sessionManager.SessionManager;
 import com.lesadrax.registrationclient.ui.SignatureActivity;
 
+import org.json.JSONObject;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import okhttp3.ResponseBody;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class OperationActivity extends AppCompatActivity {
 
@@ -37,6 +59,7 @@ public class OperationActivity extends AppCompatActivity {
     private ActivityOperationBinding b;
 
     Checklist cbo;
+    int id = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,7 +70,92 @@ public class OperationActivity extends AppCompatActivity {
 
         op = (Operation) getIntent().getSerializableExtra("DATA");
         cbo = (Checklist) getIntent().getSerializableExtra("cbo");
+         id = getIntent().getIntExtra("ID", 0);
 
+        b.back.setOnClickListener(v -> {
+            onBackPressed();
+        });
+
+        if (id == 0){
+            build();
+        } else {
+            b.title.setText("Modifier");
+            loadData(id);
+        }
+    }
+
+    private void loadData(long id) {
+
+        String token = new SessionManager(this).getAccessToken();
+        System.out.println(token);
+        System.out.println("ID : "+id);
+        ApiService apiService = RetrofitClient.getClient(token).create(ApiService.class);
+
+        b.progressPan.setVisibility(View.VISIBLE);
+        apiService.getOp(id)
+                .enqueue(new Callback<ResponseBody>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                        b.progressPan.setVisibility(View.GONE);
+                        if (response.isSuccessful() && response.body() != null) {
+
+                            try {
+                                String jsonString = response.body().string();
+                                JSONObject jsonObject = new JSONObject(jsonString);
+
+                                // Access "data" key
+                                JSONObject dataObject = jsonObject.getJSONObject("data");
+                                List<FormField> fields = new ArrayList<>();
+
+
+
+                                List<FormField> f1 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_1);
+                                List<FormField> f2 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_2);
+                                List<FormField> f3 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_3);
+
+                                fields.addAll(f1);
+                                fields.addAll(f2);
+                                fields.addAll(f3);
+
+                                Map<String, FormValue> backupData = FormBackup.backup(dataObject, fields);
+
+
+                                op = new Operation();
+                                op.setFormValues(backupData);
+                                build();
+
+
+                            } catch (Exception e){
+                                Toast.makeText(OperationActivity.this, "Erreur", Toast.LENGTH_SHORT).show();
+                                finish();
+                                e.printStackTrace();
+                            }
+
+                        } else {
+                            System.out.println("Erreur : " + response.code());
+                            Toast.makeText(OperationActivity.this, "Erreur", Toast.LENGTH_SHORT).show();
+                            finish();
+                            try {
+                                Log.d("*****Error", "=====> INIT NOT RESPONSE "+response.errorBody().string());
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                        b.progressPan.setVisibility(View.GONE);
+//                        t.printStackTrace();
+                        Log.d("PPPPP", t.getMessage());
+                        Toast.makeText(OperationActivity.this, "Network error", Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+                });
+
+    }
+
+    private void build(){
         Map<String, FormValue> d1 = null;
         Map<String, FormValue> d2 = null;
         Map<String, FormValue> d3 = null;
@@ -63,10 +171,6 @@ public class OperationActivity extends AppCompatActivity {
 
         FormPageAdapter sliderAdapter = new FormPageAdapter(this, pageData);
         b.pager.setAdapter(sliderAdapter);
-
-        b.back.setOnClickListener(v -> {
-            onBackPressed();
-        });
 
         b.pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
@@ -102,8 +206,8 @@ public class OperationActivity extends AppCompatActivity {
                     // Go to the next page if the form is valid
                     if (current + 1 < pageData.size()) {
                         if (current == 0){
-                            if (result.get("conflit") != null) {
-                                if (FormUtils.getInt(result.get("conflit").getValue()) == 0) {
+                            if (result.get("hasConflict") != null) {
+                                if (FormUtils.getInt(result.get("hasConflict").getValue()) == 0) {
                                     isConflit = false;
                                     b.pager.setCurrentItem(2);
                                 } else {
@@ -118,10 +222,15 @@ public class OperationActivity extends AppCompatActivity {
                             b.pager.setCurrentItem(current + 1);
                         }
                     } else {
-                        Map<String, FormValue> data = sliderAdapter.getFormData();
-                        if (data != null) {
-                            Log.d("OOOOOOO", data.toString());
-                            save(data);
+                        if (id == 0) {
+                            Map<String, FormValue> data = sliderAdapter.getFormData();
+                            if (data != null) {
+                                Log.d("OOOOOOO", data.toString());
+                                save(data);
+                            }
+                        } else {
+                            // TODO call api to update data
+                            Log.d("***Enter", "=======> " );
                         }
                     }
                 }
@@ -150,12 +259,15 @@ public class OperationActivity extends AppCompatActivity {
             a.setFormValues(data);
             if (op == null){
                 //MyApp.getDatabase().operationDao().insertOperation(a);
+                Log.d("*****Enter", "=======>Here ");
                 runOnUiThread(() -> {
                     startActivity(new Intent(OperationActivity.this , SignatureActivity.class).putExtra("before", "after").putExtra("DATA", a).putExtra("cbo", cbo));
                     finish();
                 });
             } else {
                 a.setId(op.getId());
+                a.setChecklistBeforeOperation(op.getChecklistBeforeOperation());
+                a.setChecklistAfterOperation(op.getChecklistAfterOperation());
                 MyApp.getDatabase().operationDao().updateOperation(a);
                 runOnUiThread(() -> {
                     startActivity(new Intent(OperationActivity.this , OperationsActivity.class));

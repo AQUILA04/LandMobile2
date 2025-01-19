@@ -137,6 +137,13 @@ public class FormUtils {
         return 0;
     }
 
+    public static Boolean getBool(Object data) {
+        if (data instanceof Boolean)
+            return (Boolean) data;
+
+        return null;
+    }
+
     public static void FilePickerResult(Context context, int requestCode, int resultCode, Intent data){
         Log.d("UUUUUU", "1");
         if (resultCode == Activity.RESULT_OK) {

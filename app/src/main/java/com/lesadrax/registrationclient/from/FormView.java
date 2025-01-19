@@ -194,7 +194,9 @@ public class FormView extends LinearLayout {
                 continue;
             }
             if (view instanceof MyFileField){
-                ((MyFileField)view).setFile(entry.getValue().getDisplay(), (String) entry.getValue().getValue());
+                if (entry.getValue().getValue() instanceof String) {
+                    ((MyFileField) view).setFile(entry.getValue().getDisplay(), (String) entry.getValue().getValue());
+                }
                 continue;
             }
 

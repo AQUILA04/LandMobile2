@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class FormBackup {
 
@@ -45,17 +46,20 @@ public class FormBackup {
 
         if (fields != null) {
             for (Map.Entry<String, Object> entry : keyValueMap.entrySet()) {
-                Log.d("MAP", "Key: " + entry.getKey() + ", Value: " + entry.getValue());
-                if (entry.getValue() == null) continue;
+                if (Objects.isNull(null)) continue;
+//                Log.d("KKKKK", entry.getValue());
+                Log.d("MAP", "Key: " + entry.getKey() + ", Valueee: " + entry.getValue());
 
                 FormField field = findField(fields, entry.getKey());
                 if (field != null){
                     if (field.getType().equals("spinner")){
 
                         if (field.getDataType() == null) {
-                            FormField.FormOption option = findOptionByName(field, entry.getValue());
-                            if (option != null){
-                                data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
+                            if (entry.getValue() instanceof String) {
+                                FormField.FormOption option = findOptionByName(field, (String) entry.getValue());
+                                if (option != null) {
+                                    data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
+                                }
                             }
                         } else if (field.getDataType() == FormField.DataType.KEY){
                             FormField.FormOption option = findOptionByKey(field, entry.getValue());
@@ -194,11 +198,11 @@ public class FormBackup {
         return null;
     }
 
-    public static FormField.FormOption findOptionByName(FormField data, Object name){
+    public static FormField.FormOption findOptionByName(FormField data, String name){
         if (data.getOptions() == null) return null;
         for (FormField.FormOption f : data.getOptions()){
             if (f.getName() != null)
-                if (f.getName().equals(name))
+                if (f.getName().equalsIgnoreCase(name))
                     return f;
         }
 

@@ -67,6 +67,7 @@ dependencies {
     annotationProcessor(libs.room.compiler) // For Java
     implementation(libs.xmlToPdf) // For Java
     implementation(libs.dexter) // For Java
+    implementation(libs.bCrypt) // For Java
     //implementation(libs.firebase_analytics)
 
 }

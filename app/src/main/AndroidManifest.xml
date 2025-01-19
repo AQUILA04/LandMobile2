@@ -24,6 +24,8 @@
         android:required="true" />
 
     <application
+        android:networkSecurityConfig="@xml/network_config"
+        android:usesCleartextTraffic="true"
         android:name=".MyApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

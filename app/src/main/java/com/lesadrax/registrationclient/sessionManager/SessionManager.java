@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 public class SessionManager {
     private static final String PREF_NAME = "user_session"; // Nom du fichier SharedPreferences
     private static final String KEY_ACCESS_TOKEN = "accessToken"; // Clé pour stocker l'accessToken
+    private static final String KEY_IS_FIRST_CONNECTION = "isFirstConnection"; // Clé pour gérer la première connexion
 
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor editor;
@@ -13,6 +14,12 @@ public class SessionManager {
     public SessionManager(Context context) {
         sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         editor = sharedPreferences.edit();
+
+        // Initialiser isFirstConnection à true si elle n'existe pas
+        if (!sharedPreferences.contains(KEY_IS_FIRST_CONNECTION)) {
+            editor.putBoolean(KEY_IS_FIRST_CONNECTION, true);
+            editor.apply();
+        }
     }
 
     /**
@@ -49,5 +56,24 @@ public class SessionManager {
      */
     public boolean isLoggedIn() {
         return getAccessToken() != null;
+    }
+
+    /**
+     * Vérifie si c'est la première connexion.
+     *
+     * @return true si c'est la première connexion, sinon false
+     */
+    public boolean isFirstConnection() {
+        return sharedPreferences.getBoolean(KEY_IS_FIRST_CONNECTION, true);
+    }
+
+    /**
+     * Met à jour la valeur de isFirstConnection.
+     *
+     * @param isFirst false pour indiquer que ce n'est plus la première connexion
+     */
+    public void setFirstConnection(boolean isFirst) {
+        editor.putBoolean(KEY_IS_FIRST_CONNECTION, isFirst);
+        editor.apply();
     }
 }

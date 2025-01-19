@@ -116,7 +116,7 @@ public class FormPageAdapter extends FragmentStateAdapter {
                 formView.build();
                 if (data.data != null){
                     formView.buildField(data.data);
-                    Log.e("UUUUU2",data.data.toString());
+//                    Log.e("UUUUU2",data.data.toString());
                 }
             }
         }

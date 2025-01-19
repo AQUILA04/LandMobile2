@@ -5,12 +5,12 @@ import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
 import com.lesadrax.registrationclient.data.model.AuthenticationData;
 import com.lesadrax.registrationclient.data.model.LoginRequest;
 import com.lesadrax.registrationclient.data.model.LoginResponse;
-import com.lesadrax.registrationclient.data.model.OperationListResponse;
 import com.lesadrax.registrationclient.data.model.OperationModel;
 import com.lesadrax.registrationclient.data.model.PagedResponse;
 import com.lesadrax.registrationclient.data.model.SynchroData;
 import com.lesadrax.registrationclient.data.model.SynchroResponse;
-import com.lesadrax.registrationclient.data.model.UserEntity;
+import com.lesadrax.registrationclient.data.model.User;
+import com.lesadrax.registrationclient.data.model.UserResponse;
 
 import java.util.LinkedHashMap;
 
@@ -72,4 +72,11 @@ public interface ApiService {
 
     @GET("lang-reg/api/v1/actors/{id}")
     Call<ResponseBody> getActor(@Path("id") long id);
+
+    @GET("api/v1/users/all") // Chemin vers ton endpoint pour récupérer les utilisateurs
+    Call<UserResponse<User>> getUsers();
+
+
+    @GET("lang-reg/api/v1/constatations/{id}")
+    Call<ResponseBody> getOp(@Path("id") long id);
 }

@@ -92,4 +92,30 @@ public class Role implements Serializable {
         return "Code inconnu";
     }
 
+    public static String getFrenchTranslation(String status) {
+        if (status == null) {
+            return "Statut inconnu";
+        }
+
+        switch (status) {
+            case "PENDING":
+                return "En attente";
+            case "QUEUED":
+                return "En file d'attente";
+            case "IN_PROGRESS":
+                return "En cours";
+            case "FAILED":
+                return "Échec";
+            case "VALIDATED":
+                return "Validé";
+            case "DUPLICATED":
+                return "Doublon";
+            case "ACTOR":
+                return "Acteur";
+            default:
+                return "Statut inconnu";
+        }
+    }
+
+
 }

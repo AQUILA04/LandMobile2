@@ -93,12 +93,13 @@
   {
     "name": "personType",
     "type": "spinner",
+    "dataType" : "KEY",
     "label": "Type de personne",
     "options": [
-      { "id": 5, "name": "Persone physique" },
-      { "id": 2, "name": "Personne morale de droit privé" },
-      { "id": 1, "name": "Personne morale de droit public" },
-      { "id": 3, "name": "Groupe informel" }
+      { "id": 5, "name": "Persone physique", "key":"PHYSICAL_PERSON" },
+      { "id": 2, "name": "Personne morale de droit privé", "key":"PRIVATE_LEGAL_ENTITY" },
+      { "id": 1, "name": "Personne morale de droit public", "key":"PUBLIC_LEGAL_ENTITY" },
+      { "id": 3, "name": "Groupe informel", "key":"INFORMAL_GROUP" }
     ]
   },
   {
@@ -111,6 +112,7 @@
   {
     "name": "hasConflict",
     "type": "radio",
+    "parseType": "boolean",
     "label": "Conflit",
     "required": true,
     "options": [

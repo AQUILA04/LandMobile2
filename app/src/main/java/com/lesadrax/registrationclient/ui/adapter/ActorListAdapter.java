@@ -18,6 +18,7 @@ import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.ActorListViewHolder>{
     private  List<ActorListModel> actorList = new ArrayList<>();
@@ -48,6 +49,10 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
     public ActorListAdapter() {
     }
 
+    public ActorListAdapter(String type) {
+        this.type = type;
+    }
+
     @NonNull
     @Override
     public ActorListViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -60,8 +65,8 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
     public void onBindViewHolder(@NonNull ActorListViewHolder holder, int position) {
         ActorListModel actor = actorList.get(position);
         if(type != null){
-            holder.subtitle.setText(actor.getRid());
-            holder.status.setText(actor.getRegistrationStatus());
+            holder.title.setText(actor.getRid());
+            holder.status.setText(Role.getFrenchTranslation(actor.getRegistrationStatus()));
             holder.status.setVisibility(View.VISIBLE);
         }
         else{
@@ -73,10 +78,12 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
         holder.subtitle.setText(Role.getRoleNameByCode(actor.getRole()));
 
         holder.container.setOnClickListener(v -> {
+            if(!Objects.equals(type, "PENDING")){
+                Intent intent = new Intent(context, AddActorActivity.class);
+                intent.putExtra("ID", actor.getId());
+                context.startActivity(intent);
+            }
 
-            Intent intent = new Intent(context, AddActorActivity.class);
-            intent.putExtra("ID", actor.getId());
-            context.startActivity(intent);
         });
     }
 

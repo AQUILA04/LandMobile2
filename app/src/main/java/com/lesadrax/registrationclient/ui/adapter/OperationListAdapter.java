@@ -1,6 +1,7 @@
 package com.lesadrax.registrationclient.ui.adapter;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.OperationModel;
+import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +22,11 @@ public class OperationListAdapter extends RecyclerView.Adapter<OperationListAdap
     private  List<OperationModel> operationList = new ArrayList<>();
     private  String type;
     private Context context;
+
+    public OperationListAdapter(Context context) {
+        this.context = context;
+    }
+
     @NonNull
     @Override
     public OperationListAdapter.OperationListViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -31,9 +38,16 @@ public class OperationListAdapter extends RecyclerView.Adapter<OperationListAdap
 
     @Override
     public void onBindViewHolder(@NonNull OperationListAdapter.OperationListViewHolder holder, int position) {
-      OperationModel data = operationList.get(position);
-      holder.header.setText(data.getNup());
-      holder.pv.setVisibility(View.GONE);
+        OperationModel data = operationList.get(position);
+        holder.header.setText(data.getNup());
+        holder.pv.setVisibility(View.GONE);
+        holder.check.setVisibility(View.GONE);
+
+        holder.container.setOnClickListener(v -> {
+            Intent intent = new Intent(context, OperationActivity.class);
+            intent.putExtra("ID", data.getId());
+            context.startActivity(intent);
+        });
     }
 
     @Override
@@ -45,10 +59,14 @@ public class OperationListAdapter extends RecyclerView.Adapter<OperationListAdap
 
         TextView header;
         Button pv;
+        View check;
+        View container;
         public OperationListViewHolder(@NonNull View itemView) {
             super(itemView);
             header = itemView.findViewById(R.id.header);
             pv = itemView.findViewById(R.id.pv);
+            check = itemView.findViewById(R.id.check);
+            container = itemView.findViewById(R.id.container);
         }
     }
 

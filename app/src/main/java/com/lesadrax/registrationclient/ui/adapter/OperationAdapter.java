@@ -59,7 +59,7 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
 
 
         if(!selectable){
-            holder.pv.setVisibility(View.VISIBLE);
+            holder.pv.setVisibility(View.GONE);
             holder.container.setOnClickListener(v -> {
                 Intent intent = new Intent(context, OperationActivity.class);
                 intent.putExtra("DATA", d);

@@ -45,7 +45,7 @@ public class OperationValidatedActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         b = ActivityOperationValidatedBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        operationListAdapter = new OperationListAdapter();
+        operationListAdapter = new OperationListAdapter(this);
         b.rvMembers.setLayoutManager(new LinearLayoutManager(this));
         b.rvMembers.setAdapter(operationListAdapter);
 
@@ -86,9 +86,8 @@ public class OperationValidatedActivity extends AppCompatActivity {
                 isLoading = false;
                 b.progressBar.setVisibility(View.GONE);
                 if (response.isSuccessful() && response.body() != null) {
-                    Log.d("****SUCCESS", "=====> "+ response.body().toString());
+                    Log.d("****SUCCESS", "=====> "+ response.body());
                     List<OperationModel> actors = response.body().getData().getContent();
-                    Log.d("****Op", "====> "+response.body().getData().getContent().get(0).getNup());
                     operationListAdapter.addOperation(actors);
 
                     // Vérifier si c'est la dernière page

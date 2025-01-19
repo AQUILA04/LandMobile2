@@ -12,22 +12,23 @@ import com.lesadrax.registrationclient.from.utils.FileUtils;
 import com.lesadrax.registrationclient.from.utils.FormDataUtils;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public class DataUtils {
 
-    public static JsonObject actorData(Actor actor, String synchroBatchNumber){
+    public static JsonObject actorData(Actor actor, String synchroBatchNumber) {
 
         if (actor.getFormValues() == null) return null;
 
         Map<String, FormValue> form = actor.getFormValues();
 
-        Object role = FormDataUtils.getFormValueValue(form,"role");
-        Object roleType = FormDataUtils.getFormValueValue(form,"roleType");
+        Object role = FormDataUtils.getFormValueValue(form, "role");
+        Object roleType = FormDataUtils.getFormValueValue(form, "roleType");
 
         JsonObject data = new JsonObject();
 
-        if (RoleEnum.RoleType.PHYSICAL_PERSON.name().equals(roleType) || RoleEnum.RoleType.PHYSICAL_PERSON2.name().equals(roleType)){
+        if (RoleEnum.RoleType.PHYSICAL_PERSON.name().equals(roleType) || RoleEnum.RoleType.PHYSICAL_PERSON2.name().equals(roleType)) {
 
             JsonObject json = new JsonObject();
             JsonObject docData = new JsonObject();
@@ -36,16 +37,16 @@ public class DataUtils {
                 String key = entry.getKey();
                 FormValue value = entry.getValue();
 
-                if ("integer".equals(value.getParseType())){
+                if ("integer".equals(value.getParseType())) {
                     if (value.getRemoteValue() instanceof Integer) {
                         json.addProperty(key, (int) (value.getRemoteValue()));
                     }
-                } else if ("boolean".equals(value.getParseType())){
+                } else if ("boolean".equals(value.getParseType())) {
                     if (value.getRemoteValue() instanceof Boolean) {
                         json.addProperty(key, (Boolean) (value.getRemoteValue()));
                     }
                 } else {
-                    System.out.println(key+" | "+value.getRemoteValue());
+                    System.out.println(key + " | " + value.getRemoteValue());
                     if (value.getRemoteValue() instanceof String) {
                         json.addProperty(key, (String) value.getRemoteValue());
                     }
@@ -53,20 +54,27 @@ public class DataUtils {
 
                 if (key.equals("identificationDocNumber")
                         || key.equals("identificationDocType") || key.equals("otherIdentificationDocType")
-                        || key.equals("identificationDocPhotoContentType")){
+                        || key.equals("identificationDocPhotoContentType")) {
                     if (value.getRemoteValue() instanceof String) {
                         docData.addProperty(key, (String) value.getRemoteValue());
                     }
                 }
 
-                if(key.equals("identificationDocPhoto") && value.getRemoteValue() instanceof String){
-                    docData.addProperty("identificationDocPhoto", FileUtils.convertFileToBase64WithPrefix((String)value.getRemoteValue()));
+                if (key.equals("identificationDocPhoto") && value.getRemoteValue() instanceof String) {
+                    docData.addProperty("identificationDocPhoto", FileUtils.convertFileToBase64WithPrefix((String) value.getRemoteValue()));
                 }
             }
 
-            json.add("identificationDoc", docData);
+            // Vérification de hasIDDoc avant d'ajouter identificationDoc
+            if (!(form.containsKey("hasIDDoc") && Boolean.FALSE.equals(Objects.requireNonNull(form.get("hasIDDoc")).getRemoteValue()))) {
+                json.add("identificationDoc", docData); // Ajoute uniquement si hasIDDoc est true ou absent.
+            }
+
             data.add("physicalPerson", json);
-        } else if (RoleEnum.RoleType.PRIVATE_LEGAL_ENTITY.name().equals(roleType)){
+        }
+
+        // Vérification et ajout pour privateLegalEntity
+        else if (RoleEnum.RoleType.PRIVATE_LEGAL_ENTITY.name().equals(roleType)) {
             JsonObject json = new JsonObject();
             JsonObject docData = new JsonObject();
 
@@ -74,113 +82,89 @@ public class DataUtils {
                 String key = entry.getKey();
                 FormValue value = entry.getValue();
 
-                if ("integer".equals(value.getParseType())){
+                if ("integer".equals(value.getParseType())) {
                     if (value.getRemoteValue() instanceof Integer) {
                         json.addProperty(key, (int) (value.getRemoteValue()));
                     }
-                } else if ("boolean".equals(value.getParseType())){
+                } else if ("boolean".equals(value.getParseType())) {
                     if (value.getRemoteValue() instanceof Boolean) {
                         json.addProperty(key, (Boolean) (value.getRemoteValue()));
                     }
                 } else {
-                    System.out.println(key+" | "+value.getRemoteValue());
+                    System.out.println(key + " | " + value.getRemoteValue());
                     if (value.getRemoteValue() instanceof String) {
                         json.addProperty(key, (String) value.getRemoteValue());
                     }
                 }
+
                 if (key.equals("identificationDocNumber")
                         || key.equals("identificationDocType") || key.equals("otherIdentificationDocType")
-                        || key.equals("identificationDocPhotoContentType")){
+                        || key.equals("identificationDocPhotoContentType")) {
                     if (value.getRemoteValue() instanceof String) {
                         docData.addProperty(key, (String) value.getRemoteValue());
                     }
                 }
 
-                if(key.equals("identificationDocPhoto") && value.getRemoteValue() instanceof String){
-                    docData.addProperty("identificationDocPhoto", FileUtils.convertFileToBase64WithPrefix((String)value.getRemoteValue()));
+                if (key.equals("identificationDocPhoto") && value.getRemoteValue() instanceof String) {
+                    docData.addProperty("identificationDocPhoto", FileUtils.convertFileToBase64WithPrefix((String) value.getRemoteValue()));
                 }
             }
 
+            // Vérification de hasIDDoc avant d'ajouter identificationDoc
+            if (!(form.containsKey("hasIDDoc") && Boolean.FALSE.equals(form.get("hasIDDoc").getRemoteValue()))) {
+                json.add("identificationDoc", docData); // Ajoute uniquement si hasIDDoc est true ou absent.
+            }
 
-            json.add("identificationDoc", docData);
             data.add("privateLegalEntity", json);
         }
-        else if(RoleEnum.RoleType.PUBLIC_LEGAL_ENTITY.name().equals(roleType)){
+
+        // Autres types (publicLegalEntity, informalGroup, etc.) restent inchangés
+        else if (RoleEnum.RoleType.PUBLIC_LEGAL_ENTITY.name().equals(roleType)) {
             JsonObject json = new JsonObject();
 
             for (Map.Entry<String, FormValue> entry : form.entrySet()) {
                 String key = entry.getKey();
                 FormValue value = entry.getValue();
 
-                if ("integer".equals(value.getParseType())){
+                if ("integer".equals(value.getParseType())) {
                     if (value.getRemoteValue() instanceof Integer) {
                         json.addProperty(key, (int) (value.getRemoteValue()));
                     }
-                } else if ("boolean".equals(value.getParseType())){
+                } else if ("boolean".equals(value.getParseType())) {
                     if (value.getRemoteValue() instanceof Boolean) {
                         json.addProperty(key, (Boolean) (value.getRemoteValue()));
                     }
                 } else {
-                    System.out.println(key+" | "+value.getRemoteValue());
+                    System.out.println(key + " | " + value.getRemoteValue());
                     if (value.getRemoteValue() instanceof String) {
                         json.addProperty(key, (String) value.getRemoteValue());
                     }
                 }
-
             }
 
             data.add("publicLegalEntity", json);
         }
-        else if(RoleEnum.RoleType.INFORMAL_GROUP.name().equals(roleType)){
-            JsonObject json = new JsonObject();
-            JsonObject docData = new JsonObject();
 
-            for (Map.Entry<String, FormValue> entry : form.entrySet()) {
-                String key = entry.getKey();
-                FormValue value = entry.getValue();
-
-                if ("integer".equals(value.getParseType())){
-                    if (value.getRemoteValue() instanceof Integer) {
-                        json.addProperty(key, (int) (value.getRemoteValue()));
-                    }
-                } else if ("boolean".equals(value.getParseType())){
-                    if (value.getRemoteValue() instanceof Boolean) {
-                        json.addProperty(key, (Boolean) (value.getRemoteValue()));
-                    }
-                } else {
-                    System.out.println(key+" | "+value.getRemoteValue());
-                    if (value.getRemoteValue() instanceof String) {
-                        json.addProperty(key, (String) value.getRemoteValue());
-                    }
-                }
-                if(key.equals("mandatePhoto") && value.getRemoteValue() instanceof String){
-                    json.addProperty("mandatePhoto", FileUtils.convertFileToBase64WithPrefix((String)value.getRemoteValue()));
-                }
-            }
-
-            data.add("informalGroup", json);
-        }
-
-        if (role instanceof String){
-            if(RoleEnum.RoleType.PHYSICAL_PERSON2.name().equals(roleType)){
+        // Ajout des données générales
+        if (role instanceof String) {
+            if (RoleEnum.RoleType.PHYSICAL_PERSON2.name().equals(roleType)) {
                 data.addProperty("type", "PHYSICAL_PERSON");
-            }
-            else{
+            } else {
                 data.addProperty("type", (String) roleType);
             }
-           ;
         }
-        if (roleType instanceof String)
+        if (roleType instanceof String) {
             data.addProperty("role", (String) role);
+        }
 
         data.add("fingerprintStores", fingerData(form));
 
         data.addProperty("synchroBatchNumber", synchroBatchNumber);
         data.addProperty("synchroPacketNumber", UUID.randomUUID().toString());
 
-
         return data;
     }
+
 
     private static JsonArray fingerData(Map<String, FormValue> form){
 

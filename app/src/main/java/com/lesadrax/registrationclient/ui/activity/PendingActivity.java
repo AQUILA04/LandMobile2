@@ -37,7 +37,7 @@ public class PendingActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         b = ActivityPendingBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        actorAdapter = new ActorListAdapter();
+        actorAdapter = new ActorListAdapter("PENDING");
         b.rvMembers.setLayoutManager(new LinearLayoutManager(this));
         b.rvMembers.setAdapter(actorAdapter);
 

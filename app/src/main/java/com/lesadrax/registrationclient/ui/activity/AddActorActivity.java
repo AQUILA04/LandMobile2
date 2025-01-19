@@ -58,6 +58,7 @@ public class AddActorActivity extends AppCompatActivity {
     private List<RoleEnum> roles = new ArrayList<>();
 
     private ActivityAddActorBinding b;
+    boolean onlineMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,6 +106,7 @@ public class AddActorActivity extends AppCompatActivity {
         } else {
             b.title.setText("Modifier");
             loadData(id);
+            onlineMode = true;
         }
 
     }
@@ -308,9 +310,17 @@ public class AddActorActivity extends AppCompatActivity {
             }
             */
 
-            Intent intent = new Intent(this, FingerActivity.class).putExtra("ACTOR", a);
-            intent.putExtra("ONLINE_MODE", true);
-            startActivity(intent);
+            if(!onlineMode){
+                Intent intent = new Intent(this, FingerActivity.class).putExtra("ACTOR", a);
+                intent.putExtra("ONLINE_MODE", onlineMode);
+                startActivity(intent);
+            }
+            else{
+              startActivity(new Intent(this, ActorListActivity.class));
+              finish();
+            }
+
+
             //finish();
         });
     }

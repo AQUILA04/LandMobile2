@@ -117,7 +117,8 @@ public class FingerActivity extends AppCompatActivity {
         ArrayAdapter<String> fingerAdapter = new ArrayAdapter<>(this, R.layout.spinner_item, fingerNames);
         b.handList.setAdapter(fingerAdapter);
         //
-        b.btn.setOnClickListener(v->{
+        b.btn.setOnClickListener(v -> {
+            Log.d("FingerActivity", ""+isOnLineMode);
             if (!isOnLineMode) {
                 if (!isUpdate && (!finger1.get() || !finger2.get() || !finger3.get())) {
                     Toast.makeText(this, "Le scan des trois doigts est obligatoire", Toast.LENGTH_LONG).show();
@@ -139,13 +140,14 @@ public class FingerActivity extends AppCompatActivity {
                         runOnUiThread(() -> Toast.makeText(FingerActivity.this, "Enregistrement effectué", Toast.LENGTH_LONG).show());
                     });
                 }
-                //startActivity(new Intent(this, MainActivity.class));
+
                 startActivity(new Intent(this, ActorsActivity.class));
                 finishAffinity();
-            } else { // if online mode call api to update data
-                updateActor();
+            } else {
+                updateActor(); // Mode en ligne
             }
         });
+
 
         manageScanButton();
     }
