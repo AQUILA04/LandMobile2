@@ -22,7 +22,7 @@ public interface OperationDao {
     @Delete
     int deleteOperation(Operation data);
 
-    @Query("SELECT * FROM operations")
+    @Query("SELECT * FROM operations ")
     List<Operation> getAllOperations();
 
     @Query("SELECT * FROM operations WHERE id = :id")

@@ -6,6 +6,7 @@ import android.os.AsyncTask;
 import androidx.room.Room;
 
 import com.lesadrax.registrationclient.data.repository.db.AppDatabase;
+import com.lesadrax.registrationclient.from.model.ItemData;
 
 public class MyApp extends Application {
 
@@ -23,6 +24,8 @@ public class MyApp extends Application {
                         AppDatabase.class, "database")
                 .fallbackToDestructiveMigration()
                 .build();
+
+        ItemData.initData();
 
 //        AsyncTask.execute(() -> {
 //            if (getDatabase().taskDao().getAllTasks().isEmpty()) {

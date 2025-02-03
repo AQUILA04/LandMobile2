@@ -2,9 +2,11 @@ package com.lesadrax.registrationclient.ui.adapter;
 
 import android.content.Context;
 import android.content.Intent;
+import android.media.Image;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,6 +21,8 @@ import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import cn.pedant.SweetAlert.SweetAlertDialog;
 
 public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyViewHolder> {
 
@@ -57,9 +61,22 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
         holder.header.setText(d.getTag());
 
 
+        holder.pv.setVisibility(View.GONE);
 
+        if(d.getMessage() != null && !d.getMessage().isEmpty()){
+            holder.errorIcon.setVisibility(View.VISIBLE);
+            holder.messageIcon.setVisibility(View.VISIBLE);
+
+            holder.messageIcon.setOnClickListener(v->{
+                SweetAlertDialog infoDialog = new SweetAlertDialog(context, SweetAlertDialog.NORMAL_TYPE);
+                infoDialog.setTitleText("Information")
+                        .setContentText(d.getMessage())
+                        .setConfirmText("OK")
+                        .setConfirmClickListener(SweetAlertDialog::dismissWithAnimation)
+                        .show();
+            });
+        }
         if(!selectable){
-            holder.pv.setVisibility(View.GONE);
             holder.container.setOnClickListener(v -> {
                 Intent intent = new Intent(context, OperationActivity.class);
                 intent.putExtra("DATA", d);
@@ -104,12 +121,15 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
         private View container, check;
         private TextView header;
         private MaterialButton pv;
+        ImageView errorIcon, messageIcon;
         private MyViewHolder(@NonNull View itemView) {
             super(itemView);
             container = itemView.findViewById(R.id.container);
             header = itemView.findViewById(R.id.header);
             pv = itemView.findViewById(R.id.pv);
             check = itemView.findViewById(R.id.check);
+            errorIcon = itemView.findViewById(R.id.error_icon);
+            messageIcon = itemView.findViewById(R.id.message_icon);
         }
     }
 

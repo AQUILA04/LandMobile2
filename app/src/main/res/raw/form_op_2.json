@@ -23,8 +23,8 @@
   {
     "name": "firstConflictPartyOccupationDurationInMonth",
     "type": "number",
-    "label": "Durée d’occupation de la partie au conflit 1 (en mois)",
-    "extras": ["manuel"]
+    "parseType": "integer",
+    "label": "Durée d’occupation de la partie au conflit 1 (en mois)"
   },
   {
     "name": "secondConflictPartyNUP",
@@ -36,8 +36,8 @@
   {
     "name": "secondConflictPartyOccupationDurationInMonth",
     "type": "number",
-    "label": "Durée d’occupation de la partie au conflit 2 (en mois)",
-    "extras": ["manuel"]
+    "parseType": "integer",
+    "label": "Durée d’occupation de la partie au conflit 2 (en mois)"
   },
   {
     "name": "conflictObject",

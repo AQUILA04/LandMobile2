@@ -20,6 +20,7 @@ public class FormBackup {
     public static Map<String, FormValue> backupActor(JSONObject object, List<FormField> fields){
         Map<String, FormValue> data = backup(object, fields);
         Map<String, FormValue> result = backup(object, fields);
+
         for (Map.Entry<String, FormValue> entry : data.entrySet()) {
             if (entry.getKey().equals("representativeFullname")){
                 result.put("representative", entry.getValue());
@@ -43,64 +44,68 @@ public class FormBackup {
         Map<String, FormValue> data = new HashMap<>();
         Map<String, Object> keyValueMap = iterateJson(object);
 
+        Log.e("RRRRRRR1", fields+"");
 
         if (fields != null) {
             for (Map.Entry<String, Object> entry : keyValueMap.entrySet()) {
-                if (Objects.isNull(null)) continue;
-//                Log.d("KKKKK", entry.getValue());
-                Log.d("MAP", "Key: " + entry.getKey() + ", Valueee: " + entry.getValue());
+                Object value = entry.getValue();
+                if (value != null && value != JSONObject.NULL) {
+//                    Log.d("RRRRRRR3", "Key: " + entry.getKey() + ", Valueee: " + value+" "+Objects.isNull(value));
 
-                FormField field = findField(fields, entry.getKey());
-                if (field != null){
-                    if (field.getType().equals("spinner")){
+                    FormField field = findField(fields, entry.getKey());
+                    if (field != null) {
+                        if (field.getType().equals("spinner")) {
 
-                        if (field.getDataType() == null) {
-                            if (entry.getValue() instanceof String) {
-                                FormField.FormOption option = findOptionByName(field, (String) entry.getValue());
+                            Log.d("RRRRRRR", "Key: " + entry.getKey() + ", Value: " + value + "Type: "+ field.getType());
+
+                            if (field.getDataType() == null) {
+                                if (value instanceof String) {
+                                    FormField.FormOption option = findOptionByName(field, (String) value);
+                                    if (option != null) {
+                                        data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
+                                    }
+                                }
+                            } else if (field.getDataType() == FormField.DataType.KEY) {
+                                FormField.FormOption option = findOptionByKey(field, value);
                                 if (option != null) {
                                     data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
                                 }
+                            } else if (field.getDataType() == FormField.DataType.ID) {
+                                FormField.FormOption option = findOptionByID(field, toID(value));
+                                if (option != null) {
+                                    data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getId(), field.getParseType()));
+                                }
+                            } else {
+                                insetGeneric(data, entry.getKey(), value, field.getParseType());
                             }
-                        } else if (field.getDataType() == FormField.DataType.KEY){
-                            FormField.FormOption option = findOptionByKey(field, entry.getValue());
-                            if (option != null){
-                                data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
+
+                        } else if (field.getType().equals("radio")) {
+
+                            if (field.getDataType() == null) {
+                                insetGeneric(data, entry.getKey(), value, field.getParseType());
+                            } else if (field.getDataType() == FormField.DataType.KEY) {
+                                FormField.FormOption option = findOptionByKey(field, value);
+                                if (option != null) {
+                                    data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
+                                }
+                            } else if (field.getDataType() == FormField.DataType.ID) {
+                                FormField.FormOption option = findOptionByID(field, toID(value));
+                                if (option != null) {
+                                    data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getId(), field.getParseType()));
+                                }
+                            } else if (field.getDataType() == FormField.DataType.BOOL) {
+                                Boolean b = toBoolean(value);
+                                if (b != null) {
+                                    data.put(entry.getKey(), new FormValue(b ? 1 : 0, "", b, field.getParseType()));
+                                }
                             }
-                        } else if (field.getDataType() == FormField.DataType.ID){
-                            FormField.FormOption option = findOptionByID(field, toID(entry.getValue()));
-                            if (option != null){
-                                data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getId(), field.getParseType()));
-                            }
+
                         } else {
-                            insetGeneric(data, entry.getKey(), entry.getValue(), field.getParseType());
+                            insetGeneric(data, entry.getKey(), value, field.getParseType());
                         }
-
-                    } else if (field.getType().equals("radio")){
-
-                        if (field.getDataType() == null) {
-                            insetGeneric(data, entry.getKey(), entry.getValue(), field.getParseType());
-                        } else if (field.getDataType() == FormField.DataType.KEY){
-                            FormField.FormOption option = findOptionByKey(field, entry.getValue());
-                            if (option != null){
-                                data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
-                            }
-                        } else if (field.getDataType() == FormField.DataType.ID){
-                            FormField.FormOption option = findOptionByID(field, toID(entry.getValue()));
-                            if (option != null){
-                                data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getId(), field.getParseType()));
-                            }
-                        } else if (field.getDataType() == FormField.DataType.BOOL){
-                            Boolean b = toBoolean(entry.getValue());
-                            if (b != null){
-                                data.put(entry.getKey(), new FormValue(b ? 1 : 0, "", b, field.getParseType()));
-                            }
-                        }
-
                     } else {
-                        insetGeneric(data, entry.getKey(), entry.getValue(), field.getParseType());
+                        insetGeneric(data, entry.getKey(), value, null);
                     }
-                } else {
-                    insetGeneric(data, entry.getKey(), entry.getValue(), null);
                 }
             }
         }

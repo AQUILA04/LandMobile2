@@ -1,6 +1,6 @@
 [
   {
-    "name": "nui",
+    "name": "uin",
     "type": "text",
     "parseType": "string",
     "label": "NIU de l'acteur",
@@ -18,7 +18,7 @@
   },
   {
     "name": "phoneNumber",
-    "type": "text",
+    "type": "phone",
     "parseType": "string",
     "required": true,
     "label": "Numéro de la personne morale de droit public"
@@ -26,6 +26,7 @@
   {
     "name": "publicEntityType",
     "type": "spinner",
+    "required": true,
     "parseType": "string",
     "label": "Type de la personne morale de droit public",
     "dataType": "KEY",

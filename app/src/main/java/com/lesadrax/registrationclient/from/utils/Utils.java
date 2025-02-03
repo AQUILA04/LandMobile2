@@ -18,12 +18,18 @@ import java.nio.IntBuffer;
 
 import android.content.ContentResolver;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
 
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 import morpho.morphoKit.api.Matcher;
 import morpho.morphoKit.api.Record;
@@ -159,5 +165,47 @@ public class Utils {
 
 		// Return the absolute path of the file
 		return imageFile.getAbsolutePath();
+	}
+
+	@RequiresApi(api = Build.VERSION_CODES.O)
+	public static int calculateAge(String dateString) {
+		try {
+			// Définir le format de la date (YYYY-dd-MM)
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-dd-MM");
+
+			// Convertir la chaîne en LocalDate
+			LocalDate birthDate = LocalDate.parse(dateString, formatter);
+
+			// Obtenir la date actuelle
+			LocalDate currentDate = LocalDate.now();
+
+			// Calculer la différence en années (âge)
+			return Period.between(birthDate, currentDate).getYears();
+		} catch (DateTimeParseException e) {
+			// Gérer une chaîne de date mal formatée
+			System.err.println("Date invalide : " + dateString);
+			return -1; // Retourne -1 pour indiquer une erreur
+		}
+	}
+
+
+	@RequiresApi(api = Build.VERSION_CODES.O)
+	public static String getDateFromAge(int age) {
+		if (age < 0) {
+			throw new IllegalArgumentException("L'âge doit être un entier positif.");
+		}
+
+		// Obtenir l'année actuelle
+		int anneeActuelle = LocalDate.now().getYear();
+
+		// Calculer l'année de naissance
+		int anneeDeNaissance = anneeActuelle - age;
+
+		// Retourner la date au format "YYYY-mm-dd"
+		return anneeDeNaissance + "-01-01";
+	}
+
+	public static boolean isBase64Regex(String input) {
+		return input.matches("^[A-Za-z0-9+/=]+$") && input.length() % 4 == 0;
 	}
 }

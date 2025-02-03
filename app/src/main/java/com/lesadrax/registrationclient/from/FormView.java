@@ -179,6 +179,9 @@ public class FormView extends LinearLayout {
                     }
                 }
                 ((MySpinner) view).setSelectedItem(FormUtils.getInt(entry.getValue().getValue()));
+                if(((MySpinner)view).getText().isEmpty() && !entry.getValue().getValue().toString().isEmpty())
+                    ((MySpinner)view).setText(entry.getValue().getValue().toString());
+
                 continue;
             }
             if (view instanceof MyRadio){
@@ -278,7 +281,6 @@ public class FormView extends LinearLayout {
                             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
                                 // Not used in this example
                             }
-
                             @Override
                             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
                                 // Convert the text to uppercase as the user types
@@ -534,8 +536,13 @@ public class FormView extends LinearLayout {
                         myDate.getHintTv().setError(getContext().getString(R.string.champ_requis));
                         return null;
                     }
+                    if(myDate.getDateText() != null)
+                        formData.put(f.getName(), new FormValue(myDate.getDateText(), myDate.getDateText(), myDate.getDateText(), f.getParseType()));
+                    else if(!myDate.getText().trim().isEmpty())
+                        formData.put(f.getName(), new FormValue(myDate.getText(), myDate.getText(), myDate.getText(), f.getParseType()));
+                    else
+                        formData.put(f.getName(), new FormValue(myDate.getDateText(), myDate.getDateText(), myDate.getDateText(), f.getParseType()));
 
-                    formData.put(f.getName(), new FormValue(myDate.getDateText(), myDate.getDateText(), myDate.getDateText(), f.getParseType()));
                     break;
                 case "picker":
                     MyCustomPickerField myPicker = (MyCustomPickerField) v;
@@ -1094,6 +1101,18 @@ public class FormView extends LinearLayout {
 
     public interface OnTextChanged {
         void onSelect(String fieldID, String value);
+    }
+
+    public MySpinner finMySpinner(String tag){
+
+        View v = findViewWithTag(tag);
+        if (v != null){
+            if (v instanceof MySpinner){
+                return (MySpinner) v;
+            }
+        }
+
+        return null;
     }
 
 }

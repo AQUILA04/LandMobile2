@@ -100,6 +100,8 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         checklist = new Checklist();
         page = getIntent().getStringExtra("before");
 
+        b.uin.setText("LIN-");
+
         b.addRole.setOnClickListener(v->{
             showAddRolePopup();
         });
@@ -195,6 +197,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
             pos = position;
             Log.d("******PoZI", pos+" "+position);
             b.fingerImage.setImageResource(R.drawable.fg_icon);
+            b.uin.setText("LIN-");
         });
 
         validateCheckList();
@@ -227,32 +230,49 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         });
 
         b.scan.setOnClickListener(v->{
+            if (b.uin.getText().toString().trim().isEmpty() || b.uin.getText().toString().trim().equals("LIN-")) {
+                // Si l'EditText est vide ou contient uniquement "LIN-"
+                Toast.makeText(SignatureActivity.this, "NIU obligatoire", Toast.LENGTH_SHORT).show();
+            } else if (!b.uin.getText().toString().trim().startsWith("LIN-")) {
+                // Vérifier si le texte commence par "LIN-"
+                Toast.makeText(SignatureActivity.this, "Le NIU doit commencer par 'LIN-'", Toast.LENGTH_SHORT).show();
+            } else {
+                // Extraire la partie après "LIN-"
+                String chiffres = b.uin.getText().toString().trim().substring(4);
 
-            if(b.roleList.getText().toString().trim().isEmpty() | b.uin.getText().toString().trim().isEmpty() || b.handList.getText().toString().trim().isEmpty()){
-                Toast.makeText(this, "Le Rôle et le NIU sont obligatoires", Toast.LENGTH_SHORT).show();
-            }
-            else{
-                if (fingerManager.isDeviceAvailable()) {
-                    fingerManager.captureFingerprint(new FingerManager.OnFingerprintCapturedListener() {
-                        @Override
-                        public void onSuccess(Bitmap fingerprintImage) {
-                            Log.d("******Finger taken", "======> ");
-                            runOnUiThread(() -> {
-                                    b.fingerImage.setImageBitmap(fingerprintImage);
-                                    path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
+                // Vérifier si la partie après "LIN-" contient uniquement des chiffres
+                if (!chiffres.matches("\\d+")) {
+                    Toast.makeText(SignatureActivity.this, "La partie après 'LIN-' doit contenir uniquement des chiffres", Toast.LENGTH_SHORT).show();
+                }
+                else{
+                    if(b.roleList.getText().toString().trim().isEmpty()  || b.handList.getText().toString().trim().isEmpty()){
+                        Toast.makeText(this, "Veuillez remplir tous les champs.", Toast.LENGTH_SHORT).show();
+                    }
+                    else{
+                        if (fingerManager.isDeviceAvailable()) {
+                            fingerManager.captureFingerprint(new FingerManager.OnFingerprintCapturedListener() {
+                                @Override
+                                public void onSuccess(Bitmap fingerprintImage) {
+                                    Log.d("******Finger taken", "======> ");
+                                    runOnUiThread(() -> {
+                                        b.fingerImage.setImageBitmap(fingerprintImage);
+                                        path = Utils.convertBitmapToFile(fingerprintImage, ""+System.currentTimeMillis());
+                                    });
+                                }
+
+                                @Override
+                                public void onError(String errorMessage) {
+                                    //Toast.makeText(FingerActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                                    Log.d("*****FingerP", "======>  "+errorMessage);
+                                }
                             });
+                        } else {
+                            Toast.makeText(this, "No biometric device available.", Toast.LENGTH_SHORT).show();
                         }
-
-                        @Override
-                        public void onError(String errorMessage) {
-                            //Toast.makeText(FingerActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
-                            Log.d("*****FingerP", "======>  "+errorMessage);
-                        }
-                    });
-                } else {
-                    Toast.makeText(this, "No biometric device available.", Toast.LENGTH_SHORT).show();
+                    }
                 }
             }
+
         });
 
         b.validate.setOnClickListener(v->{

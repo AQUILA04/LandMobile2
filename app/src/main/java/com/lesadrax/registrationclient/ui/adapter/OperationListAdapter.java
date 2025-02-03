@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.OperationModel;
 import com.lesadrax.registrationclient.ui.activity.OperationActivity;
+import com.lesadrax.registrationclient.ui.activity.VerbalProcessActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,11 +41,17 @@ public class OperationListAdapter extends RecyclerView.Adapter<OperationListAdap
     public void onBindViewHolder(@NonNull OperationListAdapter.OperationListViewHolder holder, int position) {
         OperationModel data = operationList.get(position);
         holder.header.setText(data.getNup());
-        holder.pv.setVisibility(View.GONE);
+        holder.pv.setVisibility(View.VISIBLE);
         holder.check.setVisibility(View.GONE);
 
         holder.container.setOnClickListener(v -> {
             Intent intent = new Intent(context, OperationActivity.class);
+            intent.putExtra("ID", data.getId());
+            context.startActivity(intent);
+        });
+
+        holder.pv.setOnClickListener(v->{
+            Intent intent = new Intent(context, VerbalProcessActivity.class);
             intent.putExtra("ID", data.getId());
             context.startActivity(intent);
         });

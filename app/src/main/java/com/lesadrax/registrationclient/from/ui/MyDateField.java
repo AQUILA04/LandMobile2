@@ -212,4 +212,23 @@ public class MyDateField extends FrameLayout {
     public interface OnSelectListener {
         void onSelect(String date);
     }
+
+    /**
+     * Ajoute un TextWatcher pour écouter les modifications de texte.
+     *
+     * @param textWatcher Le TextWatcher à attacher à l'EditText interne.
+     */
+    public void addTextChangedListener(android.text.TextWatcher textWatcher) {
+        if (textView != null) {
+            textView.addTextChangedListener(textWatcher);
+        }
+    }
+
+    public String getText(){
+        return textView.getText().toString().trim();
+    }
+
+    public void setText(String text){
+        textView.setText(text);
+    }
 }

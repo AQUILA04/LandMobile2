@@ -10,80 +10,71 @@
     "description": "Saisir manuellement le numéro parcellaire unique et le lire à haute voix pour confirmation par le topographe."
   },
   {
+    "name": "surface",
+    "type": "text",
+    "parseType": "string",
+    "label": "Superficie de la parcelle"
+  },
+  {
+    "name": "landForm",
+    "type": "spinner",
+    "label": "Quelle est la forme de la parcelle?",
+    "options": [
+      {
+        "id": 1,
+        "name": "Régulière"
+      },
+      {
+        "id": 2,
+        "name": "Irrégulière"
+      }
+    ]
+  },
+  {
     "name": "region",
     "type": "spinner",
     "label": "Région",
     "options": [
       {
         "id": 1,
-        "name": "Maritime"
+        "name": "MARITIME"
       },
       {
         "id": 2,
-        "name": "Plateaux"
+        "name": "PLATEAUX"
       },
       {
         "id": 3,
-        "name": "Savane"
+        "name": "CENTRALE"
+      },
+      {
+        "id": 4,
+        "name": "KARA"
+      },
+      {
+        "id": 5,
+        "name": "SAVANES"
+      },
+      {
+        "id": 6,
+        "name": "DAGL"
       }
     ]
   },
   {
     "name": "prefecture",
     "type": "spinner",
-    "label": "Prefecture",
-    "options": [
-      {
-        "id": 1,
-        "name": "GOLFE"
-      },
-      {
-        "id": 2,
-        "name": "VO"
-      },
-      {
-        "id": 3,
-        "name": "YOTO"
-      }
-    ]
+    "label": "Prefecture"
   },
   {
     "name": "commune",
     "type": "spinner",
-    "label": "Commune",
-    "options": [
-      {
-        "id": 1,
-        "name": "GOLFE 1"
-      },
-      {
-        "id": 2,
-        "name": "GOLFE 2"
-      },
-      {
-        "id": 3,
-        "name": "GOLFE 3"
-      }
-    ]
+    "label": "Commune"
   },
   {
     "name": "canton",
     "type": "spinner",
-    "label": "Canton",
-    "options": [
-      {
-        "id": 1,
-        "name": "BAGUIDA"
-      },
-      {
-        "id": 2,
-        "name": "Bè"
-      },
-      {
-        "id": 3,
-        "name": "AFLAOU"
-      }
-    ]
+    "label": "Canton"
   },
   {
     "name": "locality",
@@ -113,6 +104,7 @@
     "name": "hasConflict",
     "type": "radio",
     "parseType": "boolean",
+    "dataType": "BOOL",
     "label": "Conflit",
     "required": true,
     "options": [

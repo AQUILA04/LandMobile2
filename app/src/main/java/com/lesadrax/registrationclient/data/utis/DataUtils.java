@@ -1,5 +1,7 @@
 package com.lesadrax.registrationclient.data.utis;
 
+import android.util.Log;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.lesadrax.registrationclient.data.model.Actor;
@@ -27,6 +29,7 @@ public class DataUtils {
         Object roleType = FormDataUtils.getFormValueValue(form, "roleType");
 
         JsonObject data = new JsonObject();
+        Log.d("***Role", "=====> "+form.get("birthDate"));
 
         if (RoleEnum.RoleType.PHYSICAL_PERSON.name().equals(roleType) || RoleEnum.RoleType.PHYSICAL_PERSON2.name().equals(roleType)) {
 
@@ -36,6 +39,7 @@ public class DataUtils {
             for (Map.Entry<String, FormValue> entry : form.entrySet()) {
                 String key = entry.getKey();
                 FormValue value = entry.getValue();
+                System.out.println("***"+key + " | " + value.getRemoteValue());
 
                 if ("integer".equals(value.getParseType())) {
                     if (value.getRemoteValue() instanceof Integer) {
@@ -45,7 +49,14 @@ public class DataUtils {
                     if (value.getRemoteValue() instanceof Boolean) {
                         json.addProperty(key, (Boolean) (value.getRemoteValue()));
                     }
-                } else {
+                }
+                else if(value.getRemoteValue() == null){
+                    System.out.println("***"+key + " | " + value.getRemoteValue());
+                    System.out.println("***"+key + " | " + value.getValue());
+                    System.out.println("***"+key + " | " + value.getDisplay());
+                    json.add(key, null);
+                }
+                else {
                     System.out.println(key + " | " + value.getRemoteValue());
                     if (value.getRemoteValue() instanceof String) {
                         json.addProperty(key, (String) value.getRemoteValue());
@@ -55,12 +66,15 @@ public class DataUtils {
                 if (key.equals("identificationDocNumber")
                         || key.equals("identificationDocType") || key.equals("otherIdentificationDocType")
                         || key.equals("identificationDocPhotoContentType")) {
-                    if (value.getRemoteValue() instanceof String) {
+                    if(value.getRemoteValue() == null){
+                        docData.add(key, null);
+                    }
+                    else if (value.getRemoteValue() instanceof String) {
                         docData.addProperty(key, (String) value.getRemoteValue());
                     }
                 }
 
-                if (key.equals("identificationDocPhoto") && value.getRemoteValue() instanceof String) {
+                if (key.equals("identificationDocPhoto") && value.getRemoteValue() instanceof String && !((String) value.getRemoteValue()).isEmpty()) {
                     docData.addProperty("identificationDocPhoto", FileUtils.convertFileToBase64WithPrefix((String) value.getRemoteValue()));
                 }
             }
@@ -174,12 +188,21 @@ public class DataUtils {
         JsonObject finger2 = new JsonObject();
         JsonObject finger3 = new JsonObject();
 
-        finger1.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerFirstName"));
-        finger1.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerFirstImage")));
-        finger2.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerSecondName"));
-        finger2.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerSecondImage")));
-        finger3.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerThirdName"));
-        finger3.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerThirdImage")));
+        if(FormDataUtils.getFormValueDisplay(form, "fingerFirstImage") != null){
+            finger1.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerFirstName"));
+            finger1.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerFirstImage")));
+            finger2.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerSecondName"));
+            finger2.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerSecondImage")));
+            finger3.addProperty("fingerStr", FormDataUtils.getFormValueDisplay(form, "fingerThirdName"));
+            finger3.addProperty("fingerprintImage", FileUtils.convertFileToBase64WithPrefix(FormDataUtils.getFormValueDisplay(form, "fingerThirdImage")));
+            data.add(finger1);
+            data.add(finger2);
+            data.add(finger3);
+
+            return data;
+        }
+
+
 
 
         // TODO Convert to bitmap
@@ -187,11 +210,7 @@ public class DataUtils {
 //        finger2.addProperty("fingerprintImage", );
 //        finger3.addProperty("fingerprintImage", );
 
-        data.add(finger1);
-        data.add(finger2);
-        data.add(finger3);
-
-        return data;
+       return null;
     }
 
 
@@ -211,15 +230,22 @@ public class DataUtils {
             if ("integer".equals(value.getParseType())){
                 if (value.getRemoteValue() instanceof Integer) {
                     data.addProperty(key, (int) (value.getRemoteValue()));
+                    System.out.println("***Clé "+key+" | "+value.getRemoteValue());
+                }
+                else
+                if(value.getRemoteValue() instanceof Double){
+                    data.addProperty(key, (((Double) value.getRemoteValue()).intValue()));
                 }
             } else if ("boolean".equals(value.getParseType())){
                 if (value.getRemoteValue() instanceof Boolean) {
+                    System.out.println("*******"+key+" | "+value.getRemoteValue());
                     data.addProperty(key, (Boolean) (value.getRemoteValue()));
                 }
             } else {
                 System.out.println(key+" | "+value.getRemoteValue());
                 if (value.getRemoteValue() instanceof String) {
                     data.addProperty(key, (String) value.getRemoteValue());
+                    System.out.println("***Clé "+key+" | "+value.getRemoteValue());
                 }
             }
 

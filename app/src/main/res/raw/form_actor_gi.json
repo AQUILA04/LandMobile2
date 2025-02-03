@@ -1,6 +1,6 @@
 [
   {
-    "name": "nui",
+    "name": "uin",
     "type": "text",
     "label": "NIU de l'acteur",
     "extras": [
@@ -13,7 +13,7 @@
     "type": "text",
     "parseType": "string",
     "required": true,
-    "label": "Nom du groupe informel"
+    "label": "Nom du groupe informel*"
   },
   {
     "name": "address",
@@ -38,6 +38,7 @@
   {
     "name": "groupType",
     "type": "spinner",
+    "required": true,
     "label": "Type de groupe informel",
     "dataType": "KEY",
     "options": [

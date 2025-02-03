@@ -3,7 +3,10 @@ package com.lesadrax.registrationclient.data.model;
 import com.google.gson.annotations.SerializedName;
 
 // Classe Conflict
-public  class Conflict {
+import com.google.gson.annotations.SerializedName;
+
+// Classe Conflict
+public class Conflict {
 
     @SerializedName("id")
     private int id;
@@ -95,7 +98,40 @@ public  class Conflict {
     @SerializedName("additionalInformation")
     private String additionalInformation;
 
+    @SerializedName("modeAcquisition")
+    private String modeAcquisition;
+
+    @SerializedName("siHeritageDeQui")
+    private String siHeritageDeQui;
+
+    @SerializedName("siHeritageDateDeces")
+    private String siHeritageDateDeces;
+
+    @SerializedName("girlCount")
+    private Integer girlCount;
+
+    @SerializedName("boyCount")
+    private Integer boyCount;
+
+    @SerializedName("dateAcquisition")
+    private String dateAcquisition;
+
+    @SerializedName("typePreuveAcquisition")
+    private String typePreuveAcquisition;
+
+    @SerializedName("photoTemoignage")
+    private String photoTemoignage;
+
+    @SerializedName("photoFicheTemoignage")
+    private String photoFicheTemoignage;
+
+    @SerializedName("pointOfAttention")
+    private String pointOfAttention;
+
     // Getters et Setters
+    // Tous les getters et setters sont générés ici pour chaque attribut
+
+    // Exemple d'un getter et setter :
     public int getId() {
         return id;
     }
@@ -335,4 +371,85 @@ public  class Conflict {
     public void setAdditionalInformation(String additionalInformation) {
         this.additionalInformation = additionalInformation;
     }
+
+    public String getModeAcquisition() {
+        return modeAcquisition;
+    }
+
+    public void setModeAcquisition(String modeAcquisition) {
+        this.modeAcquisition = modeAcquisition;
+    }
+
+    public String getSiHeritageDeQui() {
+        return siHeritageDeQui;
+    }
+
+    public void setSiHeritageDeQui(String siHeritageDeQui) {
+        this.siHeritageDeQui = siHeritageDeQui;
+    }
+
+    public String getSiHeritageDateDeces() {
+        return siHeritageDateDeces;
+    }
+
+    public void setSiHeritageDateDeces(String siHeritageDateDeces) {
+        this.siHeritageDateDeces = siHeritageDateDeces;
+    }
+
+    public Integer getGirlCount() {
+        return girlCount;
+    }
+
+    public void setGirlCount(Integer girlCount) {
+        this.girlCount = girlCount;
+    }
+
+    public Integer getBoyCount() {
+        return boyCount;
+    }
+
+    public void setBoyCount(Integer boyCount) {
+        this.boyCount = boyCount;
+    }
+
+    public String getDateAcquisition() {
+        return dateAcquisition;
+    }
+
+    public void setDateAcquisition(String dateAcquisition) {
+        this.dateAcquisition = dateAcquisition;
+    }
+
+    public String getTypePreuveAcquisition() {
+        return typePreuveAcquisition;
+    }
+
+    public void setTypePreuveAcquisition(String typePreuveAcquisition) {
+        this.typePreuveAcquisition = typePreuveAcquisition;
+    }
+
+    public String getPhotoTemoignage() {
+        return photoTemoignage;
+    }
+
+    public void setPhotoTemoignage(String photoTemoignage) {
+        this.photoTemoignage = photoTemoignage;
+    }
+
+    public String getPhotoFicheTemoignage() {
+        return photoFicheTemoignage;
+    }
+
+    public void setPhotoFicheTemoignage(String photoFicheTemoignage) {
+        this.photoFicheTemoignage = photoFicheTemoignage;
+    }
+
+    public String getPointOfAttention() {
+        return pointOfAttention;
+    }
+
+    public void setPointOfAttention(String pointOfAttention) {
+        this.pointOfAttention = pointOfAttention;
+    }
 }
+

@@ -110,7 +110,16 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             //Initializing IntentManager. This will be responsible for handling the license requests to Multiprotect.
             intentManager = new IntentManager();
             intentManager.setContext(getApplicationContext());
-            intentManager.initManager(multiprotectCallback);
+            try{
+                intentManager.initManager(multiprotectCallback);
+                if(mDeviceManagerMTops == null) {
+                    mDeviceManagerMTops = new DeviceManagerMtops();
+                    mDeviceManagerMTops.initialize(this);
+                }
+
+            }catch (Exception e){
+            }
+
             intentManager.start();
         }
 

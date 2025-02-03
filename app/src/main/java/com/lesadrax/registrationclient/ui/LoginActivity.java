@@ -75,11 +75,10 @@ public class LoginActivity extends AppCompatActivity {
         }
        else if(NetworkUtils.isInternetAvailable(LoginActivity.this)){
            sendRequest(id, password);
-
         }
         else {
-            //offlineLogin(id, password);
-            login(id, password);
+            offlineLogin(id, password);
+            //login(id, password);
         }
     }
 
@@ -151,6 +150,7 @@ public class LoginActivity extends AppCompatActivity {
                 } else {
                     // Erreur
                     runOnUiThread(progressDialog::dismiss);
+                    Log.d("****T", "====> "+response.code());
                     Toast.makeText(LoginActivity.this, "Identifants incorrects", Toast.LENGTH_SHORT).show();
                 }
             }

@@ -3,6 +3,7 @@ package com.lesadrax.registrationclient.from.ui;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.text.InputFilter;
+import android.text.TextWatcher;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -154,6 +155,17 @@ public class MyEditText extends FrameLayout {
 
     public void setText(String text){
         editText.setText(text);
+    }
+
+    /**
+     * Ajoute un TextWatcher pour écouter les modifications de texte.
+     *
+     * @param textWatcher Le TextWatcher à attacher à l'EditText interne.
+     */
+    public void addTextChangedListener(TextWatcher textWatcher) {
+        if (editText != null) {
+            editText.addTextChangedListener(textWatcher);
+        }
     }
 
 }

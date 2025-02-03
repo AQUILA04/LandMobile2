@@ -1,6 +1,6 @@
 [
   {
-    "name": "nui",
+    "name": "uin",
     "type": "text",
     "parseType": "string",
     "label": "NIU de l'acteur",
@@ -31,7 +31,7 @@
   },
   {
     "name": "sex",
-    "type": "radio",
+    "type": "spinner",
     "label": "Sexe*",
     "parseType": "string",
     "dataType": "KEY",
@@ -45,6 +45,11 @@
         "id": 2,
         "name": "Féminin",
         "key": "FEMININ"
+      },
+      {
+        "id": 3,
+        "name": "Sans objet",
+        "key": "SANS"
       }
     ]
   },
@@ -85,12 +90,19 @@
   {
     "name": "birthDate",
     "type": "date",
+    "parseType": "string",
     "label": "Date de naissance (jj/mm/aaaa)"
+  },
+  {
+    "name": "age",
+    "type": "number",
+    "label": "Donnez votre âge (Si date naissance non connu)",
+    "extras": ["manuel"]
   },
   {
     "name": "placeOfBirth",
     "type": "text",
-    "label": "Lieu de naissance*"
+    "label": "Lieu de naissance"
   },
   {
     "name": "nationality",
@@ -115,7 +127,7 @@
   {
     "name": "profession",
     "type": "spinner",
-    "label": "Profession*",
+    "label": "Profession",
     "options": [
       {
         "id": 1,
@@ -150,12 +162,12 @@
   {
     "name": "address",
     "type": "text",
-    "label": "Adresse*"
+    "label": "Adresse"
   },
   {
     "name": "primaryPhone",
     "type": "phone",
-    "label": "Téléphone 1 (WhatsApp)*"
+    "label": "Téléphone 1 (WhatsApp)"
   },
   {
     "name": "secondaryPhone",
@@ -222,7 +234,7 @@
   {
     "name": "socioCulturalGroup",
     "type": "spinner",
-    "label": "Groupe socio-culturel*",
+    "label": "Groupe socio-culturel",
     "options": [
       {
         "id": 1,
@@ -293,6 +305,42 @@
         "name": "Passeport togolais"
       },
       {
+        "id": 5,
+        "name": "Passeport étranger"
+      },
+      {
+        "id": 6,
+        "name": "Carte militaire d'identité"
+      },
+      {
+        "id": 7,
+        "name": "Carte d'identité consulaire"
+      },
+      {
+        "id": 8,
+        "name": "Carte scolaire"
+      },
+      {
+        "id": 9,
+        "name": "Certificat de nationalité"
+      },
+      {
+        "id": 10,
+        "name": "Certificat de mariage"
+      },
+      {
+        "id": 11,
+        "name": "Livret de famille"
+      },
+      {
+        "id": 12,
+        "name": "Permis de conduire"
+      },
+      {
+        "id": 13,
+        "name": "Attestation de dot"
+      },
+      {
         "id": -1,
         "name": "Autre (À préciser)"
       }
@@ -327,8 +375,7 @@
   },
   {
     "name": "witness",
-    "type": "picker",
-    "required": true,
+    "type": "text",
     "label": "Numéro d'Identification Unique (NIU) du témoin",
     "visibilityCondition": {
       "ref": "hasIDDoc",

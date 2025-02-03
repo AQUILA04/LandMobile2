@@ -157,7 +157,7 @@ public class MySpinner extends FrameLayout {
         int i = 0;
         for (FormField.FormOption o : options){
             if (o.getName().equals(name)){
-                autoCompleteTextView.setText(o.getName());
+                autoCompleteTextView.setText(o.getName(), false);
                 selectedItem = o;
 
                 if (onSelectListener != null)

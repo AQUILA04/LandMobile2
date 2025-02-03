@@ -30,6 +30,9 @@ public class OperationModel {
     @SerializedName("personType")
     private String personType;
 
+    @SerializedName("superficie")
+    private String superficie;
+
     @SerializedName("uin")
     private String uin;
 
@@ -150,4 +153,11 @@ public class OperationModel {
         this.conflict = conflict;
     }
 
+    public String getSuperficie() {
+        return superficie;
+    }
+
+    public void setSuperficie(String superficie) {
+        this.superficie = superficie;
+    }
 }

@@ -50,4 +50,21 @@
     <include
         android:id="@+id/print_pv"
         layout="@layout/print_pv"/>
+    <LinearLayout
+        android:id="@+id/progress_pan"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="50dp"
+        android:visibility="gone"
+        android:background="@color/bg">
+
+        <ProgressBar
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"/>
+
+    </LinearLayout>
+
 </LinearLayout>

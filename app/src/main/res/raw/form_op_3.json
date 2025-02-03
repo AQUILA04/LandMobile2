@@ -87,6 +87,9 @@
       { "id": 11, "name": "Plan avec 2 tampons" },
       { "id": 12, "name": "Plan avec 3 tampons" },
       { "id": 13, "name": "Déclaration verbale" },
+      { "id": 14, "name": "Reçu de vente" },
+      { "id": 15, "name": "Attestation de droit propriété" },
+      { "id": 16, "name": "Présomption" },
       { "id": -1, "name": "Autre (à préciser)" }
     ]
   },

@@ -9,15 +9,15 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClientSimple {
 
-    private static final String BASE_URL = "http://192.168.0.126:8081"; // Remplacez par l'URL de base de votre API
-    //private static final String BASE_URL = "https://c808-197-225-119-3.ngrok-free.app"; // Remplacez par l'URL de base de votre API
+    //private static final String BASE_URL = "http://192.168.0.126:8081"; // Remplacez par l'URL de base de votre API
+    private static final String BASE_URL = "https://4aba-102-117-30-159.ngrok-free.app"; // Remplacez par l'URL de base de votre API
     private static Retrofit retrofit = null;
 
     public static Retrofit getClient() {
         // Créer un intercepteur pour ajouter le token dans les en-têtes
 
 
-        if (retrofit == null) {
+        if(retrofit == null) {
 
             // Construire un client HTTP avec l'intercepteur
             OkHttpClient.Builder client = new OkHttpClient.Builder()

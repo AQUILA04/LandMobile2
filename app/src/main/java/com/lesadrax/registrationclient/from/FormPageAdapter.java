@@ -13,7 +13,9 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.from.model.FormField;
 import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.model.ItemData;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -60,6 +62,7 @@ public class FormPageAdapter extends FragmentStateAdapter {
 
         private FormPageData data;
 
+
         public static PageFragment newInstance(FormPageData page) {
             Bundle args = new Bundle();
             args.putSerializable(ARG_PAGE, page);
@@ -87,10 +90,6 @@ public class FormPageAdapter extends FragmentStateAdapter {
 
         @Override
         public void onPause() {
-//            Log.e("OOOOOO", "onPause");
-//            if (formView != null){
-//                formView.clearReceiver();
-//            }
             super.onPause();
         }
 
@@ -114,9 +113,37 @@ public class FormPageAdapter extends FragmentStateAdapter {
             if (data != null) {
                 formView.setRes(data.res);
                 formView.build();
+                formView.setOnSelectOption((fieldID, option) -> {
+                    Log.e("LLLLLLLL", fieldID+" | "+option.getName());
+                    if (fieldID.equals("region")) {
+                        formView.setOptions("prefecture", ItemData.getOptions(ItemData.Type.PREFECTURE, option.getName()));
+                        restoreDynamic("prefecture");
+                    }
+                    if (fieldID.equals("prefecture")) {
+                        formView.setOptions("commune", ItemData.getOptions(ItemData.Type.COMMUNE, option.getName()));
+                        restoreDynamic("commune");
+                    }
+                    if (fieldID.equals("commune")) {
+                        formView.setOptions("canton", ItemData.getOptions(ItemData.Type.CANTON, option.getName()));
+                        restoreDynamic("canton");
+                    }
+                });
+                System.out.println("DATTA : "+data.data);
                 if (data.data != null){
+                    System.out.println("DATTA2 : "+data.data);
                     formView.buildField(data.data);
 //                    Log.e("UUUUU2",data.data.toString());
+                }
+            }
+        }
+
+        private void restoreDynamic(String key){
+            if (data.dynamics != null) {
+                if (data.dynamics.containsKey(key)) {
+                    if (data.dynamics.get(key) != null) {
+                        formView.finMySpinner(key).setSelectedItem(data.dynamics.get(key));
+                        data.dynamics.remove(key);
+                    }
                 }
             }
         }
@@ -139,6 +166,7 @@ public class FormPageAdapter extends FragmentStateAdapter {
     public static class FormPageData implements Serializable {
         public int res;
         public Map<String, FormValue> data;
+        public Map<String, String> dynamics;
 
         public FormPageData(int res) {
             this.res = res;
@@ -147,6 +175,12 @@ public class FormPageAdapter extends FragmentStateAdapter {
         public FormPageData(int res, Map<String, FormValue> data) {
             this.res = res;
             this.data = data;
+        }
+
+        public FormPageData(int res, Map<String, FormValue> data, Map<String, String> dynamics) {
+            this.res = res;
+            this.data = data;
+            this.dynamics = dynamics;
         }
     }
 

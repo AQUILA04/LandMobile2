@@ -40,8 +40,10 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -60,6 +62,7 @@ public class OperationActivity extends AppCompatActivity {
 
     Checklist cbo;
     int id = 0;
+    String jsonString = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,7 +80,7 @@ public class OperationActivity extends AppCompatActivity {
         });
 
         if (id == 0){
-            build();
+            build(null);
         } else {
             b.title.setText("Modifier");
             loadData(id);
@@ -108,7 +111,6 @@ public class OperationActivity extends AppCompatActivity {
                                 List<FormField> fields = new ArrayList<>();
 
 
-
                                 List<FormField> f1 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_1);
                                 List<FormField> f2 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_2);
                                 List<FormField> f3 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_3);
@@ -122,7 +124,13 @@ public class OperationActivity extends AppCompatActivity {
 
                                 op = new Operation();
                                 op.setFormValues(backupData);
-                                build();
+
+                                Map<String, String> dynamics = new HashMap<>();
+                                dynamics.put("prefecture", dataObject.getString("prefecture"));
+                                dynamics.put("commune", dataObject.getString("commune"));
+                                dynamics.put("canton", dataObject.getString("canton"));
+
+                                build(dynamics);
 
 
                             } catch (Exception e){
@@ -136,7 +144,7 @@ public class OperationActivity extends AppCompatActivity {
                             Toast.makeText(OperationActivity.this, "Erreur", Toast.LENGTH_SHORT).show();
                             finish();
                             try {
-                                Log.d("*****Error", "=====> INIT NOT RESPONSE "+response.errorBody().string());
+                                Log.d("*Error", "=====> INIT NOT RESPONSE "+response.errorBody().string());
                             } catch (IOException e) {
                                 throw new RuntimeException(e);
                             }
@@ -155,7 +163,8 @@ public class OperationActivity extends AppCompatActivity {
 
     }
 
-    private void build(){
+    private void build(Map<String, String> dynamics){
+
         Map<String, FormValue> d1 = null;
         Map<String, FormValue> d2 = null;
         Map<String, FormValue> d3 = null;
@@ -165,7 +174,7 @@ public class OperationActivity extends AppCompatActivity {
             d3 = FormFieldParser.trimData(FormFieldParser.parseFormFields(this, R.raw.form_op_3), op.getFormValues());
         }
 
-        pageData.add(new FormPageAdapter.FormPageData(R.raw.form_op_1, d1));
+        pageData.add(new FormPageAdapter.FormPageData(R.raw.form_op_1, d1, dynamics));
         pageData.add(new FormPageAdapter.FormPageData(R.raw.form_op_2, d2));
         pageData.add(new FormPageAdapter.FormPageData(R.raw.form_op_3, d3));
 
@@ -230,7 +239,7 @@ public class OperationActivity extends AppCompatActivity {
                             }
                         } else {
                             // TODO call api to update data
-                            Log.d("***Enter", "=======> " );
+                            Log.d("*Enter", "=======> " );
                         }
                     }
                 }
