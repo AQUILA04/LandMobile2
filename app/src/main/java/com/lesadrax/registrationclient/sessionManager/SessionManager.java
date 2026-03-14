@@ -8,6 +8,8 @@ public class SessionManager {
     private static final String KEY_ACCESS_TOKEN = "accessToken"; // Clé pour stocker l'accessToken
     private static final String KEY_IS_FIRST_CONNECTION = "isFirstConnection"; // Clé pour gérer la première connexion
 
+    private static final String ID = "ID";
+
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor editor;
 
@@ -75,5 +77,14 @@ public class SessionManager {
     public void setFirstConnection(boolean isFirst) {
         editor.putBoolean(KEY_IS_FIRST_CONNECTION, isFirst);
         editor.apply();
+    }
+
+    public void setId(int id){
+        editor.putInt(ID, id);
+        editor.apply();
+    }
+
+    public int getId(){
+        return  sharedPreferences.getInt(ID, 0);
     }
 }

@@ -27,6 +27,21 @@ public class Actor implements Serializable {
     @Ignore
     private boolean selected;
 
+    @Ignore
+    private int personID = 0;
+
+    @Ignore
+    private int finger1ID = 0;
+
+    @Ignore
+    private int finger2ID = 0;
+
+    @Ignore
+    private int finger3ID = 0;
+
+    @Ignore
+    private int docID = 0;
+
 
 
     @TypeConverters(Converters.class) // Link the TypeConverter
@@ -108,7 +123,48 @@ public class Actor implements Serializable {
         return formValues;
     }
 
+    public int getPersonID() {
+        return personID;
+    }
+
+    public void setPersonID(int personID) {
+        this.personID = personID;
+    }
+
     public void setFormValues(Map<String, FormValue> formValues) {
         this.formValues = formValues;
+    }
+
+
+    public int getFinger1ID() {
+        return finger1ID;
+    }
+
+    public void setFinger1ID(int finger1ID) {
+        this.finger1ID = finger1ID;
+    }
+
+    public int getFinger2ID() {
+        return finger2ID;
+    }
+
+    public void setFinger2ID(int finger2ID) {
+        this.finger2ID = finger2ID;
+    }
+
+    public int getFinger3ID() {
+        return finger3ID;
+    }
+
+    public void setFinger3ID(int finger3ID) {
+        this.finger3ID = finger3ID;
+    }
+
+    public int getDocID() {
+        return docID;
+    }
+
+    public void setDocID(int docID) {
+        this.docID = docID;
     }
 }

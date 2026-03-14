@@ -8,6 +8,7 @@ import static com.lesadrax.registrationclient.data.model.RoleEnum.RoleType.PRIVA
 import static com.lesadrax.registrationclient.data.model.RoleEnum.RoleType.PUBLIC_LEGAL_ENTITY;
 import static com.lesadrax.registrationclient.from.utils.FormIntents.TEXT_PICKER_REQUEST;
 
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Build;
@@ -28,8 +29,11 @@ import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.data.model.RoleEnum;
+import com.lesadrax.registrationclient.data.model.UpdateModel;
+import com.lesadrax.registrationclient.data.model.UpdateResponse;
 import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
+import com.lesadrax.registrationclient.data.utis.DataUtils;
 import com.lesadrax.registrationclient.databinding.ActivityAddActorBinding;
 import com.lesadrax.registrationclient.from.FormView;
 import com.lesadrax.registrationclient.from.model.FormField;
@@ -44,12 +48,14 @@ import com.lesadrax.registrationclient.from.utils.Utils;
 import com.lesadrax.registrationclient.sessionManager.SessionManager;
 import com.lesadrax.registrationclient.ui.FingerActivity;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -61,6 +67,8 @@ import retrofit2.Response;
 
 public class AddActorActivity extends AppCompatActivity {
 
+    ProgressDialog progressDialog;
+
     private Actor actor;
     private List<RoleEnum> roles = new ArrayList<>();
 
@@ -69,7 +77,7 @@ public class AddActorActivity extends AppCompatActivity {
 
     private boolean isUpdating = false;
     private boolean isMoralEntity = false;
-
+    int id = 0;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -77,8 +85,10 @@ public class AddActorActivity extends AppCompatActivity {
         b = ActivityAddActorBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
+        progressDialog = new ProgressDialog(AddActorActivity.this);
+
         actor = (Actor) getIntent().getSerializableExtra("ACTOR");
-        int id = getIntent().getIntExtra("ID", 0);
+        id = getIntent().getIntExtra("ID", 0);
 
         b.back.setOnClickListener(v -> {
             onBackPressed();
@@ -151,42 +161,84 @@ public class AddActorActivity extends AppCompatActivity {
                                 List<FormField> fields = new ArrayList<>();
                                 String role = dataObject.getString("role");
                                 String roleType = null;
+                                actor = new Actor();
 
                                 if (!FormBackup.isnull(dataObject,"physicalPerson")){
+                                      JSONObject physicalObject = dataObject.getJSONObject("physicalPerson");
+                                      if(physicalObject.has("id")){
+                                          Log.d("****Has", "=====> "+physicalObject.getInt("id"));
+                                          actor.setPersonID(physicalObject.getInt("id"));
+                                      }
+                                      if(physicalObject.has("identificationDoc") && !physicalObject.isNull("identificationDoc")){
+                                          JSONObject doc = physicalObject.getJSONObject("identificationDoc");
+                                          if(doc.has("id"))
+                                              actor.setDocID(doc.getInt("id"));
+                                      }
 //                                    if (FormBackup.isnull(dataObject,"sex")){
                                     if ("SOCIAL_LAND_AGENT".equals(role) || "TOPOGRAPHER".equals(role) ){
                                         roleType = PHYSICAL_PERSON2.name();
                                         fields = FormFieldParser.parseFormFields(AddActorActivity.this, R.raw.form_actor_pp2);
+
                                     } else {
                                         roleType = PHYSICAL_PERSON.name();
                                         fields = FormFieldParser.parseFormFields(AddActorActivity.this, R.raw.form_actor_pp);
                                     }
                                 } else if (!FormBackup.isnull(dataObject,"privateLegalEntity")){
+                                    JSONObject privateLegalEntityObject = dataObject.getJSONObject("privateLegalEntity");
+                                    if(privateLegalEntityObject.has("id")){
+                                        actor.setPersonID(privateLegalEntityObject.getInt("id"));
+                                    }
                                     roleType = PRIVATE_LEGAL_ENTITY.name();
                                     fields = FormFieldParser.parseFormFields(AddActorActivity.this, R.raw.form_actor_pm_private);
                                 } else if (!FormBackup.isnull(dataObject,"publicLegalEntity")){
+                                    JSONObject publicLegalEntityObject = dataObject.getJSONObject("publicLegalEntity");
+                                    if(publicLegalEntityObject.has("id")){
+                                        actor.setPersonID(publicLegalEntityObject.getInt("id"));
+                                    }
                                     roleType = PUBLIC_LEGAL_ENTITY.name();
                                     fields = FormFieldParser.parseFormFields(AddActorActivity.this, R.raw.form_actor_pm_public);
                                 } else if (!FormBackup.isnull(dataObject,"informalGroup")){
+                                    JSONObject informalGroupObject = dataObject.getJSONObject("informalGroup");
+                                    if(informalGroupObject.has("id")){
+                                        actor.setPersonID(informalGroupObject.getInt("id"));
+                                    }
                                     roleType = INFORMAL_GROUP.name();
                                     fields = FormFieldParser.parseFormFields(AddActorActivity.this, R.raw.form_actor_gi);
                                 } else {
                                     Toast.makeText(AddActorActivity.this, "Erreur", Toast.LENGTH_SHORT).show();
                                     finish();
                                 }
+                                if(dataObject.has("fingerprintStores") && !dataObject.isNull("fingerprintStores")){
+                                    JSONArray fingerprint = dataObject.getJSONArray("fingerprintStores");
 
+                                    for(int i = 0; i < fingerprint.length(); i++){
+                                        JSONObject fp = fingerprint.getJSONObject(i);
+                                        if(i == 0){
+                                            actor.setFinger1ID(fp.getInt("id"));
+                                        }
+
+                                        if(i == 1){
+                                            actor.setFinger2ID(fp.getInt("id"));
+                                        }
+
+                                        if(i == 2){
+                                            actor.setFinger1ID(fp.getInt("id"));
+                                        }
+                                    }
+                                }
+                                Log.d("***ID", "====> "+actor.getPersonID());
                                 Map<String, FormValue> backupData = FormBackup.backupActor(dataObject, fields);
 
                                 System.out.println(roleType+"");
                                 backupData.put("roleType", new FormValue(roleType, roleType, roleType));
 
-                                actor = new Actor();
+
                                 actor.setFormValues(backupData);
                                 build();
 
 
                             } catch (Exception e){
-                                Toast.makeText(AddActorActivity.this, "Erreur", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(AddActorActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show();
                                 finish();
                                 e.printStackTrace();
                             }
@@ -353,21 +405,21 @@ public class AddActorActivity extends AppCompatActivity {
             data.put("role", new FormValue(selectedRoleItem.name(),selectedRoleItem.getTag(),selectedRoleItem.name(), "string"));
             data.put("roleType", new FormValue(selectedRoleItem.getType().name(),selectedRoleItem.getType().name(), selectedRoleItem.getType().name(), "string"));
             //
+            if(actor != null && actor.getFormValues() != null){
+                Log.d("****V", "======> 4 "+actor.getFormValues().get("fingerFirstName") );
+                if(actor.getFormValues().get("fingerFirstName") != null){
+                    data.put("fingerFirstName", actor.getFormValues().get("fingerFirstName"));
+                    data.put("fingerSecondName", actor.getFormValues().get("fingerSecondName"));
+                    data.put("fingerThirdName", actor.getFormValues().get("fingerThirdName"));
+                }
 
-            //
-            if(actor != null && actor.getFormValues().get("fingerFirstName") != null){
-                data.put("fingerFirstName", actor.getFormValues().get("fingerFirstName"));
-                data.put("fingerSecondName", actor.getFormValues().get("fingerSecondName"));
-                data.put("fingerThirdName", actor.getFormValues().get("fingerThirdName"));
-                data.put("fingerThirdImage", actor.getFormValues().get("fingerThirdImage"));
-                data.put("fingerFirstImage", actor.getFormValues().get("fingerFirstImage"));
-                data.put("fingerSecondImage", actor.getFormValues().get("fingerSecondImage"));
+                data.put("fingerThirdImage", null);
+                data.put("fingerFirstImage", null);
+                data.put("fingerSecondImage", null);
 
                 if(data.get("identificationDocPhoto") != null && Utils.isBase64Regex(data.get("identificationDocPhoto").getValue().toString())){
+                    Log.d("******Verif", "=======> ");
                    data.put("identificationDocPhoto", null);
-                   data.put("fingerFirstImage", null);
-                   data.put("fingerSecondImage", null);
-                   data.put("fingerThirdImage", null);
                 }
             }
 
@@ -422,6 +474,7 @@ public class AddActorActivity extends AppCompatActivity {
                 }
                 else{
                     if(actor == null){
+
                         AsyncTask.execute(() -> {
                             MyApp.getDatabase().actorDao().insertActor(a);
                             runOnUiThread(() -> Toast.makeText(AddActorActivity.this, "Enregistrement effectué", Toast.LENGTH_LONG).show());
@@ -440,18 +493,92 @@ public class AddActorActivity extends AppCompatActivity {
 
             }
             else{
+                a.setId(id);
+                a.setPersonID(actor.getPersonID());
+                a.setFinger1ID(actor.getFinger1ID());
+                a.setFinger2ID(actor.getFinger2ID());
+                a.setFinger3ID(actor.getFinger3ID());
+                a.setDocID(actor.getDocID());
                 if(!isMoralEntity){
                     Intent intent = new Intent(this, FingerActivity.class).putExtra("ACTOR", a);
                     intent.putExtra("ONLINE_MODE", onlineMode);
                     startActivity(intent);
                 }
                 else{
-                    startActivity(new Intent(this, ActorListActivity.class));
+
+                    runOnUiThread(()->{
+                        progressDialog.setMessage("Modification ...");
+                        progressDialog.show();
+                    });
+                    ApiService apiService = RetrofitClient.getClient(new SessionManager(AddActorActivity.this).getAccessToken()).create(ApiService.class);
+
+                    apiService.updateObject("" + id, DataUtils.actorData(a, "")).enqueue(new Callback<LinkedHashMap<String, Object>>() {
+                        @Override
+                        public void onResponse(Call<LinkedHashMap<String, Object>> call, Response<LinkedHashMap<String, Object>> response) {
+
+                            if (response.isSuccessful() && response.body() != null) {
+                                LinkedHashMap<String, Object> responseMap = response.body();
+
+                                // Vérification si "data" est présent dans la réponse
+                                if (responseMap.containsKey("data") && responseMap.get("data") != null) {
+                                    String dataStr = responseMap.get("data").toString().toLowerCase();
+
+                                    if (dataStr.contains("success")) {
+                                        runOnUiThread(() -> {
+                                            if (progressDialog != null && progressDialog.isShowing()) {
+                                                progressDialog.dismiss();
+                                            }
+
+                                            if (!isFinishing()) {
+                                                Toast.makeText(AddActorActivity.this, "Mise à jour effectuée", Toast.LENGTH_SHORT).show();
+                                                startActivity(new Intent(AddActorActivity.this, ActorListActivity.class));
+                                                finishAffinity();
+                                            }
+                                        });
+                                    } else {
+                                        runOnUiThread(() -> {
+                                            if (progressDialog != null && progressDialog.isShowing()) {
+                                                progressDialog.dismiss();
+                                            }
+                                            Toast.makeText(AddActorActivity.this, "Une erreur s'est produite dans la modification.", Toast.LENGTH_SHORT).show();
+                                        });
+                                    }
+                                } else {
+                                    runOnUiThread(() -> {
+                                        if (progressDialog != null && progressDialog.isShowing()) {
+                                            progressDialog.dismiss();
+                                        }
+                                        Toast.makeText(AddActorActivity.this, "Réponse invalide reçue.", Toast.LENGTH_SHORT).show();
+                                    });
+                                }
+                            } else {
+                                runOnUiThread(() -> {
+                                    if (progressDialog != null && progressDialog.isShowing()) {
+                                        progressDialog.dismiss();
+                                    }
+                                    try {
+                                        Toast.makeText(AddActorActivity.this, "Erreur : " + response.errorBody().string(), Toast.LENGTH_LONG).show();
+                                    } catch (IOException e) {
+                                        e.printStackTrace();
+                                    }
+                                });
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(Call<LinkedHashMap<String, Object>> call, Throwable t) {
+                            runOnUiThread(() -> {
+                                if (progressDialog != null && progressDialog.isShowing()) {
+                                    progressDialog.dismiss();
+                                }
+                                Toast.makeText(AddActorActivity.this, t.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                        }
+                    });
+
                 }
 
-              finish();
             }
-
 
             //finish();
         });
@@ -527,4 +654,13 @@ public class AddActorActivity extends AppCompatActivity {
         FormUtils.FilePickerResult(this, requestCode, resultCode, data);
     }
 
+
+
+    @Override
+    protected void onDestroy() {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
+        }
+        super.onDestroy();
+    }
 }

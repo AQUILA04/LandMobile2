@@ -62,10 +62,10 @@ public class PVActivity extends AppCompatActivity {
         View v = vi.inflate(R.layout.test, null);
         TextView region, prefectureP,  communeP, cantonP, villageP, pointAttentionP;
 
-        region = (TextView) v.findViewById(R.id.region);
+        region = v.findViewById(R.id.region);
         region.setText("REGION DE "+area);
          /**/
-        prefectureP = (TextView)v.findViewById(R.id.prefecture);
+        prefectureP = v.findViewById(R.id.prefecture);
         prefectureP.setText("PREFECTURE DE "+prefecture);
         communeP = v.findViewById(R.id.commune);
         communeP.setText("COMMUNE DE "+commune);
@@ -105,7 +105,6 @@ public class PVActivity extends AppCompatActivity {
 
                     @Override
                     public void onFinishPDFGeneration() {
-
 
                     }
 

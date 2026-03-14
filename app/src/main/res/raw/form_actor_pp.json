@@ -374,7 +374,7 @@
     }
   },
   {
-    "name": "witness",
+    "name": "witnessUIN",
     "type": "text",
     "label": "Numéro d'Identification Unique (NIU) du témoin",
     "visibilityCondition": {

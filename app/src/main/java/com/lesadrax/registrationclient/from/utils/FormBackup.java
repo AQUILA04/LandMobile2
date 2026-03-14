@@ -21,6 +21,34 @@ public class FormBackup {
         Map<String, FormValue> data = backup(object, fields);
         Map<String, FormValue> result = backup(object, fields);
 
+        if(object.has("fingerprintStores") && !object.isNull("fingerprintStores")){
+            Log.d("****V", "======> ");
+            try {
+                JSONArray fingerprintArray = object.getJSONArray("fingerprintStores");
+                // Parcours du tableau JSON
+                for (int i = 0; i < fingerprintArray.length(); i++) {
+                    JSONObject fingerprint = fingerprintArray.getJSONObject(i);
+
+                    if(i == 0){
+                        Log.d("****V", "======> 1");
+                        result.put("fingerFirstName", new FormValue(fingerprint.getString("fingerStr"), fingerprint.getString("fingerStr"), fingerprint.getString("fingerStr")));
+                    }
+                    if(i == 1){
+                        Log.d("****V", "======> 2");
+                        result.put("fingerSecondName", new FormValue(fingerprint.getString("fingerStr"), fingerprint.getString("fingerStr"), fingerprint.getString("fingerStr")));
+                    }
+
+                    if(i == 2){
+                        Log.d("****V", "======> 3");
+                        result.put("fingerThirdName", new FormValue(fingerprint.getString("fingerStr"), fingerprint.getString("fingerStr"), fingerprint.getString("fingerStr")));
+                    }
+                }
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+
         for (Map.Entry<String, FormValue> entry : data.entrySet()) {
             if (entry.getKey().equals("representativeFullname")){
                 result.put("representative", entry.getValue());
@@ -34,6 +62,7 @@ public class FormBackup {
             if (entry.getKey().equals("witnessFullname")){
                 result.put("witness", entry.getValue());
             }
+
         }
 
         return result;

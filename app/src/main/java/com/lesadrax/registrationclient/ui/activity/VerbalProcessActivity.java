@@ -133,8 +133,10 @@ public class VerbalProcessActivity extends AppCompatActivity {
 
         if(proprietaire.getPrimaryPhone() != null)
             phoneNumber = proprietaire.getPrimaryPhone();
+        else if(proprietaire.getContact() != null)
+            phoneNumber = proprietaire.getContact();
         else
-            phoneNumber = "-----";
+            phoneNumber = "-------";
 
         if(proprietaire.getAddress() != null)
             address = proprietaire.getAddress();
@@ -155,7 +157,7 @@ public class VerbalProcessActivity extends AppCompatActivity {
         maireAndSocial.setText("Technicien.ne topographe et M. / Mme " +socialLand.getName()+" "+socialLand.getFirstname()+" Agent socio foncier, commissionnés par la mairie de "+operationDetail.getCommune());
         owner.setText("Attendu M. / Mme "+proprietaire.getName()+" "+proprietaire.getFirstname()+" et ses limitrophes : les intéressés ayant été dûment prévenus de l’heure et du jour des opérations de cartographie, d’abornement des limites, de constatation et d’enregistrement des droits fonciers de sa parcelle.");
         owner2.setText("M. / Mme "+proprietaire.getName()+""+proprietaire.getFirstname()+"Document d’identification N° "+proprietaire.getIdentificationDocNumber()+" type: "+proprietaire.getIdentificationDocType());
-        limitrophe.setText("Après avoir reconnu les limites et la consistance générale de la parcelle qui est un terrain de forme .............. (régulière ou irrégulière), limité au Nord par "+limitropheN.getLastname()+" "+limitropheN.getFirstname()+"; au Sud par "+limitropheS.getLastname()+" "+limitropheS.getFirstname()+"; à l’Est par "+limitropheE.getLastname()+" "+limitropheE.getFirstname()+"; et à l’Ouest par "+limitropheO.getLastname()+" "+limitropheO.getFirstname()+" avec une superficie de .........................");
+        limitrophe.setText("Après avoir reconnu les limites et la consistance générale de la parcelle qui est un terrain de forme "+operationDetail.getLandForm()+", limité au Nord par "+limitropheN.getLastname()+" "+limitropheN.getFirstname()+"; au Sud par "+limitropheS.getLastname()+" "+limitropheS.getFirstname()+"; à l’Est par "+limitropheE.getLastname()+" "+limitropheE.getFirstname()+"; et à l’Ouest par "+limitropheO.getLastname()+" "+limitropheO.getFirstname()+" avec une superficie de "+operationDetail.getSurface()+" mètres carrés");
         LinearLayoutManager lm = new LinearLayoutManager(VerbalProcessActivity.this);
         actorsRecycler.setLayoutManager(lm);
 
@@ -348,7 +350,7 @@ public class VerbalProcessActivity extends AppCompatActivity {
         b.printPv.maireAndSocial.setText("Technicien.ne topographe et M. / Mme " +socialLand.getName()+" "+socialLand.getFirstname()+" Agent socio foncier, commissionnés par la mairie de "+operationDetail.getCommune());
         b.printPv.proprietaire.setText("Attendu M. / Mme "+proprietaire.getName()+" "+proprietaire.getFirstname()+" et ses limitrophes : les intéressés ayant été dûment prévenus de l’heure et du jour des opérations de cartographie, d’abornement des limites, de constatation et d’enregistrement des droits fonciers de sa parcelle.");
         b.printPv.proprietaire2.setText("M. / Mme "+proprietaire.getName()+""+proprietaire.getFirstname()+" Document d’identification N° "+identificationNumber+" type: "+identificationType);
-        b.printPv.limitrophe.setText("Après avoir reconnu les limites et la consistance générale de la parcelle qui est un terrain de forme .............. (régulière ou irrégulière), limité au Nord par "+limitropheN.getLastname()+" "+limitropheN.getFirstname()+"; au Sud par "+limitropheS.getLastname()+" "+limitropheS.getFirstname()+"; à l’Est par "+limitropheE.getLastname()+" "+limitropheE.getFirstname()+"; et à l’Ouest par "+limitropheO.getLastname()+" "+limitropheO.getFirstname()+" avec une superficie de "+operationDetail.getSurface());
+        b.printPv.limitrophe.setText("Après avoir reconnu les limites et la consistance générale de la parcelle qui est un terrain de forme "+operationDetail.getLandForm()+", limité au Nord par "+limitropheN.getLastname()+" "+limitropheN.getFirstname()+"; au Sud par "+limitropheS.getLastname()+" "+limitropheS.getFirstname()+"; à l’Est par "+limitropheE.getLastname()+" "+limitropheE.getFirstname()+"; et à l’Ouest par "+limitropheO.getLastname()+" "+limitropheO.getFirstname()+" avec une superficie de "+operationDetail.getSurface()+" mètres carré");
         b.printPv.emailAddress.setText("Demeurant à : "+address+"; tél : "+phoneNumber+"; Email : "+email);
         b.printPv.quality.setText("Qualité du déclarant : "+ Role.getRoleNameByCode(proprietaire.getRole()));
         LinearLayoutManager lm = new LinearLayoutManager(VerbalProcessActivity.this);

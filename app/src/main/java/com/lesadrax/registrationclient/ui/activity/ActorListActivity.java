@@ -84,8 +84,9 @@ public class ActorListActivity extends AppCompatActivity {
                 isLoading = false;
                 b.progressBar.setVisibility(View.GONE);
                 if (response.isSuccessful() && response.body() != null) {
-                    Log.d("****SUCCESS", "=====> "+ response.body().toString());
+                    Log.d("****SUCCESS", "=====> "+ response.body().getData().getTotalElements()+" ==== "+response.body().getData().getSize()+" ==="+" "+response.body().getData().getContent().size());
                     List<ActorListModel> actors = response.body().getData().getContent();
+                    Log.d("*****List", "====> "+actors.size());
                     actorAdapter.addActors(actors);
 
                     // Vérifier si c'est la dernière page

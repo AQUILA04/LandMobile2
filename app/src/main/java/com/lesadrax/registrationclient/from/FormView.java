@@ -431,6 +431,7 @@ public class FormView extends LinearLayout {
                         formData.put(f.getName(), new FormValue(number, String.valueOf(number), number, f.getParseType()));
                     }catch (NumberFormatException e){
                         e.printStackTrace();
+                        formData.put(f.getName(), new FormValue(value, value, value, f.getParseType()));
                     }
                     break;
 

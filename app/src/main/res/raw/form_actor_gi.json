@@ -51,18 +51,18 @@
     ]
   },
   {
-    "name": "representative",
-    "type": "picker",
+    "name": "representativeUIN",
+    "type": "text",
     "label": "Représentant/mandataire 1"
   },
   {
-    "name": "secondaryRepresentative",
-    "type": "picker",
+    "name": "secondaryRepresentativeUIN",
+    "type": "text",
     "label": "Représentant/mandataire 2"
   },
   {
-    "name": "thirdRepresentative",
-    "type": "picker",
+    "name": "thirdRepresentativeUIN",
+    "type": "text",
     "label": "Représentant/mandataire 3"
   },
   {

@@ -22,6 +22,8 @@ public class Operation implements Serializable {
 
     private boolean synced;
 
+    private boolean isCompleted;
+
     private String message;
 
     @Ignore
@@ -107,5 +109,13 @@ public class Operation implements Serializable {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public boolean isCompleted() {
+        return isCompleted;
+    }
+
+    public void setCompleted(boolean completed) {
+        isCompleted = completed;
     }
 }

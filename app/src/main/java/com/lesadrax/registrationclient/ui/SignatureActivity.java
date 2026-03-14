@@ -89,6 +89,12 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
 
     Operation data;
 
+    // 🔐 NEW: List to track already used UINs
+    private ArrayList<String> usedUins;
+
+    // 🔐 NEW: Boolean to control duplicate UIN prevention (true = prevent duplicates, false = allow duplicates)
+    private boolean preventDuplicateUin = false; // Vous pouvez changer cette valeur selon vos besoins
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -207,21 +213,23 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     private void validateCheckList(){
         //
         b.btn.setOnClickListener(v->{
-             for(int i = 0; i<validated.length; i++) {
-                 if (!validateActors.get(i)) {
-                     Toast.makeText(this, "Toutes les personnes doivent être validées.", Toast.LENGTH_SHORT).show();
-                     return;
-                 }
-             }
+            for(int i = 0; i<validated.length; i++) {
+                if (!validateActors.get(i)) {
+                    Toast.makeText(this, "Toutes les personnes doivent être validées.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
 
-             checklist.setBorderingList(borderingList);
+            checklist.setBorderingList(borderingList);
             if(getIntent().getStringExtra("before") != null && Objects.equals(getIntent().getStringExtra("before"), "before")){
                 startActivity(new Intent(this, OperationActivity.class).putExtra("cbo", checklist));
                 finish();
             }
             else{
+
                 data.setChecklistAfterOperation(checklist);
                 data.setChecklistBeforeOperation(cbo);
+                data.setCompleted(true);
                 Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().operationDao().insertOperation(data));
                 startActivity(new Intent(this, OperationsActivity.class));
                 finish();
@@ -282,13 +290,6 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                 progressDialog.setCancelable(false); // Ne pas pouvoir l'annuler
                 progressDialog.show();
                 authenticate(b.uin.getText().toString().trim(), FileUtils.convertFileToBase64WithPrefix(path), b.roleList.getText().toString().trim());
-                /* Simulation d'une tâche de 10 secondes
-                new Handler().postDelayed(() -> {
-                    progressDialog.dismiss(); // Fermer le ProgressDialog
-                    showPopup(); // Afficher le popup
-                }, 3000); // 10 sec*/
-                // Simulation d'une tâche de 10 secondes
-
             }
             else {
                 Toast.makeText(this, "Le scan est obligatoire pour l'authentification", Toast.LENGTH_SHORT).show();
@@ -326,7 +327,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
             layout.addView(uin);
         }
 
-        if(enterpriseName != null){
+        if(enterpriseName != null && !enterpriseName.isEmpty()){
             MaterialTextView entreprise = new MaterialTextView(this);
             entreprise.setText("Nom: "+enterpriseName);
             entreprise.setTextSize(18);
@@ -358,8 +359,8 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
             checklist.setInterestedThirdPartyUIN(niu);
         }
         else if(pos > 7){
-         Bordering bordering = new Bordering(roles.get(pos).getValue(), niu);
-         borderingList.add(bordering);
+            Bordering bordering = new Bordering(roles.get(pos).getValue(), niu);
+            borderingList.add(bordering);
         }
 
 
@@ -485,7 +486,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         etNewRole.setAdapter(limitAdapter);
         AtomicReference<Role> choosenRole = new AtomicReference<>(new Role());
         etNewRole.setOnItemClickListener((parent, view, position, id) -> {
-             choosenRole.set(limits.get(position));
+            choosenRole.set(limits.get(position));
         });
 
         rolesAdapter = new RolesAdapter(choosenLimits, this);
@@ -535,6 +536,17 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
 
 
     public void authenticate(String uin, String fingerprint, String role) {
+        // 🔐 NEW: Vérification des doublons de NIU
+        if (preventDuplicateUin && usedUins != null && usedUins.contains(uin)) {
+            runOnUiThread(() -> {
+                Toast.makeText(SignatureActivity.this,
+                        "Ce NIU (" + uin + ") a déjà été utilisé pour un autre rôle. Veuillez utiliser un NIU différent.",
+                        Toast.LENGTH_LONG).show();
+                progressDialog.dismiss();
+            });
+            return;
+        }
+
         AuthenticationData authenticationData = new AuthenticationData(uin, fingerprint, null);
 
         // Initialiser Retrofit et créer l'instance de l'API
@@ -544,15 +556,13 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         Log.d("*****Authenticate", "=======> "+authenticationData.toString());
         Call<AuthenticateResponse> call = apiService.authenticate(authenticationData);
 
-
-
         call.enqueue(new Callback<AuthenticateResponse>() {
             @Override
             public void onResponse(Call<AuthenticateResponse> call, Response<AuthenticateResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     // Récupérer l'objet AuthenticateResponse
                     runOnUiThread(() -> progressDialog.dismiss());
-                   AuthenticateResponse authenticateResponse = response.body();
+                    AuthenticateResponse authenticateResponse = response.body();
                     Log.d("******Success", "=====> "+response.body().toString());
 
                     // Extraire les données
@@ -578,21 +588,35 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                             Log.d("AUTH_SUCCESS", "Actor Firstname: " + actor.getFirstname());
                             Log.d("AUTH_SUCCESS", "Actor Lastname: " + actor.getLastname());
                             Log.d("AUTH_SUCCESS", "Actor Type: " + actor.getType());
+                            String type;
+                            if(actor.getType() != null) {
+                                type = actor.getType().name();
+                            } else {
+                                type = "";
+                            }
 
                             runOnUiThread(() -> {
-                                showPopup(actor.getLastname(), actor.getFirstname(), actor.getUin(), actor.getName());
+                                showPopup(actor.getLastname(), actor.getFirstname(), actor.getUin(), type);
                                 adapter.updatePosition(pos);
                                 validateActors.set(pos, true);
+
+                                // 🔐 NEW: Ajouter le NIU à la liste des UINs utilisés si la prévention des doublons est activée
+                                if (preventDuplicateUin) {
+                                    if (usedUins == null) {
+                                        usedUins = new ArrayList<>();
+                                    }
+                                    usedUins.add(uin);
+                                }
                             });
 
+                        } else {
+                            runOnUiThread(() -> {
+                                progressDialog.dismiss();
+                                Toast.makeText(SignatureActivity.this, "Acteur non disponible", Toast.LENGTH_SHORT).show();
+                            });
+                            Log.e("****AUTH_ERROR", "Data is null in the response.");
+                        }
                     } else {
-                        runOnUiThread(() -> {
-                            progressDialog.dismiss();
-                            Toast.makeText(SignatureActivity.this, "Acteur non disponible", Toast.LENGTH_SHORT).show();
-                        });
-                        Log.e("****AUTH_ERROR", "Data is null in the response.");
-                    }
-                } else {
                         runOnUiThread(() -> progressDialog.dismiss());
                         Toast.makeText(SignatureActivity.this, "Erreur : " + response.code(), Toast.LENGTH_SHORT).show();
                         Log.e("****AUTH_ERROR", "Code: " + response.code() + ", Message: " + response.message());

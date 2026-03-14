@@ -53,7 +53,9 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
         final Actor d = data.get(i);
 
         holder.header.setText(d.getRole());
-        holder.name.setText(d.getTag());
+        holder.name.setText(d.getName());
+        holder.uin.setText(d.getTag());
+
 
         holder.container.setOnClickListener(v -> {
             Log.d("*****FV", "======> "+d.getFormValues().toString());
@@ -116,13 +118,14 @@ public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.MyViewHolder
 
     public static class MyViewHolder extends RecyclerView.ViewHolder {
         private View container, check;
-        private TextView header, name;
+        private TextView header, name, uin;
         private ImageView errorIcon, messageIcon;
         private MyViewHolder(@NonNull View itemView) {
             super(itemView);
             container = itemView.findViewById(R.id.container);
             header = itemView.findViewById(R.id.header);
             name = itemView.findViewById(R.id.name);
+            uin = itemView.findViewById(R.id.uin);
             check = itemView.findViewById(R.id.check);
             errorIcon = itemView.findViewById(R.id.error_icon);
             messageIcon = itemView.findViewById(R.id.message_icon);

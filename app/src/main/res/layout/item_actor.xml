@@ -35,6 +35,13 @@
             android:textColor="@color/black"
             android:text="Zakari Komlan"
             android:id="@+id/name" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/black"
+            android:text=""
+            android:id="@+id/uin" />
     </LinearLayout>
 
     <!-- Check Icon -->

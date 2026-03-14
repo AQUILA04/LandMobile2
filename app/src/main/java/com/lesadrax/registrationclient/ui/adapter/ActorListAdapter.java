@@ -2,6 +2,7 @@ package com.lesadrax.registrationclient.ui.adapter;
 
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -65,13 +66,16 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
     public void onBindViewHolder(@NonNull ActorListViewHolder holder, int position) {
         ActorListModel actor = actorList.get(position);
         if(type != null){
-            holder.title.setText(actor.getRid());
+            if(!actor.getName().isEmpty())
+               holder.title.setText(actor.getName());
             holder.status.setText(Role.getFrenchTranslation(actor.getRegistrationStatus()));
             holder.status.setVisibility(View.VISIBLE);
         }
         else{
-            holder.title.setText(actor.getUin());
+            Log.d("******Here", "=====> ");
+            holder.title.setText(actor.getName());
             holder.status.setVisibility(View.GONE);
+            holder.uin.setText(actor.getUin());
 
         }
 
@@ -93,15 +97,17 @@ public class ActorListAdapter extends RecyclerView.Adapter<ActorListAdapter.Acto
     }
 
     public static class ActorListViewHolder extends RecyclerView.ViewHolder {
-        TextView title, subtitle;
+        TextView title, subtitle, uin, name;
         Button status;
         View container;
 
         public ActorListViewHolder(@NonNull View itemView) {
             super(itemView);
+
             container = itemView.findViewById(R.id.container);
             title = itemView.findViewById(R.id.header);
             subtitle = itemView.findViewById(R.id.name);
+            uin = itemView.findViewById(R.id.uin);
             status = itemView.findViewById(R.id.status);
         }
     }

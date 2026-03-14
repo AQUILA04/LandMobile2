@@ -10,7 +10,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class RetrofitClientSimple {
 
     //private static final String BASE_URL = "http://192.168.0.126:8081"; // Remplacez par l'URL de base de votre API
-    private static final String BASE_URL = "https://4aba-102-117-30-159.ngrok-free.app"; // Remplacez par l'URL de base de votre API
+    private static final String BASE_URL = "http://167.172.239.61:8081"; // Remplacez par l'URL de base de votre API
     private static Retrofit retrofit = null;
 
     public static Retrofit getClient() {

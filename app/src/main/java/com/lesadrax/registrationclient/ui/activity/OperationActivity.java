@@ -104,6 +104,7 @@ public class OperationActivity extends AppCompatActivity {
 
                             try {
                                 String jsonString = response.body().string();
+                                Log.d("******end", "======> "+jsonString);
                                 JSONObject jsonObject = new JSONObject(jsonString);
 
                                 // Access "data" key
@@ -191,6 +192,23 @@ public class OperationActivity extends AppCompatActivity {
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
                 current = position;
+                Log.d("*****Page", "====> "+current);
+                if(current == 0){
+                    b.title.setText("Constatation");
+
+                }
+                else if(current > 0){
+                    b.title.setText("Conflit");
+                }
+
+                if(current <2){
+                    b.btn.setText("Suivant");
+                }
+                else{
+                    b.btn.setText("Valider");
+                }
+
+
             }
 
             @Override
@@ -219,11 +237,14 @@ public class OperationActivity extends AppCompatActivity {
                                 if (FormUtils.getInt(result.get("hasConflict").getValue()) == 0) {
                                     isConflit = false;
                                     b.pager.setCurrentItem(2);
+                                    b.title.setText("Constatation");
                                 } else {
                                     isConflit = true;
+                                    b.title.setText("Conflit");
                                     b.pager.setCurrentItem(1);
                                 }
                             } else {
+                                b.title.setText("Constatation");
                                 isConflit = false;
                                 Toast.makeText(this, "Error", Toast.LENGTH_SHORT).show();
                             }
@@ -280,7 +301,7 @@ public class OperationActivity extends AppCompatActivity {
                 MyApp.getDatabase().operationDao().updateOperation(a);
                 runOnUiThread(() -> {
                     startActivity(new Intent(OperationActivity.this , OperationsActivity.class));
-                    finish();
+                    finishAffinity();
                 });
             }
 

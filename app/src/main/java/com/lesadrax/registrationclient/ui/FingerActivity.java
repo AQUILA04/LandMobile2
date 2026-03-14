@@ -1,5 +1,6 @@
 package com.lesadrax.registrationclient.ui;
 
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -29,18 +30,33 @@ import com.lesadrax.registrationclient.MultiprotectReceiverCallbackImpl;
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
+import com.lesadrax.registrationclient.data.model.UpdateModel;
+import com.lesadrax.registrationclient.data.model.UpdateResponse;
+import com.lesadrax.registrationclient.data.network.ApiService;
+import com.lesadrax.registrationclient.data.network.RetrofitClient;
+import com.lesadrax.registrationclient.data.utis.DataUtils;
 import com.lesadrax.registrationclient.databinding.ActivityFingerBinding;
 import com.lesadrax.registrationclient.databinding.ActivityOperationBinding;
 import com.lesadrax.registrationclient.from.model.FormValue;
 import com.lesadrax.registrationclient.from.utils.FingerManager;
 import com.lesadrax.registrationclient.from.utils.Utils;
+import com.lesadrax.registrationclient.sessionManager.SessionManager;
+import com.lesadrax.registrationclient.ui.activity.ActorListActivity;
 import com.lesadrax.registrationclient.ui.activity.ActorsActivity;
+import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 import com.lesadrax.registrationclient.ui.activity.MainActivity;
 import com.morpho.Intent_manager.IntentManager;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class FingerActivity extends AppCompatActivity {
     ActivityFingerBinding b;
@@ -55,6 +71,7 @@ public class FingerActivity extends AppCompatActivity {
     boolean isUpdate = false;
 
     boolean isOnLineMode = false;
+    ProgressDialog progressDialog;
 
 
     @Override
@@ -64,6 +81,7 @@ public class FingerActivity extends AppCompatActivity {
 
         setContentView(b.getRoot());
         //
+        progressDialog = new ProgressDialog(this);
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         fingerManager = new FingerManager(this);
         actor = (Actor) getIntent().getSerializableExtra("ACTOR");
@@ -153,6 +171,57 @@ public class FingerActivity extends AppCompatActivity {
     }
 
     private void updateActor(){
+
+        progressDialog.setMessage("Modification ...");
+        progressDialog.show();
+        ApiService apiService = RetrofitClient.getClient(new SessionManager(FingerActivity.this).getAccessToken()).create(ApiService.class);
+
+        apiService.updateObject("" + actor.getId(), DataUtils.actorData(actor, ""))
+                .enqueue(new Callback<LinkedHashMap<String, Object>>() {
+                    @Override
+                    public void onResponse(Call<LinkedHashMap<String, Object>> call, Response<LinkedHashMap<String, Object>> response) {
+                        Log.d("***update", "====> " + response.body());
+
+                        runOnUiThread(() -> {
+                            progressDialog.dismiss();
+
+                            if (response.isSuccessful() && response.body() != null) {
+                                LinkedHashMap<String, Object> responseMap = response.body();
+
+                                // Vérifier si la réponse contient "data"
+                                if (responseMap.containsKey("data") && responseMap.get("data") != null) {
+                                    String dataStr = Objects.requireNonNull(responseMap.get("data")).toString().toLowerCase();
+                                    if (dataStr.contains("success")) {
+                                        Toast.makeText(FingerActivity.this, "Mise à jour effectuée", Toast.LENGTH_SHORT).show();
+                                        startActivity(new Intent(FingerActivity.this, ActorListActivity.class));
+                                        finishAffinity();
+                                    } else {
+                                        Toast.makeText(FingerActivity.this, "Une erreur s'est produite dans la modification.", Toast.LENGTH_SHORT).show();
+                                    }
+                                } else {
+                                    Toast.makeText(FingerActivity.this, "Réponse invalide.", Toast.LENGTH_SHORT).show();
+                                }
+                            } else {
+                                String errorMessage = response.message();
+                                try {
+                                    Log.d("*****Error", "======> "+Objects.requireNonNull(response.errorBody()).string());
+                                    Toast.makeText(FingerActivity.this, "Erreur : " + Objects.requireNonNull(response.errorBody()).string(), Toast.LENGTH_LONG).show();
+                                } catch (IOException e) {
+                                    e.printStackTrace();
+                                }
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onFailure(Call<LinkedHashMap<String, Object>> call, Throwable t) {
+                        runOnUiThread(() -> {
+                            progressDialog.dismiss();
+                            Log.d("*****U", "=====> " + t.getMessage());
+                            Toast.makeText(FingerActivity.this, t.getMessage(), Toast.LENGTH_SHORT).show();
+                        });
+                    }
+                });
 
 
 

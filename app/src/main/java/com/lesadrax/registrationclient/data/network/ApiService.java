@@ -11,6 +11,8 @@ import com.lesadrax.registrationclient.data.model.SynchroData;
 import com.lesadrax.registrationclient.data.model.SynchroResponse;
 import com.lesadrax.registrationclient.data.model.UinDetailRequest;
 import com.lesadrax.registrationclient.data.model.UinDetailResponse;
+import com.lesadrax.registrationclient.data.model.UpdateModel;
+import com.lesadrax.registrationclient.data.model.UpdateResponse;
 import com.lesadrax.registrationclient.data.model.User;
 import com.lesadrax.registrationclient.data.model.UserResponse;
 
@@ -23,6 +25,7 @@ import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -84,4 +87,10 @@ public interface ApiService {
 
     @POST("land-reg/api/v1/actors/uin-details")
     Call<UinDetailResponse> uinDetailInfo(@Body UinDetailRequest request);
+
+    @PUT("land-reg/api/v1/actors/{id}")
+    Call<LinkedHashMap<String, Object>> updateObject(
+            @Path("id") String id,
+            @Body Object requestBody
+    );
 }

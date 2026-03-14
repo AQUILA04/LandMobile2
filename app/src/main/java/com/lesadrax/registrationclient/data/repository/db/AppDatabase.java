@@ -10,7 +10,7 @@ import com.lesadrax.registrationclient.data.repository.dao.ActorDao;
 import com.lesadrax.registrationclient.data.repository.dao.OperationDao;
 import com.lesadrax.registrationclient.data.repository.dao.UserDao;
 
-@Database(entities = {Actor.class, Operation.class, User.class}, version = 9)
+@Database(entities = {Actor.class, Operation.class, User.class}, version = 10)
 public abstract class AppDatabase extends RoomDatabase {
     public abstract ActorDao actorDao();
     public abstract OperationDao operationDao();

@@ -50,6 +50,7 @@
     "type": "spinner",
     "label": "Type de la personne morale de droit privé",
     "required": true,
+    "dataType": "KEY",
     "options": [
       { "id": 1, "name": "Entreprise" , "key": "ENTREPRISE"},
       { "id": 2, "name": "Association", "key": "ASSOCIATION" },

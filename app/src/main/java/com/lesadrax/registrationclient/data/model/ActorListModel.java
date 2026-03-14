@@ -7,6 +7,8 @@ public class ActorListModel {
     private String privateLegalEntity;
     private String publicLegalEntity;
     private String uin;
+
+    private String name;
     private String registrationStatus;
     private String statusObservation;
     private String rid;
@@ -118,5 +120,13 @@ public class ActorListModel {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }
