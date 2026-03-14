@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,7 +19,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.Toast;
+import java.io.Serializable;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -29,6 +33,7 @@ import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
 import com.lesadrax.registrationclient.data.model.ActorModel;
 import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
+import com.lesadrax.registrationclient.data.model.AuthenticateUinResponse;
 import com.lesadrax.registrationclient.data.model.AuthenticationData;
 import com.lesadrax.registrationclient.data.model.Bordering;
 import com.lesadrax.registrationclient.data.model.Checklist;
@@ -47,6 +52,7 @@ import com.lesadrax.registrationclient.ui.activity.OperationsActivity;
 import com.lesadrax.registrationclient.ui.adapter.RolesAdapter;
 import com.lesadrax.registrationclient.ui.adapter.SquareAdapter;
 
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -73,6 +79,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     Actor actor;
     SquareAdapter adapter;
     List<Integer> items;
+    List<ActorModel> actorList;
     ProgressDialog progressDialog;
     private static PowerManager.WakeLock wakeLock = null;
     ArrayList<Role> choosenLimits;
@@ -88,6 +95,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     Checklist cbo;
 
     Operation data;
+    ApiService apiService;
 
     // 🔐 NEW: List to track already used UINs
     private ArrayList<String> usedUins;
@@ -104,7 +112,11 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         //
 
         checklist = new Checklist();
+        actorList = new ArrayList<>();
         page = getIntent().getStringExtra("before");
+
+        apiService = RetrofitClient.getClient(new SessionManager(SignatureActivity.this).getAccessToken()).create(ApiService.class);
+
 
         b.uin.setText("LIN-");
 
@@ -129,6 +141,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         b.back.setOnClickListener(v->{
             onBackPressed();
         });
+        searchUIN();
         //
         //wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DoNotSleep");
 
@@ -222,15 +235,15 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
 
             checklist.setBorderingList(borderingList);
             if(getIntent().getStringExtra("before") != null && Objects.equals(getIntent().getStringExtra("before"), "before")){
-                startActivity(new Intent(this, OperationActivity.class).putExtra("cbo", checklist));
+                startActivity(new Intent(this, OperationActivity.class).putExtra("cbo", checklist).putExtra("actor_list_key", (Serializable)actorList));
                 finish();
             }
             else{
 
                 data.setChecklistAfterOperation(checklist);
-                data.setChecklistBeforeOperation(cbo);
+                //data.setChecklistBeforeOperation(cbo);
                 data.setCompleted(true);
-                Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().operationDao().insertOperation(data));
+                Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().operationDao().updateOperation(data));
                 startActivity(new Intent(this, OperationsActivity.class));
                 finish();
             }
@@ -550,8 +563,6 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         AuthenticationData authenticationData = new AuthenticationData(uin, fingerprint, null);
 
         // Initialiser Retrofit et créer l'instance de l'API
-        ApiService apiService = RetrofitClient.getClient(new SessionManager(SignatureActivity.this).getAccessToken()).create(ApiService.class);
-
         // Envoyer la requête
         Log.d("*****Authenticate", "=======> "+authenticationData.toString());
         Call<AuthenticateResponse> call = apiService.authenticate(authenticationData);
@@ -596,6 +607,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                             }
 
                             runOnUiThread(() -> {
+                                actorList.add(actor);
                                 showPopup(actor.getLastname(), actor.getFirstname(), actor.getUin(), type);
                                 adapter.updatePosition(pos);
                                 validateActors.set(pos, true);
@@ -632,6 +644,70 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
             }
         });
 
+    }
+
+
+    private void searchActorByUin(String uin) {
+        Call<AuthenticateUinResponse> call = apiService.getActorByUin(uin);
+
+        call.enqueue(new Callback<AuthenticateUinResponse>() {
+            @Override
+            public void onResponse(Call<AuthenticateUinResponse> call, @NonNull Response<AuthenticateUinResponse> response) {
+                if (response.isSuccessful()) {
+                    AuthenticateUinResponse authResponse = response.body();
+
+                    if (authResponse != null) {
+                        Log.d("****Tag", "Status global: " + authResponse.getStatus());
+                        Log.d("****Tag", "Code: " + authResponse.getStatusCode());
+                        Log.d("****Tag", "Service: " + authResponse.getService());
+
+                        ActorModel data = authResponse.getData();
+                        if (data != null) {
+                            runOnUiThread(() -> {
+                                Toast.makeText(SignatureActivity.this, "NIU valide et existant", Toast.LENGTH_LONG).show();
+                            });
+                        }
+                        else{
+                            runOnUiThread(() -> {
+                                Toast.makeText(SignatureActivity.this, "Cet NIU n'existe pas", Toast.LENGTH_LONG).show();
+                            });
+                        }
+                    }
+                } else {
+                    // Gérer les erreurs HTTP
+                    Log.e("****Tag", "Erreur HTTP: " + response.code());
+                    Toast.makeText(SignatureActivity.this,
+                            "Erreur serveur: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<AuthenticateUinResponse> call, Throwable t) {
+                // Gérer les erreurs réseau
+                Log.e("****Tag", "Erreur réseau: " + t.getMessage());
+                Toast.makeText(SignatureActivity.this,
+                        "Erreur de connexion: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+
+    public void searchUIN(){
+        b.uin.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (s.length() == 14) {
+                    String uin = s.toString();
+                    searchActorByUin(uin);
+                }
+            }
+        });
     }
 
 

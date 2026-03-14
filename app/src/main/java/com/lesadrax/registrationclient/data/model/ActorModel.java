@@ -1,6 +1,8 @@
 package com.lesadrax.registrationclient.data.model;
 
-public class ActorModel {
+import java.io.Serializable;
+
+public class ActorModel implements Serializable {
     private String uin;
     private String name;
     private String firstname;

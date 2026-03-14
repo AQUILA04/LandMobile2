@@ -60,7 +60,7 @@ public class SynchOperationActivity extends AppCompatActivity {
     private void load(){
         AsyncTask.execute(() -> {
             operations.clear();
-            operations.addAll(MyApp.getDatabase().operationDao().getAllOperations());
+            operations.addAll(MyApp.getDatabase().operationDao().getAllOperationsCompleted());
             runOnUiThread(() -> {
                 adapter.notifyDataSetChanged();
 //                b.opText.setText((operation == null) ? R.string.bcst : R.string.ccst);

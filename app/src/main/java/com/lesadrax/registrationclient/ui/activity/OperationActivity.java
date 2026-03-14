@@ -22,6 +22,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.lesadrax.registrationclient.MyApp;
 import com.lesadrax.registrationclient.R;
 import com.lesadrax.registrationclient.data.model.Actor;
+import com.lesadrax.registrationclient.data.model.ActorModel;
 import com.lesadrax.registrationclient.data.model.Checklist;
 import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.data.network.ApiService;
@@ -63,6 +64,7 @@ public class OperationActivity extends AppCompatActivity {
     Checklist cbo;
     int id = 0;
     String jsonString = "";
+    List<ActorModel> receivedList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,7 +75,9 @@ public class OperationActivity extends AppCompatActivity {
 
         op = (Operation) getIntent().getSerializableExtra("DATA");
         cbo = (Checklist) getIntent().getSerializableExtra("cbo");
-         id = getIntent().getIntExtra("ID", 0);
+        id = getIntent().getIntExtra("ID", 0);
+        receivedList = (List<ActorModel>) getIntent().getSerializableExtra("actor_list_key");
+
 
         b.back.setOnClickListener(v -> {
             onBackPressed();
@@ -288,10 +292,13 @@ public class OperationActivity extends AppCompatActivity {
             }
             a.setFormValues(data);
             if (op == null){
-                //MyApp.getDatabase().operationDao().insertOperation(a);
+                a.setChecklistBeforeOperation(cbo);
+                a.setActors(receivedList);
+                MyApp.getDatabase().operationDao().insertOperation(a);
                 Log.d("*****Enter", "=======>Here ");
                 runOnUiThread(() -> {
-                    startActivity(new Intent(OperationActivity.this , SignatureActivity.class).putExtra("before", "after").putExtra("DATA", a).putExtra("cbo", cbo));
+                    //startActivity(new Intent(OperationActivity.this , SignatureActivity.class).putExtra("before", "after").putExtra("DATA", a).putExtra("cbo", cbo));
+                    startActivity(new Intent(OperationActivity.this , OperationsActivity.class));
                     finish();
                 });
             } else {

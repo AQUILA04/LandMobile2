@@ -1,5 +1,6 @@
 package com.lesadrax.registrationclient.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -11,22 +12,29 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.gkemon.XMLtoPDF.PdfGenerator;
 import com.gkemon.XMLtoPDF.PdfGeneratorListener;
 import com.gkemon.XMLtoPDF.model.FailureResponse;
 import com.gkemon.XMLtoPDF.model.SuccessResponse;
-import com.google.android.material.textview.MaterialTextView;
 import com.lesadrax.registrationclient.R;
+import com.lesadrax.registrationclient.data.model.ActorModel;
 import com.lesadrax.registrationclient.data.model.Operation;
+import com.lesadrax.registrationclient.data.model.Role;
 import com.lesadrax.registrationclient.databinding.ActivityPvactivityBinding;
-import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
 import com.lesadrax.registrationclient.from.utils.FormDataUtils;
+import com.lesadrax.registrationclient.ui.adapter.ActorInPVAdapter;
+
+import java.util.Calendar;
+import java.util.List;
 
 public class PVActivity extends AppCompatActivity {
     ActivityPvactivityBinding b;
-    private String area = "", prefecture = "", canton = "", commune = "", village = "", place ="", pointAttention = "";
+    private String area = "", prefecture = "", canton = "", commune = "", village = "", place ="", pointAttention = "", surface = "", landForm ="";
     private PdfGenerator.XmlToPDFLifecycleObserver xmlToPDFLifecycleObserver;
+
+    List<ActorModel> actorModels;
      Operation op;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,7 +51,19 @@ public class PVActivity extends AppCompatActivity {
         village = FormDataUtils.getFormValueDisplay(op.getFormValues(), "village");
         canton = FormDataUtils.getFormValueDisplay(op.getFormValues(), "canton");
         place = FormDataUtils.getFormValueDisplay(op.getFormValues(), "place");
+        surface = FormDataUtils.getFormValueDisplay(op.getFormValues(), "surface");
+        landForm = FormDataUtils.getFormValueDisplay(op.getFormValues(), "landForm");
         pointAttention = FormDataUtils.getFormValueDisplay(op.getFormValues(), "pointAttention");
+
+        b.print.setText("Valider");
+
+        ActorModel topographe = actorModels.get(5);
+        ActorModel socialLand = actorModels.get(7);
+        ActorModel proprietaire = actorModels.get(3);
+        ActorModel limitropheN = actorModels.get(8);
+        ActorModel limitropheS = actorModels.get(9);
+        ActorModel limitropheE = actorModels.get(10);
+        ActorModel limitropheO = actorModels.get(11);
 
         b.printPv.region.setText("REGION DE "+area);
         b.printPv.prefecture.setText("PREFECTURE DE "+prefecture);
@@ -51,9 +71,30 @@ public class PVActivity extends AppCompatActivity {
         b.printPv.canton.setText("CANTON  "+canton);
         b.printPv.village.setText("VILLAGE "+village);
         b.printPv.pointAttention.setText(pointAttention);
+        Calendar c = Calendar.getInstance();
+        int month = c.get(Calendar.MONTH) +1;
+        b.printPv.topoAndSocial.setText("L’an "+ c.get(Calendar.YEAR)+" et le "+c.get(Calendar.DAY_OF_MONTH)+"/"+month+" , nous soussignés, M. / Mme "+topographe.getName()+" "+topographe.getFirstname());
+        b.printPv.maireAndSocial.setText("Technicien.ne topographe et M. / Mme " +socialLand.getName()+" "+socialLand.getFirstname()+" Agent socio foncier, commissionnés par la mairie de "+commune);
+        b.printPv.proprietaire.setText("Attendu M. / Mme "+proprietaire.getName()+" "+proprietaire.getFirstname()+" et ses limitrophes : les intéressés ayant été dûment prévenus de l’heure et du jour des opérations de cartographie, d’abornement des limites, de constatation et d’enregistrement des droits fonciers de sa parcelle.");
+        b.printPv.proprietaire2.setText("M. / Mme "+proprietaire.getName()+""+proprietaire.getFirstname()+" Document d’identification N° "+proprietaire.getIdentificationDocNumber()+" type: "+proprietaire.getIdentificationDocType());
+        b.printPv.limitrophe.setText("Après avoir reconnu les limites et la consistance générale de la parcelle qui est un terrain de forme "+landForm+", limité au Nord par "+limitropheN.getLastname()+" "+limitropheN.getFirstname()+"; au Sud par "+limitropheS.getLastname()+" "+limitropheS.getFirstname()+"; à l’Est par "+limitropheE.getLastname()+" "+limitropheE.getFirstname()+"; et à l’Ouest par "+limitropheO.getLastname()+" "+limitropheO.getFirstname()+" avec une superficie de "+surface+" mètres carré");
+        b.printPv.emailAddress.setText("Demeurant à : "+proprietaire.getAddress()+"; tél : "+proprietaire.getPrimaryPhone()+"; Email : "+proprietaire.getEmail());
+        b.printPv.quality.setText("Qualité du déclarant : "+ Role.getRoleNameByCode(proprietaire.getRole()));
+
+        LinearLayoutManager lm = new LinearLayoutManager(PVActivity.this);
+        b.printPv.actorsRecycler.setLayoutManager(lm);
+
+        ActorInPVAdapter adapter = new ActorInPVAdapter(actorModels);
+        b.printPv.actorsRecycler.setAdapter(adapter);
+        adapter.notifyDataSetChanged();
+
+
 
         b.print.setOnClickListener(v->{
-            generatePDF();
+            //generatePDF();
+            startActivity(new Intent(PVActivity.this , SignatureActivity.class).putExtra("before", "after").putExtra("DATA", op));
+            finish();
+
         });
     }
 

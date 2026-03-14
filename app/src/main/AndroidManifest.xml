@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.camera" />
 
@@ -15,7 +16,6 @@
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         android:minSdkVersion="16" />
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.hardwrae.camera" />
     <uses-permission android:name="android.permission.CAMERA2" />
 
@@ -36,6 +36,9 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
+        <activity
+            android:name=".ui.activity.TempVPActivity"
+            android:exported="false" />
         <activity
             android:name=".ui.activity.TestActivity"
             android:exported="false" />

@@ -2,6 +2,7 @@ package com.lesadrax.registrationclient.data.network;
 
 import com.lesadrax.registrationclient.data.model.ActorListModel;
 import com.lesadrax.registrationclient.data.model.AuthenticateResponse;
+import com.lesadrax.registrationclient.data.model.AuthenticateUinResponse;
 import com.lesadrax.registrationclient.data.model.AuthenticationData;
 import com.lesadrax.registrationclient.data.model.LoginRequest;
 import com.lesadrax.registrationclient.data.model.LoginResponse;
@@ -93,4 +94,7 @@ public interface ApiService {
             @Path("id") String id,
             @Body Object requestBody
     );
+
+    @GET("land-reg/api/v1/actors/uin/{uin}")
+    Call<AuthenticateUinResponse> getActorByUin(@Path("uin") String uin);
 }

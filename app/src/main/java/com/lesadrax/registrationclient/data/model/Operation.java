@@ -5,11 +5,13 @@ import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
+import com.lesadrax.registrationclient.data.repository.db.ActorListConverter;
 import com.lesadrax.registrationclient.data.repository.db.ChecklistConverter;
 import com.lesadrax.registrationclient.data.repository.db.Converters;
 import com.lesadrax.registrationclient.from.model.FormValue;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Map;
 
 @Entity(tableName = "operations")
@@ -37,6 +39,10 @@ public class Operation implements Serializable {
 
     @TypeConverters(ChecklistConverter.class)
     private Checklist checklistAfterOperation;
+
+    // Nouveau champ pour la liste d'acteurs (remplace persons)
+    @TypeConverters(ActorListConverter.class)
+    private List<ActorModel> actors;
 
     public long getId() {
         return id;
@@ -117,5 +123,13 @@ public class Operation implements Serializable {
 
     public void setCompleted(boolean completed) {
         isCompleted = completed;
+    }
+
+    public List<ActorModel> getActors() {
+        return actors;
+    }
+
+    public void setActors(List<ActorModel> actors) {
+        this.actors = actors;
     }
 }
