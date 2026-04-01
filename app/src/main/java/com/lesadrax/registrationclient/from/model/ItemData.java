@@ -119,7 +119,7 @@ public class ItemData {
         };
 
         for (int i = 0; i < countries.length; i++) {
-            countriesData.add(new FormField.FormOption(i, countries[i]));
+            countriesData.add(new FormField.FormOption(i+1, countries[i]));
         }
 
         return countriesData;

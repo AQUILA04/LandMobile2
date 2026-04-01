@@ -90,21 +90,26 @@ public class FormBackup {
                             if (field.getDataType() == null) {
                                 if (value instanceof String) {
                                     FormField.FormOption option = findOptionByName(field, (String) value);
+                                    Log.d("****Ici", "====> 1"+ entry.getKey());
                                     if (option != null) {
+                                        Log.d("****Ici", "====> 1"+ option.getKey()+" option "+option.getName()+" "+option.getId()+" "+field.getParseType());
                                         data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
                                     }
                                 }
                             } else if (field.getDataType() == FormField.DataType.KEY) {
                                 FormField.FormOption option = findOptionByKey(field, value);
+                                Log.d("****Ici", "====> 2"+ entry.getKey());;
                                 if (option != null) {
                                     data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getKey(), field.getParseType()));
                                 }
                             } else if (field.getDataType() == FormField.DataType.ID) {
                                 FormField.FormOption option = findOptionByID(field, toID(value));
+                                Log.d("****Ici", "====> 3"+ entry.getKey());
                                 if (option != null) {
                                     data.put(entry.getKey(), new FormValue(option.getId(), option.getName(), option.getId(), field.getParseType()));
                                 }
                             } else {
+                                Log.d("****Ici", "====> 4"+ entry.getKey());
                                 insetGeneric(data, entry.getKey(), value, field.getParseType());
                             }
 

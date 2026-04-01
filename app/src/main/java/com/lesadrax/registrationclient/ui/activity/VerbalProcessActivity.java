@@ -89,7 +89,7 @@ public class VerbalProcessActivity extends AppCompatActivity {
     public void generatePDF(){
         LayoutInflater vi = (LayoutInflater) VerbalProcessActivity.this.getSystemService(VerbalProcessActivity.this.LAYOUT_INFLATER_SERVICE);
         View v = vi.inflate(R.layout.print_pv, null);
-        TextView region, prefectureP,  communeP, cantonP, villageP, pointAttentionP, topoAndSocial, maireAndSocial, owner, limitrophe, owner2, emailAddress;
+        TextView region, prefectureP,  communeP, cantonP, villageP, pointAttentionP, topoAndSocial, maireAndSocial, owner, limitrophe, owner2, emailAddress, quality;
         RecyclerView actorsRecycler;
         region = (TextView) v.findViewById(R.id.region);
         region.setText("REGION DE "+operationDetail.getRegion());
@@ -111,7 +111,7 @@ public class VerbalProcessActivity extends AppCompatActivity {
         owner2 = v.findViewById(R.id.proprietaire_2);
         limitrophe = v.findViewById(R.id.limitrophe);
         emailAddress = v.findViewById(R.id.email_address);
-
+        quality = v.findViewById(R.id.quality);
 
         Calendar c = Calendar.getInstance();
         ActorModel topographe = getSpecificActor(uin.get(5));
@@ -158,10 +158,11 @@ public class VerbalProcessActivity extends AppCompatActivity {
         owner.setText("Attendu M. / Mme "+proprietaire.getName()+" "+proprietaire.getFirstname()+" et ses limitrophes : les intéressés ayant été dûment prévenus de l’heure et du jour des opérations de cartographie, d’abornement des limites, de constatation et d’enregistrement des droits fonciers de sa parcelle.");
         owner2.setText("M. / Mme "+proprietaire.getName()+""+proprietaire.getFirstname()+"Document d’identification N° "+proprietaire.getIdentificationDocNumber()+" type: "+proprietaire.getIdentificationDocType());
         limitrophe.setText("Après avoir reconnu les limites et la consistance générale de la parcelle qui est un terrain de forme "+operationDetail.getLandForm()+", limité au Nord par "+limitropheN.getLastname()+" "+limitropheN.getFirstname()+"; au Sud par "+limitropheS.getLastname()+" "+limitropheS.getFirstname()+"; à l’Est par "+limitropheE.getLastname()+" "+limitropheE.getFirstname()+"; et à l’Ouest par "+limitropheO.getLastname()+" "+limitropheO.getFirstname()+" avec une superficie de "+operationDetail.getSurface()+" mètres carrés");
+        quality.setText("Qualité du déclarant : "+ Role.getRoleNameByCode(proprietaire.getRole()));
         LinearLayoutManager lm = new LinearLayoutManager(VerbalProcessActivity.this);
         actorsRecycler.setLayoutManager(lm);
 
-        ActorInPVAdapter adapter = new ActorInPVAdapter(checklistActors);
+        ActorInPVAdapter adapter = new ActorInPVAdapter(checklistActors, true);
         actorsRecycler.setAdapter(adapter);
         adapter.notifyDataSetChanged();
 
@@ -322,8 +323,8 @@ public class VerbalProcessActivity extends AppCompatActivity {
             identificationType = "-----";
         }
 
-        if(proprietaire.getPrimaryPhone() != null)
-            phoneNumber = proprietaire.getPrimaryPhone();
+        if(proprietaire.getContact() != null)
+            phoneNumber = proprietaire.getContact();
         else
             phoneNumber = "-----";
 
@@ -357,7 +358,7 @@ public class VerbalProcessActivity extends AppCompatActivity {
 
         b.printPv.actorsRecycler.setLayoutManager(lm);
 
-        ActorInPVAdapter adapter = new ActorInPVAdapter(checklistActors);
+        ActorInPVAdapter adapter = new ActorInPVAdapter(checklistActors, true);
         b.printPv.actorsRecycler.setAdapter(adapter);
         adapter.notifyDataSetChanged();
         progressDialog.dismiss();

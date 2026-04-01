@@ -22,11 +22,11 @@ public interface OperationDao {
     @Delete
     int deleteOperation(Operation data);
 
-    @Query("SELECT * FROM operations")
+    @Query("SELECT * FROM operations WHERE synced =0")
     List<Operation> getAllOperations();
 
 
-    @Query("SELECT * FROM operations WHERE isCompleted =1")
+    @Query("SELECT * FROM operations WHERE isCompleted =1 AND synced =0")
     List<Operation> getAllOperationsCompleted();
 
 

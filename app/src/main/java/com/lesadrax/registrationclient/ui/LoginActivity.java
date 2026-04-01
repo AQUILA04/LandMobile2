@@ -103,6 +103,7 @@ public class LoginActivity extends AppCompatActivity {
                         //Toast.makeText(LoginActivity.this, "Token: " + loginResponse.getAccessToken(), Toast.LENGTH_SHORT).show();
                         SessionManager sessionManager = new SessionManager(LoginActivity.this);
                         sessionManager.saveAccessToken(loginResponse.getAccessToken());
+                        Log.d("****Session", "====> "+sessionManager.getAccessToken());
                         if(sessionManager.isFirstConnection()){
                             ApiService apiService1 = RetrofitClient.getClient(sessionManager.getAccessToken()).create(ApiService.class);
 

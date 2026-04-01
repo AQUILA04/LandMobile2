@@ -257,11 +257,11 @@ public class DataUtils {
 
     public   static JsonObject operationData(Operation operation, String synchroBatchNumber){
 
-        if (operation.getFormValues() == null || operation.getChecklistBeforeOperation() == null || operation.getChecklistAfterOperation() == null) return null;
+        if ((operation.getFormValues() == null || operation.getChecklistBeforeOperation() == null || operation.getChecklistAfterOperation() == null) && !synchroBatchNumber.equals("update")) return null;
 
         JsonObject data = new JsonObject();
         Checklist opB = operation.getChecklistBeforeOperation();
-        Checklist opA = operation.getChecklistBeforeOperation();
+        Checklist opA = operation.getChecklistAfterOperation();
         Map<String, FormValue> form = operation.getFormValues();
 
         for (Map.Entry<String, FormValue> entry : form.entrySet()) {
@@ -298,8 +298,17 @@ public class DataUtils {
 
         }
 
-        data.add("lastCheckListOperation", convertChecklistToJson(opA));
-        data.add("firstCheckListOperation", convertChecklistToJson(opB));
+        if(opA != null)
+           data.add("lastCheckListOperation", convertChecklistToJson(opA));
+        if(opB != null)
+            data.add("firstCheckListOperation", convertChecklistToJson(opB));
+
+        JsonObject conflict = buildJsonObject(form);
+        if(operation.getConflitID() > 0){
+            conflict.addProperty("id", operation.getConflitID()); //mis pour la modification d'une constatation
+            data.addProperty("id", operation.getId());
+        }
+
         data.add("conflict", buildJsonObject(form));
         data.addProperty("synchroPacketNumber", UUID.randomUUID().toString());
         data.addProperty("synchroBatchNumber", synchroBatchNumber);

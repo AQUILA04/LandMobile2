@@ -28,6 +28,8 @@ public class Operation implements Serializable {
 
     private String message;
 
+    private long conflitID;
+
     @Ignore
     private boolean selected;
 
@@ -131,5 +133,13 @@ public class Operation implements Serializable {
 
     public void setActors(List<ActorModel> actors) {
         this.actors = actors;
+    }
+
+    public long getConflitID() {
+        return conflitID;
+    }
+
+    public void setConflitID(long conflitID) {
+        this.conflitID = conflitID;
     }
 }

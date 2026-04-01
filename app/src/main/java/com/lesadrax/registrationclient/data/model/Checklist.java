@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.List;
 
 public class Checklist implements Serializable {
+    private int id;
     private String mayorUIN;
     private String traditionalChiefUIN;
     private String notableUIN;
@@ -17,6 +18,14 @@ public class Checklist implements Serializable {
     private String interestedThirdPartyUIN;
 
     private List<Bordering> borderingList;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     // Getters et Setters
     public String getMayorUIN() { return mayorUIN; }
@@ -56,6 +65,23 @@ public class Checklist implements Serializable {
 
     public List<Bordering> getBorderingList() { return borderingList; }
     public void setBorderingList(List<Bordering> borderingList) { this.borderingList = borderingList; }
+
+
+    @Override
+    public String toString() {
+        return "Checklist{" +
+                "id=" + id +
+                ", mayorUIN='" + mayorUIN + '\'' +
+                ", traditionalChiefUIN='" + traditionalChiefUIN + '\'' +
+                ", notableUIN='" + notableUIN + '\'' +
+                ", geometerUIN='" + geometerUIN + '\'' +
+                ", ownerUIN='" + ownerUIN + '\'' +
+                ", topographerUIN='" + topographerUIN + '\'' +
+                ", socialLandAgentUIN='" + socialLandAgentUIN + '\'' +
+                ", interestedThirdPartyUIN='" + interestedThirdPartyUIN + '\'' +
+                ", borderingList=" + borderingList +
+                '}';
+    }
 }
 
 

@@ -41,14 +41,16 @@ public class PVActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
        b = ActivityPvactivityBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        b.title.setText("PV PROVISOIRE");
         op = (Operation) getIntent().getSerializableExtra("DATA");
+        actorModels = op.getActors();
         xmlToPDFLifecycleObserver = new PdfGenerator.XmlToPDFLifecycleObserver(this);
         getLifecycle().addObserver(xmlToPDFLifecycleObserver);
 
         area = FormDataUtils.getFormValueDisplay(op.getFormValues(), "region");
         prefecture = FormDataUtils.getFormValueDisplay(op.getFormValues(), "prefecture");
         commune = FormDataUtils.getFormValueDisplay(op.getFormValues(), "commune");
-        village = FormDataUtils.getFormValueDisplay(op.getFormValues(), "village");
+        village = FormDataUtils.getFormValueDisplay(op.getFormValues(), "locality");
         canton = FormDataUtils.getFormValueDisplay(op.getFormValues(), "canton");
         place = FormDataUtils.getFormValueDisplay(op.getFormValues(), "place");
         surface = FormDataUtils.getFormValueDisplay(op.getFormValues(), "surface");
@@ -73,12 +75,14 @@ public class PVActivity extends AppCompatActivity {
         b.printPv.pointAttention.setText(pointAttention);
         Calendar c = Calendar.getInstance();
         int month = c.get(Calendar.MONTH) +1;
-        b.printPv.topoAndSocial.setText("L’an "+ c.get(Calendar.YEAR)+" et le "+c.get(Calendar.DAY_OF_MONTH)+"/"+month+" , nous soussignés, M. / Mme "+topographe.getName()+" "+topographe.getFirstname());
-        b.printPv.maireAndSocial.setText("Technicien.ne topographe et M. / Mme " +socialLand.getName()+" "+socialLand.getFirstname()+" Agent socio foncier, commissionnés par la mairie de "+commune);
-        b.printPv.proprietaire.setText("Attendu M. / Mme "+proprietaire.getName()+" "+proprietaire.getFirstname()+" et ses limitrophes : les intéressés ayant été dûment prévenus de l’heure et du jour des opérations de cartographie, d’abornement des limites, de constatation et d’enregistrement des droits fonciers de sa parcelle.");
-        b.printPv.proprietaire2.setText("M. / Mme "+proprietaire.getName()+""+proprietaire.getFirstname()+" Document d’identification N° "+proprietaire.getIdentificationDocNumber()+" type: "+proprietaire.getIdentificationDocType());
+        String contact = "", docNumber = "", doctype = "";
+
+        b.printPv.topoAndSocial.setText("L’an "+ c.get(Calendar.YEAR)+" et le "+c.get(Calendar.DAY_OF_MONTH)+"/"+month+" , nous soussignés, M. / Mme "+topographe.getLastname()+" "+topographe.getFirstname());
+        b.printPv.maireAndSocial.setText("Technicien.ne topographe et M. / Mme " +socialLand.getLastname()+" "+socialLand.getFirstname()+" Agent socio foncier, commissionnés par la mairie de "+commune);
+        b.printPv.proprietaire.setText("Attendu M. / Mme "+proprietaire.getLastname()+" "+proprietaire.getFirstname()+" et ses limitrophes : les intéressés ayant été dûment prévenus de l’heure et du jour des opérations de cartographie, d’abornement des limites, de constatation et d’enregistrement des droits fonciers de sa parcelle.");
+        b.printPv.proprietaire2.setText("M. / Mme "+proprietaire.getLastname()+" "+proprietaire.getFirstname()+" Document d’identification N° "+proprietaire.getIdentificationDocNumber()+" type: "+proprietaire.getIdentificationDocType());
         b.printPv.limitrophe.setText("Après avoir reconnu les limites et la consistance générale de la parcelle qui est un terrain de forme "+landForm+", limité au Nord par "+limitropheN.getLastname()+" "+limitropheN.getFirstname()+"; au Sud par "+limitropheS.getLastname()+" "+limitropheS.getFirstname()+"; à l’Est par "+limitropheE.getLastname()+" "+limitropheE.getFirstname()+"; et à l’Ouest par "+limitropheO.getLastname()+" "+limitropheO.getFirstname()+" avec une superficie de "+surface+" mètres carré");
-        b.printPv.emailAddress.setText("Demeurant à : "+proprietaire.getAddress()+"; tél : "+proprietaire.getPrimaryPhone()+"; Email : "+proprietaire.getEmail());
+        b.printPv.emailAddress.setText("Demeurant à : "+proprietaire.getAddress()+"; tél : "+proprietaire.getContact()+"; Email : "+proprietaire.getEmail());
         b.printPv.quality.setText("Qualité du déclarant : "+ Role.getRoleNameByCode(proprietaire.getRole()));
 
         LinearLayoutManager lm = new LinearLayoutManager(PVActivity.this);
@@ -89,7 +93,9 @@ public class PVActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
 
 
-
+        b.back.setOnClickListener(v->{
+            onBackPressed();
+        });
         b.print.setOnClickListener(v->{
             //generatePDF();
             startActivity(new Intent(PVActivity.this , SignatureActivity.class).putExtra("before", "after").putExtra("DATA", op));

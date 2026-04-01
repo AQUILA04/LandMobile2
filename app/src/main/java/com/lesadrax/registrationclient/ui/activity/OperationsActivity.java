@@ -41,7 +41,7 @@ public class OperationsActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        adapter = new OperationAdapter(this, data);
+        adapter = new OperationAdapter(this, data, false);
         b.rvMembers.setLayoutManager(new LinearLayoutManager(this));
         b.rvMembers.setAdapter(adapter);
     }

@@ -11,8 +11,7 @@
   },
   {
     "name": "surface",
-    "type": "number",
-    "parseType": "string",
+    "type": "text",
     "label": "Superficie de la parcelle (en mètre carré)"
   },
   {

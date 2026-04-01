@@ -97,4 +97,11 @@ public interface ApiService {
 
     @GET("land-reg/api/v1/actors/uin/{uin}")
     Call<AuthenticateUinResponse> getActorByUin(@Path("uin") String uin);
+
+    @PUT("land-reg/api/v1/constatations")
+    Call<LinkedHashMap<String, Object>> updateConstatation(
+            @Body Object requestBody
+    );
+
+
 }

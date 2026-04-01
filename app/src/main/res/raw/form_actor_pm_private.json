@@ -100,7 +100,7 @@
   },
   {
     "name": "representative",
-    "type": "picker",
+    "type": "text",
     "label": "Représentant/mandataire"
   }
 ]

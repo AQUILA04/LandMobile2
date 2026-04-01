@@ -169,6 +169,9 @@ public class AddActorActivity extends AppCompatActivity {
                                           Log.d("****Has", "=====> "+physicalObject.getInt("id"));
                                           actor.setPersonID(physicalObject.getInt("id"));
                                       }
+                                      if(physicalObject.has("nationality") ){
+                                          Log.d("****Nat", "=====> "+physicalObject.getString("nationality"));
+                                      }
                                       if(physicalObject.has("identificationDoc") && !physicalObject.isNull("identificationDoc")){
                                           JSONObject doc = physicalObject.getJSONObject("identificationDoc");
                                           if(doc.has("id"))
@@ -231,6 +234,13 @@ public class AddActorActivity extends AppCompatActivity {
 
                                 System.out.println(roleType+"");
                                 backupData.put("roleType", new FormValue(roleType, roleType, roleType));
+
+                                for (Map.Entry<String, FormValue> entry : backupData.entrySet()) {
+                                    String key = entry.getKey();
+                                    FormValue value = entry.getValue();
+
+                                    Log.d("****MAP_CONTENT", "Clé: " + key + " | Valeur: " + value.getDisplay());
+                                }
 
 
                                 actor.setFormValues(backupData);

@@ -1,5 +1,7 @@
 package com.lesadrax.registrationclient.ui.adapter;
 
+import static android.view.View.VISIBLE;
+
 import android.content.Context;
 import android.content.Intent;
 import android.media.Image;
@@ -60,12 +62,15 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
 
         holder.header.setText(d.getTag());
 
-
-        holder.pv.setVisibility(View.GONE);
+       if(d.isCompleted())
+         holder.pv.setVisibility(View.GONE);
+       else{
+           holder.pv.setVisibility(VISIBLE);
+       }
 
         if(d.getMessage() != null && !d.getMessage().isEmpty()){
-            holder.errorIcon.setVisibility(View.VISIBLE);
-            holder.messageIcon.setVisibility(View.VISIBLE);
+            holder.errorIcon.setVisibility(VISIBLE);
+            holder.messageIcon.setVisibility(VISIBLE);
 
             holder.messageIcon.setOnClickListener(v->{
                 SweetAlertDialog infoDialog = new SweetAlertDialog(context, SweetAlertDialog.NORMAL_TYPE);
@@ -91,7 +96,7 @@ public class OperationAdapter extends RecyclerView.Adapter<OperationAdapter.MyVi
         else{
 
             if (d.isSelected())
-                holder.check.setVisibility(View.VISIBLE);
+                holder.check.setVisibility(VISIBLE);
             else
                 holder.check.setVisibility(View.GONE);
 

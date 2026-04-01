@@ -1,5 +1,7 @@
 package com.lesadrax.registrationclient.ui;
 
+import static android.view.View.VISIBLE;
+
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -19,6 +21,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.Toast;
+
+import java.io.IOException;
 import java.io.Serializable;
 
 import androidx.annotation.NonNull;
@@ -41,12 +45,17 @@ import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.data.model.Role;
 import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
+import com.lesadrax.registrationclient.data.utis.DataUtils;
 import com.lesadrax.registrationclient.databinding.FormCheckListBinding;
 import com.lesadrax.registrationclient.from.model.FormValue;
+import com.lesadrax.registrationclient.from.utils.ChecklistComparator;
 import com.lesadrax.registrationclient.from.utils.FingerManager;
 import com.lesadrax.registrationclient.from.utils.FileUtils;
+import com.lesadrax.registrationclient.from.utils.ToastHelper;
 import com.lesadrax.registrationclient.from.utils.Utils;
 import com.lesadrax.registrationclient.sessionManager.SessionManager;
+import com.lesadrax.registrationclient.ui.activity.ActorListActivity;
+import com.lesadrax.registrationclient.ui.activity.AddActorActivity;
 import com.lesadrax.registrationclient.ui.activity.OperationActivity;
 import com.lesadrax.registrationclient.ui.activity.OperationsActivity;
 import com.lesadrax.registrationclient.ui.adapter.RolesAdapter;
@@ -55,6 +64,7 @@ import com.lesadrax.registrationclient.ui.adapter.SquareAdapter;
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -101,7 +111,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
     private ArrayList<String> usedUins;
 
     // 🔐 NEW: Boolean to control duplicate UIN prevention (true = prevent duplicates, false = allow duplicates)
-    private boolean preventDuplicateUin = false; // Vous pouvez changer cette valeur selon vos besoins
+    private boolean preventDuplicateUin = true; // Vous pouvez changer cette valeur selon vos besoins
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -128,8 +138,9 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         }
         else{
             b.title.setText("CheckList après Opération");
-            data = (Operation) getIntent().getSerializableExtra("DATA");
-            cbo = (Checklist) getIntent().getSerializableExtra("cbo");
+            if(getIntent().getStringExtra("ONLINE") == null || !Objects.equals(getIntent().getStringExtra("ONLINE"), "YES")){
+                data = (Operation) getIntent().getSerializableExtra("DATA");
+            }
         }
         roles = new ArrayList<>();
         fingerNames = new ArrayList<>();
@@ -140,6 +151,7 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
         fingerManager = new FingerManager(this);
         b.back.setOnClickListener(v->{
             onBackPressed();
+            MyApp.getInstance().clearTempData();
         });
         searchUIN();
         //
@@ -239,13 +251,113 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                 finish();
             }
             else{
+                //Modification en mode ONLINE
+                if(getIntent().getStringExtra("ONLINE") != null && Objects.equals(getIntent().getStringExtra("ONLINE"), "YES")){
+                    data = MyApp.getInstance().getTempOperation();
 
-                data.setChecklistAfterOperation(checklist);
-                //data.setChecklistBeforeOperation(cbo);
-                data.setCompleted(true);
-                Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().operationDao().updateOperation(data));
-                startActivity(new Intent(this, OperationsActivity.class));
-                finish();
+                    if(data != null && data.getChecklistAfterOperation() != null){
+                        Log.d("****CheckList", "=====> "+data.getChecklistAfterOperation().toString());
+                        Log.d("****CheckList", "=====> "+checklist.toString());
+                        ChecklistComparator.ComparaisonResult result = ChecklistComparator.comparer(data.getChecklistAfterOperation(), checklist);
+                        if(result.sontEgaux){
+                            progressDialog.setMessage("Modification...");
+                           progressDialog.show();
+                            ApiService apiService = RetrofitClient.getClient(new SessionManager(SignatureActivity.this).getAccessToken()).create(ApiService.class);
+
+                            apiService.updateConstatation(DataUtils.operationData(data, "update")).enqueue(new Callback<LinkedHashMap<String, Object>>() {
+                                @Override
+                                public void onResponse(@NonNull Call<LinkedHashMap<String, Object>> call, @NonNull Response<LinkedHashMap<String, Object>> response) {
+
+                                    if (response.isSuccessful() && response.body() != null) {
+                                        LinkedHashMap<String, Object> responseMap = response.body();
+
+                                        // Vérification si "data" est présent dans la réponse
+                                        if (responseMap.containsKey("message") && responseMap.get("message") != null) {
+                                            String dataStr = responseMap.get("message").toString().toLowerCase();
+
+                                            if (dataStr.contains("success")) {
+                                                runOnUiThread(() -> {
+                                                    if (progressDialog != null && progressDialog.isShowing()) {
+                                                        progressDialog.dismiss();
+                                                    }
+
+                                                    if (!isFinishing()) {
+                                                        Toast.makeText(SignatureActivity.this, "Mise à jour effectuée", Toast.LENGTH_SHORT).show();
+                                                        MyApp.getInstance().clearTempData();
+                                                        startActivity(new Intent(SignatureActivity.this, ActorListActivity.class));
+                                                        finishAffinity();
+                                                    }
+                                                });
+                                            } else {
+                                                runOnUiThread(() -> {
+                                                    if (progressDialog != null && progressDialog.isShowing()) {
+                                                        progressDialog.dismiss();
+                                                    }
+                                                    Toast.makeText(SignatureActivity.this, "Une erreur s'est produite dans la modification.", Toast.LENGTH_SHORT).show();
+                                                });
+                                            }
+                                        } else {
+                                            runOnUiThread(() -> {
+                                                if (progressDialog != null && progressDialog.isShowing()) {
+                                                    progressDialog.dismiss();
+                                                }
+                                                Toast.makeText(SignatureActivity.this, "Réponse invalide reçue.", Toast.LENGTH_SHORT).show();
+                                            });
+                                        }
+                                    } else {
+                                        runOnUiThread(() -> {
+                                            if (progressDialog != null && progressDialog.isShowing()) {
+                                                progressDialog.dismiss();
+                                            }
+                                            try {
+                                                Toast.makeText(SignatureActivity.this, "Erreur : " + response.errorBody().string(), Toast.LENGTH_LONG).show();
+                                            } catch (IOException e) {
+                                                e.printStackTrace();
+                                            }
+                                        });
+                                    }
+                                }
+
+                                @Override
+                                public void onFailure(Call<LinkedHashMap<String, Object>> call, Throwable t) {
+                                    runOnUiThread(() -> {
+                                        if (progressDialog != null && progressDialog.isShowing()) {
+                                            progressDialog.dismiss();
+                                        }
+                                        Toast.makeText(SignatureActivity.this, t.getMessage(), Toast.LENGTH_SHORT).show();
+                                    });
+                                }
+                            });
+
+                        }
+                        else{
+                            ToastHelper.showErrorToast(SignatureActivity.this, "Il y a eu différence de Rôle sur certaines personnes. Veuillez Recommencer tout en respectant vos rôles.");
+                        }
+                    }
+                    else{
+                        ToastHelper.showErrorToast(SignatureActivity.this, "Une erreur s'est produite dans la récupération des données de checklist");
+
+                    }
+
+                }
+                else{
+                    //Validation après lecture du PV pro
+                    data.setChecklistAfterOperation(checklist);
+                    //data.setChecklistBeforeOperation(cbo);
+                    data.setCompleted(true);
+                    ChecklistComparator.ComparaisonResult result = ChecklistComparator.comparer(data.getChecklistBeforeOperation(), data.getChecklistAfterOperation());
+                    if(result.sontEgaux){
+                        Executors.newSingleThreadExecutor().execute(() -> MyApp.getDatabase().operationDao().updateOperation(data));
+                        Toast.makeText(SignatureActivity.this, "Validation du PV effectuée", Toast.LENGTH_LONG).show();
+                        startActivity(new Intent(this, OperationsActivity.class));
+                        finish();
+                    }
+                    else{
+                        ToastHelper.showErrorToast(SignatureActivity.this, "Il y a eu différence de Rôle sur certaines personnes. Veuillez Recommencer tout en respectant vos rôles.");
+                    }
+                }
+
+
             }
 
         });
@@ -664,12 +776,14 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                         ActorModel data = authResponse.getData();
                         if (data != null) {
                             runOnUiThread(() -> {
-                                Toast.makeText(SignatureActivity.this, "NIU valide et existant", Toast.LENGTH_LONG).show();
+                               // Toast.makeText(SignatureActivity.this, "NIU valide et existant", Toast.LENGTH_LONG).show();
+                                ToastHelper.showSuccessToast(SignatureActivity.this, "✓ NIU valide et existant");
                             });
                         }
                         else{
                             runOnUiThread(() -> {
-                                Toast.makeText(SignatureActivity.this, "Cet NIU n'existe pas", Toast.LENGTH_LONG).show();
+                                //Toast.makeText(SignatureActivity.this, "Cet NIU n'existe pas", Toast.LENGTH_LONG).show();
+                                ToastHelper.showErrorToast(SignatureActivity.this, "✗ NIU invalide ou inexistant");
                             });
                         }
                     }
@@ -708,6 +822,13 @@ public class SignatureActivity extends AppCompatActivity  implements RolesAdapte
                 }
             }
         });
+    }
+
+
+    public  void onBackPressed(){
+
+        super.onBackPressed();
+
     }
 
 
