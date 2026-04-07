@@ -26,7 +26,6 @@ import com.lesadrax.registrationclient.data.model.Checklist;
 import com.lesadrax.registrationclient.data.model.Operation;
 import com.lesadrax.registrationclient.data.network.ApiService;
 import com.lesadrax.registrationclient.data.network.RetrofitClient;
-import com.lesadrax.registrationclient.data.utis.DataUtils;
 import com.lesadrax.registrationclient.databinding.ActivityOperationBinding;
 import com.lesadrax.registrationclient.from.FormPageAdapter;
 import com.lesadrax.registrationclient.from.model.FormField;
@@ -53,16 +52,24 @@ import retrofit2.Response;
 
 public class OperationActivity extends AppCompatActivity {
 
-    // Variables d'instance avec "transient" pour éviter la sérialisation automatique
-    private transient Operation op;
-    private transient List<FormPageAdapter.FormPageData> pageData = new ArrayList<>();
-    private int current;
-    private boolean isConflit;
+    // Variables d'instance
+    private Operation op;
+    private List<FormPageAdapter.FormPageData> pageData = new ArrayList<>();
+    private int current = 0;
+    private boolean isConflit = false;
     private ActivityOperationBinding b;
-    private transient Checklist cbo;
+    private Checklist cbo;
     private int id = 0;
-    private transient String jsonString = "";
-    private transient List<ActorModel> receivedList;
+    private String jsonString = "";
+    private List<ActorModel> receivedList;
+
+    // Cache pour les formulaires parsés (optimisation performance)
+    private static List<FormField> cachedFormPage1 = null;
+    private static List<FormField> cachedFormPage2 = null;
+    private static List<FormField> cachedFormPage3 = null;
+
+    private FormPageAdapter sliderAdapter;
+    private boolean saving;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,7 +78,7 @@ public class OperationActivity extends AppCompatActivity {
         b = ActivityOperationBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
-        // Restaurer l'état si l'activité est recréée (rotation d'écran, etc.)
+        // Restaurer l'état si l'activité est recréée (rotation d'écran)
         if (savedInstanceState != null) {
             id = savedInstanceState.getInt("operation_id", 0);
             current = savedInstanceState.getInt("current_page", 0);
@@ -121,17 +128,11 @@ public class OperationActivity extends AppCompatActivity {
 
                                 // Access "data" key
                                 JSONObject dataObject = jsonObject.getJSONObject("data");
-                                List<FormField> fields = new ArrayList<>();
 
-                                List<FormField> f1 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_1);
-                                List<FormField> f2 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_2);
-                                List<FormField> f3 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_3);
+                                // Utiliser les formulaires en cache
+                                List<FormField> allFields = getCachedFormFields();
 
-                                fields.addAll(f1);
-                                fields.addAll(f2);
-                                fields.addAll(f3);
-
-                                Map<String, FormValue> backupData = FormBackup.backup(dataObject, fields);
+                                Map<String, FormValue> backupData = FormBackup.backup(dataObject, allFields);
 
                                 op = new Operation();
                                 op.setId(dataObject.getInt("id"));
@@ -142,7 +143,7 @@ public class OperationActivity extends AppCompatActivity {
                                 }
                                 if (dataObject.has("lastCheckListOperation")) {
                                     JSONObject lastCheckListOperationObject = dataObject.getJSONObject("lastCheckListOperation");
-                                    Log.d("****Check", "====> "+JsonToChecklistConverter.fromJson(lastCheckListOperationObject).toString());
+                                    Log.d("****Check", "====> " + JsonToChecklistConverter.fromJson(lastCheckListOperationObject).toString());
                                     op.setChecklistAfterOperation(JsonToChecklistConverter.fromJson(lastCheckListOperationObject));
                                 }
                                 op.setFormValues(backupData);
@@ -182,15 +183,90 @@ public class OperationActivity extends AppCompatActivity {
                 });
     }
 
+    /**
+     * Récupère les formulaires parsés avec mise en cache
+     * Version corrigée : ne retourne jamais null
+     */
+    private List<FormField> getCachedFormFields() {
+        List<FormField> allFields = new ArrayList<>();
+
+        // Chargement page 1 avec protection null
+        if (cachedFormPage1 == null) {
+            cachedFormPage1 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_1);
+            if (cachedFormPage1 == null) {
+                cachedFormPage1 = new ArrayList<>();
+                Log.e("OperationActivity", "form_op_1 a retourné null, initialisation avec liste vide");
+            }
+        }
+        allFields.addAll(cachedFormPage1);
+
+        // Chargement page 2 avec protection null
+        if (cachedFormPage2 == null) {
+            cachedFormPage2 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_2);
+            if (cachedFormPage2 == null) {
+                cachedFormPage2 = new ArrayList<>();
+                Log.e("OperationActivity", "form_op_2 a retourné null, initialisation avec liste vide");
+            }
+        }
+        allFields.addAll(cachedFormPage2);
+
+        // Chargement page 3 avec protection null
+        if (cachedFormPage3 == null) {
+            cachedFormPage3 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_3);
+            if (cachedFormPage3 == null) {
+                cachedFormPage3 = new ArrayList<>();
+                Log.e("OperationActivity", "form_op_3 a retourné null, initialisation avec liste vide");
+            }
+        }
+        allFields.addAll(cachedFormPage3);
+
+        return allFields;
+    }
+
+    /**
+     * Récupère un formulaire spécifique avec protection null
+     */
+    private List<FormField> getCachedFormPage1() {
+        if (cachedFormPage1 == null) {
+            cachedFormPage1 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_1);
+            if (cachedFormPage1 == null) {
+                cachedFormPage1 = new ArrayList<>();
+            }
+        }
+        return cachedFormPage1;
+    }
+
+    private List<FormField> getCachedFormPage2() {
+        if (cachedFormPage2 == null) {
+            cachedFormPage2 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_2);
+            if (cachedFormPage2 == null) {
+                cachedFormPage2 = new ArrayList<>();
+            }
+        }
+        return cachedFormPage2;
+    }
+
+    private List<FormField> getCachedFormPage3() {
+        if (cachedFormPage3 == null) {
+            cachedFormPage3 = FormFieldParser.parseFormFields(OperationActivity.this, R.raw.form_op_3);
+            if (cachedFormPage3 == null) {
+                cachedFormPage3 = new ArrayList<>();
+            }
+        }
+        return cachedFormPage3;
+    }
+
     private void build(Map<String, String> dynamics) {
         Map<String, FormValue> d1 = null;
         Map<String, FormValue> d2 = null;
         Map<String, FormValue> d3 = null;
 
-        if (op != null) {
-            d1 = FormFieldParser.trimData(FormFieldParser.parseFormFields(this, R.raw.form_op_1), op.getFormValues());
-            d2 = FormFieldParser.trimData(FormFieldParser.parseFormFields(this, R.raw.form_op_2), op.getFormValues());
-            d3 = FormFieldParser.trimData(FormFieldParser.parseFormFields(this, R.raw.form_op_3), op.getFormValues());
+        // Version corrigée avec protection contre les null
+        if (op != null && op.getFormValues() != null) {
+            // Utilisation des getters protégés pour chaque page
+            d1 = FormFieldParser.trimData(getCachedFormPage1(), op.getFormValues());
+            d2 = FormFieldParser.trimData(getCachedFormPage2(), op.getFormValues());
+            d3 = FormFieldParser.trimData(getCachedFormPage3(), op.getFormValues());
         }
 
         pageData.clear();
@@ -198,7 +274,7 @@ public class OperationActivity extends AppCompatActivity {
         pageData.add(new FormPageAdapter.FormPageData(R.raw.form_op_2, d2));
         pageData.add(new FormPageAdapter.FormPageData(R.raw.form_op_3, d3));
 
-        FormPageAdapter sliderAdapter = new FormPageAdapter(this, pageData);
+        sliderAdapter = new FormPageAdapter(this, pageData);
         b.pager.setAdapter(sliderAdapter);
 
         b.pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -212,6 +288,7 @@ public class OperationActivity extends AppCompatActivity {
                 super.onPageSelected(position);
                 current = position;
                 Log.d("*****Page", "====> " + current);
+                updateUITitleAndButton();
             }
 
             @Override
@@ -223,17 +300,18 @@ public class OperationActivity extends AppCompatActivity {
         b.pager.setCurrentItem(current);
         b.pager.setUserInputEnabled(false);
 
+        // Mettre à jour l'UI initiale
+        updateUITitleAndButton();
+
         b.btn.setOnClickListener(v -> {
             Fragment currentFragment = getSupportFragmentManager().findFragmentByTag("f" + current);
 
             if (currentFragment instanceof FormPageAdapter.PageFragment) {
                 FormPageAdapter.PageFragment pageFragment = (FormPageAdapter.PageFragment) currentFragment;
 
-                // Call the validate() method
                 Map<String, FormValue> result = pageFragment.validate();
 
                 if (result != null) {
-                    // Go to the next page if the form is valid
                     if (current + 1 < pageData.size()) {
                         if (current == 0) {
                             if (result.get("hasConflict") != null) {
@@ -262,22 +340,14 @@ public class OperationActivity extends AppCompatActivity {
                                 save(data);
                             }
                         } else {
-                            // TODO call api to update data
                             Log.d("*Enter", "=======> ONLINE");
                             Map<String, FormValue> data = sliderAdapter.getFormData();
                             op.setFormValues(data);
-                            // Stocker l'opération dans le singleton avant de quitter
                             MyApp.getInstance().setTempOperation(op);
-                            //Log.d("***Op", "=====> "+DataUtils.operationData(op, "update") );
-                            // Nettoyer les grandes données pour éviter le crash
                             clearLargeData();
-
-                            // Démarrer SignatureActivity
                             startActivity(new Intent(OperationActivity.this, SignatureActivity.class)
                                     .putExtra("before", "after")
                                     .putExtra("ONLINE", "YES"));
-
-                            // Fermer l'activité courante pour éviter la sauvegarde d'état
                             finish();
                         }
                     }
@@ -287,9 +357,22 @@ public class OperationActivity extends AppCompatActivity {
     }
 
     /**
-     * Nettoie toutes les références aux gros objets pour éviter
-     * TransactionTooLargeException lors de la sauvegarde de l'état
+     * Met à jour le titre et le texte du bouton selon la page courante
+     * Garde exactement le comportement original
      */
+    private void updateUITitleAndButton() {
+        if (current == 0) {
+            b.title.setText("Constatation");
+            b.btn.setText("Suivant");
+        } else if (current == 1) {
+            b.title.setText("Conflit");
+            b.btn.setText("Suivant");
+        } else {
+            b.title.setText("Conflit");
+            b.btn.setText("Valider");
+        }
+    }
+
     private void clearLargeData() {
         op = null;
         cbo = null;
@@ -298,11 +381,8 @@ public class OperationActivity extends AppCompatActivity {
         if (pageData != null) {
             pageData.clear();
         }
-        // Suggérer au garbage collector de nettoyer (optionnel)
         System.gc();
     }
-
-    boolean saving;
 
     private void save(Map<String, FormValue> data) {
         if (saving) return;
@@ -356,22 +436,15 @@ public class OperationActivity extends AppCompatActivity {
         FormUtils.FilePickerResult(this, requestCode, resultCode, data);
     }
 
-    /**
-     * Sauvegarde personnalisée pour éviter de sauvegarder les gros objets
-     * Ne sauvegarde que les données essentielles
-     */
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        // Ne sauvegarder que les petites données, pas les gros objets
+        // Ne sauvegarder que les petites données
         outState.putInt("operation_id", id);
         outState.putInt("current_page", current);
         outState.putBoolean("is_conflit", isConflit);
     }
 
-    /**
-     * Restauration personnalisée pour récupérer l'état après une rotation
-     */
     @Override
     protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);

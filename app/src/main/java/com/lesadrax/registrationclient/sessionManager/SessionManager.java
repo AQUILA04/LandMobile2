@@ -76,12 +76,12 @@ public class SessionManager {
      */
     public void setFirstConnection(boolean isFirst) {
         editor.putBoolean(KEY_IS_FIRST_CONNECTION, isFirst);
-        editor.apply();
+        editor.commit();
     }
 
     public void setId(int id){
         editor.putInt(ID, id);
-        editor.apply();
+        editor.commit();
     }
 
     public int getId(){

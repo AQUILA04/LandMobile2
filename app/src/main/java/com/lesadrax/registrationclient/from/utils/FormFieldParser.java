@@ -1,6 +1,8 @@
 package com.lesadrax.registrationclient.from.utils;
 
 import android.content.Context;
+import android.util.Log;
+
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.lesadrax.registrationclient.from.model.FormField;
@@ -42,7 +44,19 @@ public class FormFieldParser {
         }
     }
 
-    public static Map<String, FormValue> trimData(List<FormField> fields, Map<String, FormValue> data){
+    public static Map<String, FormValue> trimData(List<FormField> fields, Map<String, FormValue> data) {
+
+        // PROTECTION 1 : Si la liste des champs est null, retourner un HashMap vide
+        if (fields == null) {
+            Log.e("FormFieldParser", "trimData: fields list is null, returning empty map");
+            return new HashMap<>();
+        }
+
+        // PROTECTION 2 : Si la map des données est null, retourner un HashMap vide
+        if (data == null) {
+            Log.e("FormFieldParser", "trimData: data map is null, returning empty map");
+            return new HashMap<>();
+        }
 
         Map<String, FormValue> result = new HashMap<>();
 
